@@ -90,6 +90,8 @@ class _BodyState extends ConsumerState<_Body> {
         paid: Formatters.currency(data['paid'] as double? ?? 0),
         remaining: Formatters.currency(data['remaining'] as double? ?? 0),
       ),
+      context: context,
+      appSettings: settings,
       destination: PrintDestination.preview,
     );
     if (mounted && !result.success) {

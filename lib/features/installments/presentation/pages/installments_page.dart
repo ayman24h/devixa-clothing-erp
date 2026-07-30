@@ -458,17 +458,18 @@ class _InstallmentsTable extends ConsumerWidget {
           context,
         ).showSnackBar(SnackBar(content: Text('تم التحصيل — إيصال $receipt')));
         final info = await repo.getReceipt(receipt);
+        final settings = await ref.read(appSettingsProvider.future);
         final result = await sl<PrintManager>().printInstallmentReceipt(
           InstallmentReceiptPrintData(
-            companyName: AppConstants.companyDisplayName(
-              (await ref.read(appSettingsProvider.future))?.companyName,
-            ),
+            companyName: AppConstants.companyDisplayName(settings?.companyName),
             receiptNumber: info['receipt'] as String,
             date: Formatters.dateTime(info['date'] as DateTime),
             customer: info['customer'] as String,
             contract: info['contract'] as String,
             amount: Formatters.currency(info['amount'] as double),
           ),
+          context: context,
+          appSettings: settings,
         );
         if (context.mounted && !result.success) {
           ScaffoldMessenger.of(context).showSnackBar(

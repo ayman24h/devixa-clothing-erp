@@ -76,6 +76,8 @@ class _Profile extends ConsumerWidget {
             )
             .toList(),
       ),
+      context: context,
+      appSettings: settings,
       destination: PrintDestination.directPrint,
     );
     if (context.mounted && !result.success) {

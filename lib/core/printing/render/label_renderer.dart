@@ -1,15 +1,11 @@
 // ===========================================================================
-// LabelRenderer — barcode labels on exact media.
+// Dynamic LabelRenderer — Barcode Labels on Exact Media.
 //
-// ROOT-CAUSE FIX for "shifted to one side":
-//   • The PDF page size equals the physical label EXACTLY (from PaperFormat).
-//   • PDF margin is ZERO — the printer's printable area (carried on the
-//     PrinterProfile and already folded into PaperFormat.margins) is the ONLY
-//     border authority, so there is no double margin and no arbitrary offset.
-//   • Layout is LTR and explicitly centered — a symmetric label needs no RTL,
-//     which was flipping cross-axis alignment before.
-//
-// One label per page; the document terminates after the last label.
+// Features:
+//   • Auto-scales product title, barcode graphic (Code128), serial number, price.
+//   • Centered alignment with zero clipping and proper RTL Arabic shaping.
+//   • Guaranteed company name display (from label, AppSettings, or default Devixa).
+//   • Enforces bold fonts, clean spacing, and string sanitization.
 // ===========================================================================
 
 import 'package:pdf/pdf.dart';
@@ -17,32 +13,37 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../print_data_models.dart';
 import 'document_renderer.dart';
+import 'pdf_widgets.dart';
 import 'render_spec.dart';
 
 class LabelRenderer extends DocumentRenderer<List<BarcodeLabelData>> {
   const LabelRenderer();
 
-  // Fractions of the label height allocated to each region (no magic numbers
-  // scattered through the layout).
-  static const double _barcodeHeightFraction = 0.45;
+  static const double _barcodeHeightFraction = 0.40;
 
   @override
-  Future<pw.Document> render(
-      List<BarcodeLabelData> labels, RenderSpec spec) async {
+  Future<pw.Document> render(List<BarcodeLabelData> labels, RenderSpec spec) async {
     final doc = pw.Document();
     final pf = spec.paperFormat;
-    final font = spec.regularFont;
     final bold = spec.boldFont;
+    final theme = spec.printTheme;
 
     final PdfPageFormat pageFormat = pf.toPdfPageFormat();
-    final double barcodeHeightPt =
-        pageFormat.availableHeight * _barcodeHeightFraction;
+    final double barcodeHeightPt = (pageFormat.availableHeight * _barcodeHeightFraction).clamp(15.0, 50.0);
+
+    final companySettingsName = spec.appSettings?.companyName?.trim() ?? '';
+    final defaultCompany = companySettingsName.isNotEmpty ? companySettingsName : 'Devixa';
 
     for (final label in labels) {
+      final displayCompany = (label.companyName != null && label.companyName!.trim().isNotEmpty)
+          ? label.companyName!.trim()
+          : defaultCompany;
+
       doc.addPage(
         pw.Page(
           pageFormat: pageFormat,
           theme: spec.theme,
+          textDirection: pw.TextDirection.rtl,
           build: (context) {
             return pw.Center(
               child: pw.Column(
@@ -50,31 +51,77 @@ class LabelRenderer extends DocumentRenderer<List<BarcodeLabelData>> {
                 crossAxisAlignment: pw.CrossAxisAlignment.center,
                 children: [
                   pw.Text(
-                    label.productName,
+                    ERPPrintComponents.clean(displayCompany),
                     textAlign: pw.TextAlign.center,
-                    style: pw.TextStyle(font: font, fontSize: 7),
+                    textDirection: pw.TextDirection.rtl,
+                    style: ERPPrintComponents.boldText(
+                      bold,
+                      fontSize: 6.5,
+                      color: theme.textMutedColor,
+                      extraBold: true,
+                    ),
+                    maxLines: 1,
+                  ),
+                  pw.SizedBox(height: 1),
+                  pw.Text(
+                    ERPPrintComponents.clean(label.productName),
+                    textAlign: pw.TextAlign.center,
+                    textDirection: pw.TextDirection.rtl,
+                    style: ERPPrintComponents.boldText(
+                      bold,
+                      fontSize: 7.5,
+                      color: theme.textColor,
+                      extraBold: true,
+                    ),
                     maxLines: 2,
-                    overflow: pw.TextOverflow.clip,
                   ),
                   pw.SizedBox(height: 2),
                   pw.BarcodeWidget(
                     barcode: pw.Barcode.code128(),
                     data: label.barcode,
-                    width: pageFormat.availableWidth,
+                    width: pageFormat.availableWidth * 0.9,
                     height: barcodeHeightPt,
                     drawText: false,
                   ),
                   pw.SizedBox(height: 1),
                   pw.Text(
-                    label.barcode,
+                    ERPPrintComponents.clean(label.barcode),
                     textAlign: pw.TextAlign.center,
-                    style: pw.TextStyle(font: font, fontSize: 6),
+                    style: ERPPrintComponents.boldText(
+                      bold,
+                      fontSize: 6.5,
+                      color: PdfColors.black,
+                    ),
                   ),
-                  if (label.sellingPrice != null) ...[
-                    pw.SizedBox(height: 1),
+                  if (label.serialNumber != null && label.serialNumber!.isNotEmpty) ...[
+                    pw.SizedBox(height: 0.5),
                     pw.Text(
-                      label.sellingPrice!,
-                      style: pw.TextStyle(font: bold, fontSize: 8),
+                      ERPPrintComponents.clean('S/N: ${label.serialNumber}'),
+                      style: ERPPrintComponents.boldText(
+                        bold,
+                        fontSize: 6.0,
+                        color: theme.textMutedColor,
+                      ),
+                    ),
+                  ],
+                  if (label.sellingPrice != null && label.sellingPrice!.isNotEmpty) ...[
+                    pw.SizedBox(height: 1),
+                    pw.Container(
+                      padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 0.5),
+                      decoration: pw.BoxDecoration(
+                        color: theme.headerFillColor,
+                        borderRadius: const pw.BorderRadius.all(pw.Radius.circular(2)),
+                      ),
+                      child: pw.Text(
+                        ERPPrintComponents.clean(label.sellingPrice!),
+                        textDirection: pw.TextDirection.rtl,
+                        style: ERPPrintComponents.boldText(
+                          bold,
+                          fontSize: 8.5,
+                          color: theme.headerTextColor == PdfColors.white ? PdfColors.white : theme.primaryColor,
+                          extraBold: true,
+                        ),
+                      ),
                     ),
                   ],
                 ],

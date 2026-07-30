@@ -108,7 +108,8 @@ class _SalesPageState extends ConsumerState<SalesPage> {
       success: (invoiceId) async {
         _snack('تم حفظ الفاتورة بنجاح');
         final data = await repo.invoiceForPrint(invoiceId);
-        await _printInvoice(data);
+        final settings = await ref.read(appSettingsProvider.future);
+        await _printInvoice(data, settings);
         ref.read(posControllerProvider.notifier).clear();
         _barcodeFocus.requestFocus();
       },
@@ -116,8 +117,7 @@ class _SalesPageState extends ConsumerState<SalesPage> {
     );
   }
 
-  Future<void> _printInvoice(Map<String, dynamic> d) async {
-    final settings = await ref.read(appSettingsProvider.future);
+  Future<void> _printInvoice(Map<String, dynamic> d, dynamic settings) async {
     final companyName = AppConstants.companyDisplayName(settings?.companyName);
     final items = (d['items'] as List)
         .map<PrintLineItem>(
@@ -143,6 +143,8 @@ class _SalesPageState extends ConsumerState<SalesPage> {
         paid: Formatters.currency(d['paid'] as double),
         remaining: Formatters.currency(d['remaining'] as double),
       ),
+      context: context,
+      appSettings: settings,
       destination: PrintDestination.directPrint,
     );
     if (mounted && !result.success) {

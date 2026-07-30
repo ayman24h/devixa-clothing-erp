@@ -9,6 +9,7 @@ import '../../../../core/printing/manager/print_manager.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/app_scaffold.dart';
 import '../../../../shared/widgets/empty_state.dart';
+import '../../../settings/presentation/providers/settings_providers.dart';
 import '../../domain/entities/serial.dart';
 import '../providers/serials_providers.dart';
 import '../widgets/serial_dialogs.dart';
@@ -250,10 +251,16 @@ class _SerialsTable extends ConsumerWidget {
   const _SerialsTable({required this.list});
   final List<SerialEntry> list;
 
-  Future<void> _printBarcode(SerialEntry s) async {
+  Future<void> _printBarcode(BuildContext context, WidgetRef ref, SerialEntry s) async {
+    final settings = await ref.read(appSettingsProvider.future);
     await sl<PrintManager>().printLabels([
-      BarcodeLabelData(productName: s.productName, barcode: s.serialNumber),
-    ]);
+      BarcodeLabelData(
+        productName: s.productName,
+        barcode: s.serialNumber,
+        serialNumber: s.serialNumber,
+        companyName: settings?.companyName,
+      ),
+    ], context: context, appSettings: settings);
   }
 
   Future<void> _changeStatus(
@@ -355,7 +362,7 @@ class _SerialsTable extends ConsumerWidget {
                       IconButton(
                         tooltip: 'طباعة باركود',
                         icon: const Icon(Icons.print_outlined, size: 20),
-                        onPressed: () => _printBarcode(s),
+                        onPressed: () => _printBarcode(context, ref, s),
                       ),
                       IconButton(
                         tooltip: 'تغيير الحالة',

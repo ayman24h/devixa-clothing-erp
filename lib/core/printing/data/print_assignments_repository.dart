@@ -4,7 +4,7 @@
 // through the shared Result type.
 // ===========================================================================
 
-import '../../../database/daos/print_assignments_dao.dart'
+import 'package:devixa_erp_system/database/daos/print_assignments_dao.dart'
     show PrintAssignmentsDao;
 
 import '../../../database/app_database.dart' hide PrintAssignment;
@@ -15,7 +15,7 @@ import 'print_assignment_mapper.dart';
 
 class PrintAssignmentsRepository {
   PrintAssignmentsRepository(this._db, {PrintAssignmentMapper? mapper})
-      : _mapper = mapper ?? const PrintAssignmentMapper();
+    : _mapper = mapper ?? const PrintAssignmentMapper();
 
   final AppDatabase _db;
   final PrintAssignmentMapper _mapper;

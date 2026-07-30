@@ -33,27 +33,31 @@ class _TestPrintingPanelState extends ConsumerState<TestPrintingPanel> {
               BarcodeLabelData(
                 productName: 'منتج تجريبي',
                 barcode: '1234567890128',
-                sellingPrice: '100',
+                sellingPrice: '100 ج.م',
               ),
             ],
+            context: context,
             profileId: _profileId,
           );
           break;
         case _TestType.invoice:
           result = await manager.printInvoice(
             _sampleInvoice(),
+            context: context,
             profileId: _profileId,
           );
           break;
         case _TestType.text:
           result = await manager.printInvoice(
             _sampleText(),
+            context: context,
             profileId: _profileId,
           );
           break;
         case _TestType.alignment:
           result = await manager.printInvoice(
             _sampleAlignment(),
+            context: context,
             profileId: _profileId,
           );
           break;

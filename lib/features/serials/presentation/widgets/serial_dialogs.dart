@@ -12,8 +12,9 @@ import '../providers/serials_providers.dart';
 
 /// طباعة ملصقات باركود لقائمة سيريالات.
 Future<void> printBarcodesFor(
-  List<({String serial, String product})> items,
-) async {
+  List<({String serial, String product})> items, [
+  BuildContext? context,
+]) async {
   if (items.isEmpty) return;
   final labels = items
       .map(
@@ -21,9 +22,8 @@ Future<void> printBarcodesFor(
       )
       .toList();
   final manager = sl<PrintManager>();
-  final result = await manager.printLabels(labels);
-  if (!result.success) {
-    // بديل: تصدير/مشاركة الـ PDF بدل الطباعة المباشرة
+  final result = await manager.printLabels(labels, context: context);
+  if (!result.success && context == null) {
     await manager.printLabels(labels, destination: PrintDestination.share);
   }
 }

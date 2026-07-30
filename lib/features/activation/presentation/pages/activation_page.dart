@@ -1,8 +1,7 @@
+import 'package:devixa_erp_system/core/services/license_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:devixa_erp_system/core/services/license_service.dart';
 
 /// صفحة التفعيل — تظهر عند أول تشغيل أو لو التطبيق اتنقل لجهاز تاني.
 ///

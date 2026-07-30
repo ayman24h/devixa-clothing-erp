@@ -1,7 +1,6 @@
-import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-/// خدمة المسارات والتخزين المحلي.
+/// خدمة المسارات و التخزين المحلي.
 class StorageService {
   Future<String> get appDocumentsPath async {
     final dir = await getApplicationDocumentsDirectory();
@@ -10,7 +9,6 @@ class StorageService {
 
   Future<String> get backupsPath async {
     final base = await appDocumentsPath;
-    return p.join(base, 'Devixa_ERP_System', 'backups');
+    return '$base/devixa_erp_system/backups';
   }
 }
-

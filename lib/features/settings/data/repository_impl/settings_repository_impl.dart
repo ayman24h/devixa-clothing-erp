@@ -1,4 +1,6 @@
-import '../../../../database/daos/settings_dao.dart' as db show SettingsDao;
+import 'package:devixa_erp_system/database/daos/settings_dao.dart'
+    as db
+    show SettingsDao;
 import 'package:drift/drift.dart';
 
 import '../../../../core/constants/app_constants.dart';

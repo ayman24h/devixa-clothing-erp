@@ -1,12 +1,8 @@
 // ===========================================================================
-// Print Data Models — layout-independent data structures for printing.
+// Print Data Models — layout-independent data structures for ERP printing.
 //
-// These models decouple invoice/receipt/label *data* from any specific
-// printable *layout*.  Callers populate them from repositories; templates
-// consume them to build pw.Documents in whatever page format they choose.
-//
-// Adding a new document type only requires adding a model here — no template
-// or service changes needed.
+// Decouples document data from physical layout and print templates.
+// Callers populate models; the Smart Layout Engine and Renderers consume them.
 // ===========================================================================
 
 /// A single line item inside an invoice or receipt.
@@ -26,14 +22,14 @@ class PrintLineItem {
   final String total; // pre-formatted currency string
 }
 
-/// Data for a sales / purchase / generic invoice receipt.
+/// Data for Sales Invoices and Purchase Invoices.
 class InvoicePrintData {
   const InvoicePrintData({
     required this.companyName,
     required this.invoiceNumber,
     required this.date,
     required this.customer,
-    required this.type,
+    required this.type, // 'cash' | 'installment' | 'purchase' | etc.
     required this.items,
     required this.subtotal,
     required this.discount,
@@ -41,13 +37,18 @@ class InvoicePrintData {
     required this.paid,
     required this.remaining,
     this.notes,
+    this.isPurchase = false,
+    this.supplierName,
+    this.taxAmount,
+    this.cashierName,
+    this.qrData,
   });
 
   final String companyName;
   final String invoiceNumber;
   final String date;
   final String customer;
-  final String type; // 'cash' | 'installment' | 'purchase' | …
+  final String type;
   final List<PrintLineItem> items;
   final String subtotal;
   final String discount;
@@ -55,9 +56,16 @@ class InvoicePrintData {
   final String paid;
   final String remaining;
   final String? notes;
+  final bool isPurchase;
+  final String? supplierName;
+  final String? taxAmount;
+  final String? cashierName;
+  final String? qrData;
+
+  String get partyName => isPurchase ? (supplierName ?? customer) : customer;
 }
 
-/// Data for an installment collection receipt.
+/// Data for an Installment Collection Receipt, Cash Receipt, or Payment Voucher.
 class InstallmentReceiptPrintData {
   const InstallmentReceiptPrintData({
     required this.companyName,
@@ -66,6 +74,15 @@ class InstallmentReceiptPrintData {
     required this.customer,
     required this.contract,
     required this.amount,
+    this.paidAmount,
+    this.remainingBalance,
+    this.paymentMethod = 'كاش',
+    this.installmentNumber,
+    this.cashierName,
+    this.notes,
+    this.qrData,
+    this.isVoucher = false,
+    this.voucherType = 'قبض', // 'قبض' | 'صرف'
   });
 
   final String companyName;
@@ -74,9 +91,18 @@ class InstallmentReceiptPrintData {
   final String customer;
   final String contract;
   final String amount;
+  final String? paidAmount;
+  final String? remainingBalance;
+  final String paymentMethod;
+  final String? installmentNumber;
+  final String? cashierName;
+  final String? notes;
+  final String? qrData;
+  final bool isVoucher;
+  final String voucherType;
 }
 
-/// A single row in a customer statement's invoice table.
+/// A single row in a statement invoice / transaction table.
 class StatementInvoiceRow {
   const StatementInvoiceRow({
     required this.invoiceNumber,
@@ -93,7 +119,7 @@ class StatementInvoiceRow {
   final String remaining;
 }
 
-/// A single row in a customer statement's payment table.
+/// A single row in a statement payment / receipt table.
 class StatementPaymentRow {
   const StatementPaymentRow({
     required this.receiptNumber,
@@ -108,7 +134,26 @@ class StatementPaymentRow {
   final String employee;
 }
 
-/// Data for a customer account statement.
+/// Dynamic statement row representing any debit/credit ledger entry.
+class StatementLedgerRow {
+  const StatementLedgerRow({
+    required this.date,
+    required this.referenceNo,
+    required this.description,
+    required this.debit,
+    required this.credit,
+    required this.runningBalance,
+  });
+
+  final String date;
+  final String referenceNo;
+  final String description;
+  final String debit;
+  final String credit;
+  final String runningBalance;
+}
+
+/// Data for Customer Account Statements and Supplier Account Statements.
 class CustomerStatementPrintData {
   const CustomerStatementPrintData({
     required this.companyName,
@@ -120,6 +165,10 @@ class CustomerStatementPrintData {
     required this.remaining,
     required this.invoiceRows,
     required this.paymentRows,
+    this.ledgerRows = const [],
+    this.isSupplier = false,
+    this.dateFrom,
+    this.dateTo,
   });
 
   final String companyName;
@@ -131,6 +180,10 @@ class CustomerStatementPrintData {
   final String remaining;
   final List<StatementInvoiceRow> invoiceRows;
   final List<StatementPaymentRow> paymentRows;
+  final List<StatementLedgerRow> ledgerRows;
+  final bool isSupplier;
+  final String? dateFrom;
+  final String? dateTo;
 }
 
 /// Data for a single barcode label.
@@ -139,19 +192,65 @@ class BarcodeLabelData {
     required this.productName,
     required this.barcode,
     this.sellingPrice,
+    this.serialNumber,
+    this.companyName,
   });
 
   final String productName;
   final String barcode;
-  final String? sellingPrice; // null when not available
+  final String? sellingPrice;
+  final String? serialNumber;
+  final String? companyName;
 }
 
-/// Enumerates every printable document type the system supports.
+/// KPI / Metric card item for report headers.
+class ReportSummaryMetric {
+  const ReportSummaryMetric({
+    required this.label,
+    required this.value,
+  });
+
+  final String label;
+  final String value;
+}
+
+/// Dynamic ERP Report Data (Inventory, Financial, Sales, Custom Reports).
+class ERPReportPrintData {
+  const ERPReportPrintData({
+    required this.title,
+    this.subtitle,
+    required this.companyName,
+    required this.generatedAt,
+    this.summaryMetrics = const [],
+    required this.columns,
+    required this.rows,
+    this.totalsRow,
+    this.notes,
+  });
+
+  final String title;
+  final String? subtitle;
+  final String companyName;
+  final String generatedAt;
+  final List<ReportSummaryMetric> summaryMetrics;
+  final List<String> columns;
+  final List<List<String>> rows;
+  final List<String>? totalsRow;
+  final String? notes;
+}
+
+/// Enumerates every printable document type supported by Devixa ERP.
 enum PrintDocumentType {
   salesInvoice,
   purchaseInvoice,
   installmentReceipt,
+  cashReceipt,
   paymentReceipt,
+  paymentVoucher,
   customerStatement,
+  supplierStatement,
   barcodeLabel,
+  inventoryReport,
+  financialReport,
+  genericReport,
 }

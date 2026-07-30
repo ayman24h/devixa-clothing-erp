@@ -1,10 +1,6 @@
 // ===========================================================================
-// Document-type tokens — the single mapping between the code enum
-// `PrintDocumentType` and the stable snake_case strings persisted in the
-// database (PrintTemplates.documentType / PrintAssignments.documentType).
-//
-// Keeping this in ONE place prevents the enum/DB drift that previously existed
-// (e.g. code `customerStatement` vs DB `statement`).
+// Document-type tokens — single source of truth mapping PrintDocumentType enum
+// to stable snake_case DB tokens (PrintTemplates.documentType / PrintAssignments.documentType).
 // ===========================================================================
 
 import '../print_data_models.dart';
@@ -15,16 +11,28 @@ extension PrintDocumentTypeToken on PrintDocumentType {
     switch (this) {
       case PrintDocumentType.salesInvoice:
         return 'sales_invoice';
-      case PrintDocumentType.installmentReceipt:
-        return 'installment_receipt';
-      case PrintDocumentType.customerStatement:
-        return 'customer_statement';
-      case PrintDocumentType.barcodeLabel:
-        return 'barcode_label';
       case PrintDocumentType.purchaseInvoice:
         return 'purchase_invoice';
+      case PrintDocumentType.installmentReceipt:
+        return 'installment_receipt';
+      case PrintDocumentType.cashReceipt:
+        return 'cash_receipt';
       case PrintDocumentType.paymentReceipt:
         return 'payment_receipt';
+      case PrintDocumentType.paymentVoucher:
+        return 'payment_voucher';
+      case PrintDocumentType.customerStatement:
+        return 'customer_statement';
+      case PrintDocumentType.supplierStatement:
+        return 'supplier_statement';
+      case PrintDocumentType.barcodeLabel:
+        return 'barcode_label';
+      case PrintDocumentType.inventoryReport:
+        return 'inventory_report';
+      case PrintDocumentType.financialReport:
+        return 'financial_report';
+      case PrintDocumentType.genericReport:
+        return 'generic_report';
     }
   }
 }
