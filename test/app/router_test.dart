@@ -16,8 +16,7 @@ void main() {
       expect(sidebarRouteForIndex(9), AppRoutes.purchases);
       expect(sidebarRouteForIndex(10), AppRoutes.expenses);
       expect(sidebarRouteForIndex(11), AppRoutes.reports);
-      expect(sidebarRouteForIndex(12), AppRoutes.users);
-      expect(sidebarRouteForIndex(13), AppRoutes.settings);
+      expect(sidebarRouteForIndex(12), AppRoutes.settings);
     });
 
     test('returns null for unsupported sidebar items', () {

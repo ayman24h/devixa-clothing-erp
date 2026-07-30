@@ -9,6 +9,7 @@ abstract class ProductsRepository {
   Future<Result<int>> addProduct(Product draft);
   Future<Result<bool>> updateProduct(Product product);
   Future<Result<bool>> archiveProduct(int id);
+  Future<Result<bool>> deleteProductWithSerials(int id);
 
   Future<List<Lookup>> getCategories();
   Future<int> addCategory(String name, {String? description});

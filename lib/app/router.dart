@@ -71,8 +71,7 @@ String? sidebarRouteForIndex(int index) {
     9 => AppRoutes.purchases,
     10 => AppRoutes.expenses,
     11 => AppRoutes.reports,
-    12 => AppRoutes.users,
-    13 => AppRoutes.settings,
+    12 => AppRoutes.settings,
     _ => null,
   };
 }

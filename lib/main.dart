@@ -13,14 +13,18 @@ Future<void> main() async {
   await windowManager.ensureInitialized();
 
   windowManager.waitUntilReadyToShow(
-    const WindowOptions(title: 'Devixa ERP System', center: true),
+    const WindowOptions(
+      title: 'Devixa ERP System',
+      center: true,
+      size: Size(1366, 768),
+      minimumSize: Size(1280, 720),
+    ),
     () async {
       await windowManager.maximize();
+      await windowManager.setMinimizable(true);
+      await windowManager.setResizable(false);
       await windowManager.show();
       await windowManager.focus();
-
-      // يمنع تصغير النافذة
-      await windowManager.setMinimumSize(const Size(1280, 720));
     },
   );
 

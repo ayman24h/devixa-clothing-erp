@@ -145,6 +145,16 @@ class ProductsRepositoryImpl implements ProductsRepository {
   }
 
   @override
+  Future<Result<bool>> deleteProductWithSerials(int id) async {
+    try {
+      await _dao.deleteProductWithSerials(id);
+      return const Success(true);
+    } catch (e) {
+      return Error(DatabaseFailure('فشل حذف المنتج بالسيريالات: $e'));
+    }
+  }
+
+  @override
   Future<List<Lookup>> getCategories() async {
     final rows = await _dao.categoriesList();
     return rows.map((r) => Lookup(r.id, r.code, r.name)).toList();

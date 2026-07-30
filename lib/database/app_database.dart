@@ -5,6 +5,7 @@ import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../core/services/first_run_service.dart';
 import '../core/constants/db_constants.dart';
 import 'daos/customers_dao.dart';
 import 'daos/dashboard_dao.dart';
@@ -218,6 +219,19 @@ class AppDatabase extends _$AppDatabase {
   Future<String> get databaseFilePath async {
     final dir = await getApplicationDocumentsDirectory();
     return p.join(dir.path, DbConstants.databaseName);
+  }
+
+  /// إعادة ضبط المصنع بالكامل: تفريغ كافة الجداول وإعادة تعيين علامة التشغيل الأول.
+  Future<void> resetAllData() async {
+    await customStatement('PRAGMA foreign_keys = OFF;');
+    try {
+      for (final table in allTables) {
+        await customStatement('DELETE FROM "${table.actualTableName}";');
+      }
+    } finally {
+      await customStatement('PRAGMA foreign_keys = ON;');
+    }
+    await FirstRunService.resetFirstRun();
   }
 }
 

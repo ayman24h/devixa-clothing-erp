@@ -3,6 +3,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:provider/provider.dart' as p;
 
+import 'package:window_manager/window_manager.dart';
+
 import '../core/services/license_service.dart';
 import '../features/activation/presentation/pages/activation_page.dart';
 import 'router.dart';
@@ -18,14 +20,34 @@ class DevixaErpApp extends ConsumerStatefulWidget {
   ConsumerState<DevixaErpApp> createState() => _DevixaErpAppState();
 }
 
-class _DevixaErpAppState extends ConsumerState<DevixaErpApp> {
+class _DevixaErpAppState extends ConsumerState<DevixaErpApp> with WindowListener {
   bool? _isLicensed;
   bool _isChecking = true;
 
   @override
   void initState() {
     super.initState();
+    windowManager.addListener(this);
     _checkLicense();
+  }
+
+  @override
+  void dispose() {
+    windowManager.removeListener(this);
+    super.dispose();
+  }
+
+  @override
+  void onWindowUnmaximize() async {
+    await windowManager.maximize();
+  }
+
+  @override
+  void onWindowRestore() async {
+    final isMinimized = await windowManager.isMinimized();
+    if (!isMinimized) {
+      await windowManager.maximize();
+    }
   }
 
   Future<void> _checkLicense() async {

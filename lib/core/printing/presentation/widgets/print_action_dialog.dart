@@ -35,58 +35,139 @@ class _PrintActionDialogState extends State<PrintActionDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return AlertDialog(
-      title: const Row(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
+      contentPadding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
+      title: Row(
         children: [
-          Icon(Icons.print, color: Colors.blueAccent),
-          SizedBox(width: 8),
-          Text('خيارات الطباعة', style: TextStyle(fontWeight: FontWeight.bold)),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: Colors.blueAccent.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(Icons.print_rounded, color: Colors.blueAccent, size: 26),
+          ),
+          const SizedBox(width: 14),
+          Text(
+            'خيارات الطباعة والمعاينة',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 20,
+              color: isDark ? Colors.white : Colors.black87,
+            ),
+          ),
         ],
       ),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Text('كيف ترغب في تنفيذ أمر الطباعة؟'),
-          const SizedBox(height: 16),
-          ElevatedButton.icon(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.green,
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 14),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 480, maxWidth: 540),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'اختر الطريقة المناسبة لمعالجة المستند / الفاتورة الآن:',
+              style: TextStyle(
+                fontSize: 14,
+                color: isDark ? Colors.white70 : Colors.black54,
+              ),
             ),
-            icon: const Icon(Icons.flash_on),
-            label: const Text('طباعة مباشرة (Direct Print)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-            onPressed: () async {
-              if (_rememberChoice) {
-                await PrintPreferencesService.saveWorkflowMode(PrintWorkflowMode.direct);
-              }
-              if (context.mounted) Navigator.pop(context, PrintActionChoice.direct);
-            },
-          ),
-          const SizedBox(height: 10),
-          OutlinedButton.icon(
-            style: OutlinedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(vertical: 14),
+            const SizedBox(height: 20),
+            // Direct Print Button
+            SizedBox(
+              height: 56,
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF10B981),
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  elevation: 2,
+                ),
+                icon: const Icon(Icons.flash_on_rounded, size: 22),
+                label: const Text(
+                  'طباعة مباشرة (Direct Print)',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
+                ),
+                onPressed: () async {
+                  if (_rememberChoice) {
+                    await PrintPreferencesService.saveWorkflowMode(
+                      PrintWorkflowMode.direct,
+                    );
+                  }
+                  if (context.mounted) {
+                    Navigator.pop(context, PrintActionChoice.direct);
+                  }
+                },
+              ),
             ),
-            icon: const Icon(Icons.remove_red_eye),
-            label: const Text('معاينة قبل الطباعة (Preview)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-            onPressed: () async {
-              if (_rememberChoice) {
-                await PrintPreferencesService.saveWorkflowMode(PrintWorkflowMode.preview);
-              }
-              if (context.mounted) Navigator.pop(context, PrintActionChoice.preview);
-            },
-          ),
-          const SizedBox(height: 12),
-          CheckboxListTile(
-            title: const Text('تذكر اختياري لاحقاً', style: TextStyle(fontSize: 14)),
-            value: _rememberChoice,
-            onChanged: (val) => setState(() => _rememberChoice = val ?? false),
-            contentPadding: EdgeInsets.zero,
-            controlAffinity: ListTileControlAffinity.leading,
-          ),
-        ],
+            const SizedBox(height: 12),
+            // Preview Button
+            SizedBox(
+              height: 56,
+              child: OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(
+                    color: isDark ? Colors.white30 : Colors.black26,
+                    width: 1.5,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                icon: const Icon(Icons.remove_red_eye_rounded, size: 22),
+                label: Text(
+                  'معاينة قبل الطباعة (WYSIWYG Preview)',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 17,
+                    color: isDark ? Colors.white : Colors.black87,
+                  ),
+                ),
+                onPressed: () async {
+                  if (_rememberChoice) {
+                    await PrintPreferencesService.saveWorkflowMode(
+                      PrintWorkflowMode.preview,
+                    );
+                  }
+                  if (context.mounted) {
+                    Navigator.pop(context, PrintActionChoice.preview);
+                  }
+                },
+              ),
+            ),
+            const SizedBox(height: 16),
+            Container(
+              decoration: BoxDecoration(
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.05)
+                    : Colors.grey.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: CheckboxListTile(
+                title: Text(
+                  'تذكر اختياري كوضع افتراضي لكافة عمليات الطباعة المستقبلية',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: isDark ? Colors.white70 : Colors.black87,
+                  ),
+                ),
+                value: _rememberChoice,
+                onChanged: (val) => setState(() => _rememberChoice = val ?? false),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+                controlAffinity: ListTileControlAffinity.leading,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

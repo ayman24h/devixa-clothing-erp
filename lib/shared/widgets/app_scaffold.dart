@@ -82,19 +82,19 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
                 child: Column(
                   children: [
                     Material(
-                      color: isDark ? const Color(0xFF1E1E2C) : Colors.white,
-                      elevation: isDark ? 0 : 1,
+                      color: isDark ? AppColors.darkSurface : Colors.white,
+                      elevation: 0,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 10,
+                          horizontal: 20,
+                          vertical: 12,
                         ),
                         decoration: BoxDecoration(
                           border: Border(
                             bottom: BorderSide(
                               color: isDark
-                                  ? Colors.white10
-                                  : AppColors.border.withValues(alpha: 0.5),
+                                  ? AppColors.darkBorder
+                                  : AppColors.border.withValues(alpha: 0.8),
                             ),
                           ),
                         ),
@@ -104,34 +104,73 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
                               widget.title,
                               style: TextStyle(
                                 color: isDark ? Colors.white : AppColors.textPrimary,
-                                fontSize: 18,
+                                fontSize: 20,
                                 fontWeight: FontWeight.bold,
+                                letterSpacing: 0.2,
                               ),
                             ),
-                            const SizedBox(width: 24),
-                            Text(
-                              Formatters.dateTime(DateTime.now()),
-                              style: TextStyle(
+                            const SizedBox(width: 20),
+                            // Date/Time pill chip
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
                                 color: isDark
-                                    ? Colors.white70
-                                    : AppColors.textSecondary,
+                                    ? const Color(0xFF0F172A)
+                                    : const Color(0xFFF1F5F9),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: isDark
+                                      ? AppColors.darkBorder
+                                      : AppColors.border,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.access_time_rounded,
+                                    size: 14,
+                                    color: isDark
+                                        ? Colors.white70
+                                        : AppColors.textSecondary,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Text(
+                                    Formatters.dateTime(DateTime.now()),
+                                    style: TextStyle(
+                                      color: isDark
+                                          ? Colors.white.withValues(alpha: 0.9)
+                                          : AppColors.textPrimary,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                             const Spacer(),
-                            const SizedBox(width: 8),
 
                             // Theme Toggle Button
                             IconButton(
                               tooltip: isDark
                                   ? 'تفعيل الوضع الفاتح'
                                   : 'تفعيل الوضع الداكن',
+                              style: IconButton.styleFrom(
+                                backgroundColor: isDark
+                                    ? Colors.white.withValues(alpha: 0.08)
+                                    : AppColors.background,
+                              ),
                               icon: Icon(
                                 isDark
                                     ? Icons.light_mode_outlined
                                     : Icons.dark_mode_outlined,
                                 color: isDark
                                     ? Colors.amber
-                                    : AppColors.textSecondary,
+                                    : AppColors.textPrimary,
+                                size: 20,
                               ),
                               onPressed: () {
                                 p.Provider.of<ThemeProvider>(context,
@@ -139,7 +178,7 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
                                     .toggleTheme();
                               },
                             ),
-                            const SizedBox(width: 4),
+                            const SizedBox(width: 8),
 
                             // Notification Toggle Button with Badge
                             Stack(
@@ -149,6 +188,11 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
                                   tooltip: _showNotifications
                                       ? 'إغلاق الإشعارات'
                                       : 'التنبيهات والإشعارات',
+                                  style: IconButton.styleFrom(
+                                    backgroundColor: isDark
+                                        ? Colors.white.withValues(alpha: 0.08)
+                                        : AppColors.background,
+                                  ),
                                   icon: Icon(
                                     _showNotifications
                                         ? Icons.notifications_active
@@ -156,15 +200,16 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
                                     color: _showNotifications
                                         ? AppColors.primary
                                         : (isDark
-                                            ? Colors.white70
-                                            : AppColors.textSecondary),
+                                            ? Colors.white.withValues(alpha: 0.9)
+                                            : AppColors.textPrimary),
+                                    size: 20,
                                   ),
                                   onPressed: _toggleNotifications,
                                 ),
                                 if (totalAlerts > 0)
                                   Positioned(
-                                    top: 4,
-                                    right: 4,
+                                    top: 2,
+                                    right: 2,
                                     child: Container(
                                       padding: const EdgeInsets.all(4),
                                       decoration: const BoxDecoration(
@@ -172,8 +217,8 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
                                         shape: BoxShape.circle,
                                       ),
                                       constraints: const BoxConstraints(
-                                        minWidth: 16,
-                                        minHeight: 16,
+                                        minWidth: 18,
+                                        minHeight: 18,
                                       ),
                                       child: Text(
                                         totalAlerts > 99
@@ -191,35 +236,60 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
                               ],
                             ),
 
-                            const SizedBox(width: 8),
-                            CircleAvatar(
-                              radius: 16,
-                              backgroundColor:
-                                  AppColors.primary.withValues(alpha: 0.15),
-                              child: Text(
-                                (user?.fullName.isNotEmpty ?? false)
-                                    ? user!.fullName[0]
-                                    : '؟',
-                                style: const TextStyle(
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.bold,
+                            const SizedBox(width: 12),
+                            // User Profile pill
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? Colors.white.withValues(alpha: 0.06)
+                                    : AppColors.primary.withValues(alpha: 0.08),
+                                borderRadius: BorderRadius.circular(24),
+                                border: Border.all(
+                                  color: AppColors.primary.withValues(alpha: 0.2),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              user?.fullName ?? '',
-                              style: TextStyle(
-                                color: isDark ? Colors.white : AppColors.textPrimary,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  CircleAvatar(
+                                    radius: 14,
+                                    backgroundColor: AppColors.primary,
+                                    child: Text(
+                                      (user?.fullName.isNotEmpty ?? false)
+                                          ? user!.fullName[0]
+                                          : '؟',
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    user?.fullName ?? '',
+                                    style: TextStyle(
+                                      color: isDark ? Colors.white : AppColors.textPrimary,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
+                            const SizedBox(width: 4),
                             IconButton(
                               tooltip: 'تسجيل الخروج',
                               icon: Icon(
-                                Icons.logout,
+                                Icons.logout_rounded,
                                 color: isDark
                                     ? Colors.white70
                                     : AppColors.textSecondary,
+                                size: 20,
                               ),
                               onPressed: () {
                                 ref.read(authControllerProvider.notifier).logout();

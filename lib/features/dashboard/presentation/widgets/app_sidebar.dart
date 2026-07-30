@@ -35,7 +35,6 @@ class AppSidebar extends ConsumerWidget {
     (Icons.shopping_bag_outlined, 'المشتريات', AppPermissions.purchasesView),
     (Icons.money_off_outlined, 'المصروفات', AppPermissions.expensesView),
     (Icons.bar_chart_outlined, 'التقارير', AppPermissions.reportsView),
-    (Icons.group_outlined, 'المستخدمون', AppPermissions.usersView),
     (Icons.settings_outlined, 'الإعدادات', AppPermissions.settingsView),
   ];
 
@@ -57,16 +56,19 @@ class AppSidebar extends ConsumerWidget {
 
     final textStyle = TextStyle(
       color: isDark ? Colors.white : AppColors.textPrimary,
-      fontWeight: FontWeight.bold,
+      fontWeight: FontWeight.w800,
       fontSize: 16,
     );
 
+    final sidebarBg = isDark ? AppColors.darkSurface : Colors.white;
+    final borderBg = isDark ? AppColors.darkBorder : AppColors.border.withValues(alpha: 0.8);
+
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E1E2C) : Colors.white,
+        color: sidebarBg,
         border: Border(
           left: BorderSide(
-            color: isDark ? Colors.white10 : AppColors.border,
+            color: borderBg,
             width: 1,
           ),
         ),
@@ -74,93 +76,213 @@ class AppSidebar extends ConsumerWidget {
       child: Column(
         children: [
           const SizedBox(height: 20),
-          Container(
-            width: 48,
-            height: 48,
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.2),
-                  blurRadius: 10,
-                  spreadRadius: 1,
-                  offset: const Offset(0, 2),
+          // Logo & Branding Header
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF2563EB), Color(0xFF00E676)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.primary.withValues(alpha: 0.3),
+                        blurRadius: 12,
+                        spreadRadius: 1,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white,
+                    ),
+                    child: ClipOval(
+                      child: Builder(
+                        builder: (context) {
+                          final logoPath = settingsAsync.value?.logo;
+                          if (logoPath != null && logoPath.trim().isNotEmpty) {
+                            final logoFile = File(logoPath);
+                            if (logoFile.existsSync()) {
+                              return Image.file(
+                                logoFile,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => Image.asset(
+                                  'assets/images/app_icon.png',
+                                  fit: BoxFit.cover,
+                                ),
+                              );
+                            }
+                          }
+                          return Image.asset(
+                            'assets/images/app_icon.png',
+                            fit: BoxFit.cover,
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: settingsAsync.when(
+                              loading: () => Text(
+                                AppConstants.appName,
+                                style: textStyle,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              error: (_, __) => Text(
+                                AppConstants.appName,
+                                style: textStyle,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              data: (settings) => Text(
+                                settings != null
+                                    ? AppConstants.companyDisplayName(settings.companyName)
+                                    : AppConstants.appName,
+                                style: textStyle,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.neonAccent,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: const Text(
+                              'ERP',
+                              style: TextStyle(
+                                color: Colors.black87,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'إدارة متكاملة',
+                        style: TextStyle(
+                          color: isDark ? Colors.white54 : AppColors.textSecondary,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
-            child: ClipOval(
-              child: Builder(
-                builder: (context) {
-                  final logoPath = settingsAsync.value?.logo;
-                  if (logoPath != null && logoPath.trim().isNotEmpty) {
-                    final logoFile = File(logoPath);
-                    if (logoFile.existsSync()) {
-                      return Image.file(
-                        logoFile,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Image.asset(
-                          'assets/images/app_icon.png',
-                          fit: BoxFit.cover,
-                        ),
-                      );
-                    }
-                  }
-                  return Image.asset(
-                    'assets/images/app_icon.png',
-                    fit: BoxFit.cover,
-                  );
-                },
-              ),
-            ),
           ),
-          const SizedBox(height: 8),
-          settingsAsync.when(
-            loading: () => Text(
-              AppConstants.appName,
-              style: textStyle,
-            ),
-            error: (_, __) => Text(
-              AppConstants.appName,
-              style: textStyle,
-            ),
-            data: (settings) => Text(
-              settings != null
-                  ? AppConstants.companyDisplayName(settings.companyName)
-                  : AppConstants.appName,
-              style: textStyle,
-            ),
-          ),
-          const Divider(height: 24),
+          const SizedBox(height: 16),
+          Divider(height: 1, color: borderBg),
+          const SizedBox(height: 12),
+          // Sidebar Items Navigation
           Expanded(
             child: ListView.builder(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               itemCount: visibleItems.length,
               itemBuilder: (context, idx) {
                 final i = visibleItems[idx];
                 final selected = i == selectedIndex;
-                return ListTile(
-                  leading: Icon(
-                    items[i].$1,
-                    color: selected
-                        ? AppColors.primary
-                        : (isDark ? Colors.white70 : AppColors.textSecondary),
-                    size: 22,
-                  ),
-                  title: Text(
-                    items[i].$2,
-                    style: TextStyle(
-                      color: selected
-                          ? AppColors.primary
-                          : (isDark ? Colors.white70 : AppColors.textPrimary),
-                      fontWeight: selected
-                          ? FontWeight.bold
-                          : FontWeight.normal,
+                final item = items[i];
+
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 4),
+                  child: Material(
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(12),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () => onSelect?.call(i, item.$2),
+                      hoverColor: AppColors.primary.withValues(alpha: 0.06),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 11,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          gradient: selected
+                              ? const LinearGradient(
+                                  colors: [Color(0xFF2563EB), Color(0xFF1D4ED8)],
+                                  begin: Alignment.centerRight,
+                                  end: Alignment.centerLeft,
+                                )
+                              : null,
+                          boxShadow: selected
+                              ? [
+                                  BoxShadow(
+                                    color: AppColors.primary.withValues(alpha: 0.3),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ]
+                              : null,
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              item.$1,
+                              color: selected
+                                  ? Colors.white
+                                  : (isDark ? Colors.white70 : AppColors.textSecondary),
+                              size: 21,
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                item.$2,
+                                style: TextStyle(
+                                  color: selected
+                                      ? Colors.white
+                                      : (isDark
+                                          ? Colors.white.withValues(alpha: 0.9)
+                                          : AppColors.textPrimary),
+                                  fontWeight: selected
+                                      ? FontWeight.bold
+                                      : FontWeight.w500,
+                                  fontSize: 14,
+                                ),
+                              ),
+                            ),
+                            if (selected)
+                              Container(
+                                width: 6,
+                                height: 6,
+                                decoration: const BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: AppColors.neonAccent,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
-                  selected: selected,
-                  selectedTileColor: AppColors.primary.withValues(alpha: 0.12),
-                  onTap: () => onSelect?.call(i, items[i].$2),
                 );
               },
             ),

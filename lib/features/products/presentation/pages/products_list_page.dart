@@ -1,15 +1,19 @@
 import 'dart:io';
 
-import 'package:excel/excel.dart';
+import 'package:excel/excel.dart' hide Border;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/app_initializer.dart';
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/helpers/password_hasher.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../database/app_database.dart' hide Product;
 import '../../../../shared/widgets/app_scaffold.dart';
 import '../../../../shared/widgets/empty_state.dart';
+import '../../../authentication/presentation/providers/auth_providers.dart';
 import '../../domain/entities/product.dart';
 import '../providers/products_providers.dart';
 import '../widgets/manage_lookups_dialog.dart';
@@ -388,13 +392,41 @@ class _ProductsTable extends ConsumerWidget {
                   ),
                 ),
                 DataCell(
-                  IconButton(
-                    tooltip: 'تعديل',
-                    icon: const Icon(Icons.edit_outlined, size: 20),
-                    onPressed: () async {
-                      await context.push('/products/${p.id}/edit');
-                      ref.invalidate(productsListProvider);
-                    },
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        tooltip: 'تعديل',
+                        icon: const Icon(Icons.edit_outlined, size: 20),
+                        onPressed: () async {
+                          await context.push('/products/${p.id}/edit');
+                          ref.invalidate(productsListProvider);
+                        },
+                      ),
+                      IconButton(
+                        tooltip: 'حذف المنتج بسريالاته',
+                        icon: const Icon(
+                          Icons.delete_outline,
+                          size: 20,
+                          color: AppColors.danger,
+                        ),
+                        onPressed: () async {
+                          final deleted = await showDialog<bool>(
+                            context: context,
+                            builder: (_) => _ConfirmDeleteProductDialog(product: p),
+                          );
+                          if (deleted == true && context.mounted) {
+                            ref.invalidate(productsListProvider);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('تم حذف المنتج ${p.name} وجميع سيريالاته بنجاح!'),
+                                backgroundColor: AppColors.success,
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -402,6 +434,191 @@ class _ProductsTable extends ConsumerWidget {
           }).toList(),
         ),
       ),
+    );
+  }
+}
+
+class _ConfirmDeleteProductDialog extends ConsumerStatefulWidget {
+  const _ConfirmDeleteProductDialog({required this.product});
+  final ProductListEntry product;
+
+  @override
+  ConsumerState<_ConfirmDeleteProductDialog> createState() =>
+      __ConfirmDeleteProductDialogState();
+}
+
+class __ConfirmDeleteProductDialogState
+    extends ConsumerState<_ConfirmDeleteProductDialog> {
+  final _passwordController = TextEditingController();
+  bool _obscure = true;
+  bool _isLoading = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _confirmDelete() async {
+    final password = _passwordController.text;
+    if (password.isEmpty) {
+      setState(() => _error = 'يرجى إدخال كلمة المرور لتأكيد الحذف');
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+
+    try {
+      final db = sl<AppDatabase>();
+      final authState = ref.read(authControllerProvider);
+      final currentUsername = authState.user?.username ?? 'admin';
+      final user = await db.usersDao.findByUsername(currentUsername);
+
+      if (user == null || !PasswordHasher.verify(password, user.passwordHash)) {
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+            _error = 'كلمة المرور غير صحيحة';
+          });
+        }
+        return;
+      }
+
+      final result = await ref
+          .read(productsRepositoryProvider)
+          .deleteProductWithSerials(widget.product.id);
+
+      if (mounted) {
+        result.when(
+          success: (_) => Navigator.of(context).pop(true),
+          failure: (failure) {
+            setState(() {
+              _isLoading = false;
+              _error = failure.message;
+            });
+          },
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _error = 'حدث خطأ أثناء الحذف: $e';
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      title: const Row(
+        children: [
+          Icon(Icons.warning_amber_rounded, color: AppColors.danger, size: 28),
+          SizedBox(width: 10),
+          Text(
+            'حذف المنتج بالسيريالات',
+            style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.danger),
+          ),
+        ],
+      ),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 440),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Text(
+              'تحذير: هل أنت أسر بالتأكيد من حذف المنتج التالي وكافة السيريالات التابعة له نهائياً؟',
+              style: TextStyle(fontSize: 14),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.danger.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.danger.withValues(alpha: 0.2)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'المنتج: ${widget.product.name}',
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'الكود: ${widget.product.code} | السيريالات التابعة له: ${widget.product.available}',
+                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'أدخل كلمة المرور لتأكيد الحذف:',
+              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _passwordController,
+              obscureText: _obscure,
+              autofocus: true,
+              onSubmitted: (_) => _confirmDelete(),
+              decoration: InputDecoration(
+                hintText: 'كلمة المرور الخاصة بك',
+                prefixIcon: const Icon(Icons.lock_outline, color: AppColors.primary),
+                isDense: true,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _obscure
+                        ? Icons.visibility_outlined
+                        : Icons.visibility_off_outlined,
+                  ),
+                  onPressed: () => setState(() => _obscure = !_obscure),
+                ),
+              ),
+            ),
+            if (_error != null) ...[
+              const SizedBox(height: 10),
+              Text(
+                _error!,
+                style: const TextStyle(color: AppColors.danger, fontSize: 13, fontWeight: FontWeight.bold),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _isLoading ? null : () => Navigator.of(context).pop(false),
+          child: const Text('إلغاء'),
+        ),
+        FilledButton.icon(
+          onPressed: _isLoading ? null : _confirmDelete,
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.danger,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+          icon: _isLoading
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                )
+              : const Icon(Icons.delete_forever, size: 18),
+          label: const Text('تأكيد وحذف المنتج'),
+        ),
+      ],
     );
   }
 }

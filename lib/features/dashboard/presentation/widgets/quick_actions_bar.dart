@@ -9,7 +9,7 @@ class QuickAction {
   final VoidCallback onTap;
 }
 
-/// شريط الإجراءات السريعة - متجاوب مع الوضع الفاتح والداكن.
+/// شريط الإجراءات السريعة - متجاوب وأنيق جداً.
 class QuickActionsBar extends StatelessWidget {
   const QuickActionsBar({super.key, required this.actions});
   final List<QuickAction> actions;
@@ -20,39 +20,71 @@ class QuickActionsBar extends StatelessWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Wrap(
-          spacing: 8,
-          runSpacing: 8,
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (final a in actions)
-              OutlinedButton.icon(
-                onPressed: a.onTap,
-                icon: Icon(
-                  a.icon,
+            Row(
+              children: [
+                Icon(
+                  Icons.bolt_rounded,
                   size: 18,
-                  color: isDark ? const Color(0xFF64B5F6) : AppColors.primary,
+                  color: AppColors.accent,
                 ),
-                label: Text(
-                  a.label,
+                const SizedBox(width: 6),
+                Text(
+                  'إجراءات سريعة',
                   style: TextStyle(
-                    color: isDark ? Colors.white : AppColors.textPrimary,
-                    fontWeight: FontWeight.w600,
+                    color: isDark ? Colors.white70 : AppColors.textSecondary,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
                   ),
                 ),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: isDark ? Colors.white : AppColors.textPrimary,
-                  backgroundColor:
-                      isDark ? const Color(0xFF252538) : Colors.transparent,
-                  side: BorderSide(
-                    color: isDark ? Colors.white24 : AppColors.border,
+              ],
+            ),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (final a in actions)
+                  InkWell(
+                    onTap: a.onTap,
+                    borderRadius: BorderRadius.circular(12),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.05)
+                            : AppColors.background,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: isDark ? AppColors.darkBorder : AppColors.border,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            a.icon,
+                            size: 18,
+                            color: AppColors.primary,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            a.label,
+                            style: TextStyle(
+                              color: isDark ? Colors.white : AppColors.textPrimary,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-              ),
+              ],
+            ),
           ],
         ),
       ),

@@ -65,6 +65,21 @@ class ProductsDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
+  Future<void> deleteProductWithSerials(int id) async {
+    final now = DateTime.now();
+    await (update(db.productSerials)..where((s) => s.productId.equals(id))).write(
+      ProductSerialsCompanion(
+        deletedAt: Value(now),
+      ),
+    );
+    await (update(products)..where((p) => p.id.equals(id))).write(
+      ProductsCompanion(
+        status: const Value('inactive'),
+        deletedAt: Value(now),
+      ),
+    );
+  }
+
   Future<String> nextCode() async {
     final row = await customSelect(
             "SELECT COALESCE(MAX(id),0)+1 AS n FROM products")

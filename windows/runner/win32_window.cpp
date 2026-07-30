@@ -216,6 +216,12 @@ Win32Window::MessageHandler(HWND hwnd,
     case WM_DWMCOLORIZATIONCOLORCHANGED:
       UpdateTheme(hwnd);
       return 0;
+
+    case WM_SYSCOMMAND:
+      if ((wparam & 0xFFF0) == SC_RESTORE && IsZoomed(hwnd)) {
+        return 0;
+      }
+      break;
   }
 
   return DefWindowProc(window_handle_, message, wparam, lparam);

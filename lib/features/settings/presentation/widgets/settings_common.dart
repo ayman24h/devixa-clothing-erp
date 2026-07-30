@@ -143,14 +143,15 @@ class SettingsNavEntry {
     required this.id,
     required this.label,
     required this.icon,
+    this.category,
   });
   final String id;
   final String label;
   final IconData icon;
+  final String? category;
 }
 
-/// Reusable master/detail side navigation rail (used by the Settings shell and
-/// by the Printing hub). Keeps nav styling in ONE place — no duplication.
+/// Reusable master/detail side navigation rail (used by the Settings shell).
 class SettingsSideNav extends StatelessWidget {
   const SettingsSideNav({
     super.key,
@@ -158,7 +159,7 @@ class SettingsSideNav extends StatelessWidget {
     required this.entries,
     required this.selectedId,
     required this.onSelect,
-    this.width = 232,
+    this.width = 240,
   });
 
   final String? title;
@@ -173,64 +174,141 @@ class SettingsSideNav extends StatelessWidget {
 
     return Container(
       width: width,
-      color: isDark ? const Color(0xFF1E1E2C) : AppColors.surface,
-      child: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkSurface : Colors.white,
+        border: Border(
+          left: BorderSide(
+            color: isDark ? AppColors.darkBorder : AppColors.border.withValues(alpha: 0.8),
+          ),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (title != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-              child: Text(
-                title!,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: isDark ? Colors.white : AppColors.textPrimary,
-                ),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.settings_suggest_outlined,
+                    size: 20,
+                    color: AppColors.primary,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    title!,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: isDark ? Colors.white : AppColors.textPrimary,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ...entries.map((e) {
-            final selected = e.id == selectedId;
-            return InkWell(
-              onTap: () => onSelect(e.id),
-              child: Container(
-                color: selected
-                    ? AppColors.primary.withValues(alpha: 0.12)
-                    : null,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                child: Row(
+          const Divider(height: 1),
+          Expanded(
+            child: ListView.builder(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+              itemCount: entries.length,
+              itemBuilder: (context, index) {
+                final e = entries[index];
+                final selected = e.id == selectedId;
+                final prevCategory = index > 0 ? entries[index - 1].category : null;
+                final showCategory = e.category != null && e.category != prevCategory;
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
+                    if (showCategory)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 14, 12, 6),
+                        child: Text(
+                          e.category!,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: isDark ? Colors.white38 : AppColors.textSecondary,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ),
                     Container(
-                      width: 3,
-                      height: 22,
-                      color: selected ? AppColors.primary : Colors.transparent,
-                    ),
-                    const SizedBox(width: 12),
-                    Icon(
-                      e.icon,
-                      size: 20,
-                      color: selected
-                          ? AppColors.primary
-                          : (isDark ? Colors.white70 : AppColors.textSecondary),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        e.label,
-                        style: TextStyle(
-                          color: selected
-                              ? AppColors.primary
-                              : (isDark ? Colors.white70 : AppColors.textPrimary),
-                          fontWeight:
-                              selected ? FontWeight.w600 : FontWeight.normal,
+                      margin: const EdgeInsets.only(bottom: 4),
+                      child: Material(
+                        color: Colors.transparent,
+                        borderRadius: BorderRadius.circular(12),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: () => onSelect(e.id),
+                          hoverColor: AppColors.primary.withValues(alpha: 0.06),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 11,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              color: selected
+                                  ? AppColors.primary.withValues(alpha: isDark ? 0.2 : 0.1)
+                                  : null,
+                              border: selected
+                                  ? Border.all(
+                                      color: AppColors.primary.withValues(alpha: 0.3),
+                                    )
+                                  : null,
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  e.icon,
+                                  size: 20,
+                                  color: selected
+                                      ? AppColors.primary
+                                      : (isDark
+                                          ? Colors.white70
+                                          : AppColors.textSecondary),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    e.label,
+                                    style: TextStyle(
+                                      color: selected
+                                          ? AppColors.primary
+                                          : (isDark
+                                              ? Colors.white
+                                              : AppColors.textPrimary),
+                                      fontWeight: selected
+                                          ? FontWeight.bold
+                                          : FontWeight.w500,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                                if (selected)
+                                  Container(
+                                    width: 6,
+                                    height: 6,
+                                    decoration: const BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     ),
                   ],
-                ),
-              ),
-            );
-          }),
+                );
+              },
+            ),
+          ),
         ],
       ),
     );
