@@ -1,0 +1,93 @@
+import 'package:drift/drift.dart';
+
+import '../../../../core/errors/failures.dart';
+import '../../../../core/helpers/password_hasher.dart';
+import '../../../../core/utils/result.dart';
+import '../../../../database/app_database.dart' as db;
+import '../../domain/entities/user_entity.dart';
+import '../../domain/repositories/users_repository.dart';
+
+class UsersRepositoryImpl implements UsersRepository {
+  UsersRepositoryImpl(this._db);
+  final db.AppDatabase _db;
+
+  @override
+  Future<Result<List<UserEntity>>> getUsers() async {
+    try {
+      final rows = await _db.usersDao.listUsers();
+      return Success(rows.map((r) => UserEntity(
+        id: r.id, username: r.username, fullName: r.fullName,
+        phone: r.phone, email: r.email, status: r.status,
+        branchId: r.branchId, branchName: r.branchName,
+        roleId: r.roleId, roleName: r.roleName,
+        lastLogin: r.lastLogin, createdAt: r.createdAt,
+      )).toList());
+    } catch (e) {
+      return Error(DatabaseFailure('فشل تحميل المستخدمين: $e'));
+    }
+  }
+
+  @override
+  Future<Result<List<RoleEntity>>> getRoles() async {
+    try {
+      final rows = await _db.usersDao.listRoles();
+      return Success(rows.map((r) => RoleEntity(
+        id: r.id, name: r.name, description: r.description, userCount: r.userCount,
+      )).toList());
+    } catch (e) {
+      return Error(DatabaseFailure('فشل تحميل الأدوار: $e'));
+    }
+  }
+
+  @override
+  Future<Result<int>> createUser({
+    required String username, required String password, required String fullName,
+    String? phone, String? email, int? branchId, required int roleId,
+  }) async {
+    try {
+      if (username.trim().isEmpty) return const Error(ValidationFailure('اسم المستخدم مطلوب'));
+      if (password.length < 4) return const Error(ValidationFailure('كلمة المرور يجب أن تكون 4 أحرف على الأقل'));
+      if (await _db.usersDao.usernameExists(username.trim())) {
+        return const Error(ValidationFailure('اسم المستخدم موجود بالفعل'));
+      }
+      final id = await _db.usersDao.createUserWithRole(
+        username: username.trim(), passwordHash: PasswordHasher.hash(password),
+        fullName: fullName.trim(), phone: phone, email: email,
+        branchId: branchId, roleId: roleId,
+      );
+      return Success(id);
+    } catch (e) {
+      return Error(DatabaseFailure('فشل إنشاء المستخدم: $e'));
+    }
+  }
+
+  @override
+  Future<Result<bool>> updateUser({
+    required int id, required String fullName, String? phone, String? email,
+    int? branchId, required int roleId, String? password,
+  }) async {
+    try {
+      await _db.usersDao.updateUser(id, db.UsersCompanion(
+        fullName: Value(fullName.trim()), phone: Value(phone), email: Value(email),
+        branchId: Value(branchId), updatedAt: Value(DateTime.now()),
+      ));
+      await _db.usersDao.updateUserRole(id, roleId);
+      if (password != null && password.isNotEmpty && password.length >= 4) {
+        await _db.usersDao.changePassword(id, PasswordHasher.hash(password));
+      }
+      return const Success(true);
+    } catch (e) {
+      return Error(DatabaseFailure('فشل تعديل المستخدم: $e'));
+    }
+  }
+
+  @override
+  Future<Result<bool>> archiveUser(int id) async {
+    try {
+      await _db.usersDao.archiveUser(id);
+      return const Success(true);
+    } catch (e) {
+      return Error(DatabaseFailure('فشل أرشفة المستخدم: $e'));
+    }
+  }
+}

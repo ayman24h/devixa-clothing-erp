@@ -1,0 +1,108 @@
+import 'package:drift/drift.dart';
+
+import 'auth_tables.dart';
+import 'crm_tables.dart';
+
+/// التصنيفات.
+class Categories extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get code => text().withLength(min: 1, max: 30)();
+  TextColumn get name => text().withLength(min: 1, max: 100)();
+  TextColumn get description => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [{code}];
+}
+
+/// العلامات التجارية.
+class Brands extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get code => text().withLength(min: 1, max: 30)();
+  TextColumn get name => text().withLength(min: 1, max: 100)();
+  TextColumn get country => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [{code}];
+}
+
+/// المنتجات.
+class Products extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get code => text().withLength(min: 1, max: 40)();
+  IntColumn get categoryId => integer().nullable().references(Categories, #id)();
+  IntColumn get brandId => integer().nullable().references(Brands, #id)();
+  IntColumn get supplierId => integer().nullable().references(Suppliers, #id)();
+  TextColumn get name => text().withLength(min: 1, max: 200)();
+  RealColumn get purchasePrice => real().withDefault(const Constant(0))();
+  RealColumn get cashPrice => real().withDefault(const Constant(0))();
+  RealColumn get installmentPrice => real().withDefault(const Constant(0))();
+  IntColumn get warrantyMonths => integer().withDefault(const Constant(0))();
+  IntColumn get minStock => integer().withDefault(const Constant(5))();
+  TextColumn get description => text().nullable()();
+  TextColumn get status => text().withDefault(const Constant('active'))();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [{code}];
+}
+
+/// سيريالات المنتجات - أهم جدول في النظام.
+class ProductSerials extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get serialNumber => text()();
+  TextColumn get barcode => text()();
+  TextColumn get qrCode => text().nullable()();
+  IntColumn get productId => integer().references(Products, #id)();
+  IntColumn get branchId => integer().nullable().references(Branches, #id)();
+  DateTimeColumn get purchaseDate => dateTime().nullable()();
+  DateTimeColumn get saleDate => dateTime().nullable()();
+  DateTimeColumn get warrantyExpiration => dateTime().nullable()();
+  // available | reserved | sold | returned | damaged | lost
+  TextColumn get status => text().withDefault(const Constant('available'))();
+  IntColumn get invoiceId => integer().nullable()();
+  IntColumn get customerId => integer().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get updatedAt => dateTime().nullable()();
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  List<Set<Column>> get uniqueKeys => [
+        {serialNumber},
+        {barcode},
+      ];
+}
+
+/// حركات المخزون.
+class StockMovements extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  DateTimeColumn get movementDate =>
+      dateTime().withDefault(currentDateAndTime)();
+  IntColumn get serialId => integer().nullable().references(ProductSerials, #id)();
+  IntColumn get productId => integer().nullable().references(Products, #id)();
+  // purchase | sale | returned | transfer | adjustment | damage | loss
+  TextColumn get type => text()();
+  IntColumn get quantity => integer().withDefault(const Constant(1))();
+  IntColumn get userId => integer().nullable()();
+  IntColumn get branchId => integer().nullable().references(Branches, #id)();
+  TextColumn get reason => text().nullable()();
+  TextColumn get reference => text().nullable()();
+}
+
+/// جلسات جرد المخزون.
+class InventoryCounts extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get sessionName => text()();
+  DateTimeColumn get startDate => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get endDate => dateTime().nullable()();
+  IntColumn get productId => integer().nullable().references(Products, #id)();
+  IntColumn get expectedQuantity => integer().withDefault(const Constant(0))();
+  IntColumn get actualQuantity => integer().withDefault(const Constant(0))();
+  IntColumn get difference => integer().withDefault(const Constant(0))();
+  IntColumn get branchId => integer().nullable().references(Branches, #id)();
+}
