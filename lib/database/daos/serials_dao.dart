@@ -51,7 +51,7 @@ class SerialsDao extends DatabaseAccessor<AppDatabase> with _$SerialsDaoMixin {
   Future<int> add(ProductSerialsCompanion serial) =>
       into(productSerials).insert(serial);
 
-  /// تغيير حالة السيريال (مع منع بيع سيريال مباع - يُتحقق في الطبقة الأعلى).
+  /// Updates status of a serial number record.
   Future<bool> updateStatus(int id, SerialStatus newStatus) async {
     final count = await (update(productSerials)..where((s) => s.id.equals(id)))
         .write(ProductSerialsCompanion(
@@ -60,7 +60,7 @@ class SerialsDao extends DatabaseAccessor<AppDatabase> with _$SerialsDaoMixin {
     return count > 0;
   }
 
-  /// عدّاد لكل حالة.
+  /// Calculates serial item count aggregated by status.
   Future<Map<String, int>> statusCounts() async {
     final rows = await customSelect(
       "SELECT status, COUNT(*) AS c FROM product_serials "
@@ -73,7 +73,7 @@ class SerialsDao extends DatabaseAccessor<AppDatabase> with _$SerialsDaoMixin {
     String? search,
     String? status,
     int? productId,
-    int limit = 500,
+    int? limit,
   }) async {
     final where = <String>['s.deleted_at IS NULL'];
     final vars = <Variable>[];
@@ -90,12 +90,14 @@ class SerialsDao extends DatabaseAccessor<AppDatabase> with _$SerialsDaoMixin {
       where.add('(s.serial_number LIKE ? OR s.barcode LIKE ?)');
       vars.addAll([Variable.withString(like), Variable.withString(like)]);
     }
+    final effectiveLimit = limit ?? 200;
+    final limitClause = effectiveLimit > 0 ? ' LIMIT $effectiveLimit' : '';
     final rows = await customSelect(
       "SELECT s.id, s.serial_number AS sn, s.barcode, s.product_id AS pid, "
       "s.status, s.purchase_date AS pd, s.warranty_expiration AS we, "
       "p.name AS pname, p.code AS pcode "
       "FROM product_serials s JOIN products p ON p.id=s.product_id "
-      "WHERE ${where.join(' AND ')} ORDER BY s.id DESC LIMIT $limit",
+      "WHERE ${where.join(' AND ')} ORDER BY s.id DESC$limitClause",
       variables: vars,
     ).get();
     return rows
@@ -113,7 +115,7 @@ class SerialsDao extends DatabaseAccessor<AppDatabase> with _$SerialsDaoMixin {
         .toList();
   }
 
-  /// توليد دفعة سيريالات (آلاف) دفعة واحدة عبر batch. يرجّع أرقام السيريالات المولّدة.
+  /// Bulk generates product serial numbers using batch insertion. Returns generated serial strings.
   Future<List<String>> generateBulk({
     required int productId,
     required int quantity,
@@ -147,7 +149,7 @@ class SerialsDao extends DatabaseAccessor<AppDatabase> with _$SerialsDaoMixin {
     return generated;
   }
 
-  /// استيراد قائمة سيريالات (تخطّي المكرر).
+  /// Imports a list of serial strings skipping duplicate entries.
   Future<(int added, int skipped)> importSerials({
     required int productId,
     required List<String> serials,
@@ -179,7 +181,7 @@ class SerialsDao extends DatabaseAccessor<AppDatabase> with _$SerialsDaoMixin {
     return (added, skipped);
   }
 
-  /// تحديث بادئة الأرقام التسلسلية لمنتج معين
+  /// Updates serial number prefix for a product's serial items.
   Future<int> updatePrefix({
     required int productId,
     required String newPrefix,

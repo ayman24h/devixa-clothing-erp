@@ -1,28 +1,27 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// خدمة إدارة علمة إكمال الإعداد الأولي للتطبيق.
-/// تستخدم SharedPreferences لتخزين علمة تشير إلى أن المستخدم
-/// قد أكمل الإعداد الأولي (تسجيل جديد أو استرجاع نسخة احتياطية).
+/// Manages first-run initial setup completion state via SharedPreferences.
 class FirstRunService {
   FirstRunService._();
 
   static const _key = 'is_first_run_completed';
 
-  /// التحقق ما إذا كان الإعداد الأولي قد اكتمل.
+  /// Checks if initial setup has been completed.
   static Future<bool> isFirstRunCompleted() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(_key) ?? false;
   }
 
-  /// تعليم الإعداد الأولي كمكتمل.
+  /// Marks initial setup as completed.
   static Future<void> setFirstRunCompleted() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(_key, true);
   }
 
-  /// إعادة تعيين علمة الإعداد الأولي (للاختبارات أو إعادة الإعداد).
+  /// Resets initial setup flag for testing or re-initialization.
   static Future<void> resetFirstRun() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_key);
   }
 }
+

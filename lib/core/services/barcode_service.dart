@@ -1,15 +1,16 @@
 import 'package:barcode/barcode.dart';
 
-/// خدمة توليد الباركود (Code128) و رموز QR.
+/// Barcode and QR code generation service using Code128 encoding.
 class BarcodeService {
-  /// توليد SVG لباركود Code128.
+  /// Generates SVG vector string for Code128 barcode format.
   String generateCode128Svg(String data, {double width = 200, double height = 80}) {
     final bc = Barcode.code128();
     return bc.toSvg(data, width: width, height: height);
   }
 
-  /// توليد رقم سيريال/باركود جديد بناءً على بادئة و رقم تسلسلي.
+  /// Builds a formatted serial number string from prefix and sequence integer.
   String buildSerial({required String prefix, required int sequence}) {
     return '$prefix-${sequence.toString().padLeft(6, '0')}';
   }
 }
+

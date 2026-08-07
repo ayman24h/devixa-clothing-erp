@@ -1,4 +1,4 @@
-/// ثوابت عامة على مستوى التطبيق.
+/// Global application-level constants and static configuration settings.
 class AppConstants {
   AppConstants._();
 
@@ -14,14 +14,16 @@ class AppConstants {
 
   static const String defaultLocale = 'ar';
 
-  // الفرع الرئيسي الافتراضي
+  // Default main branch database identifier
   static const int mainBranchId = 1;
 
-  // إعدادات المخزون
+  // Inventory threshold for low stock alerts
   static const int lowStockThreshold = 5;
 
+  /// Formats the company display name, falling back to [appName] if empty or null.
   static String companyDisplayName(String? value) {
     final trimmed = value?.trim() ?? '';
     return trimmed.isEmpty ? appName : trimmed;
   }
 }
+

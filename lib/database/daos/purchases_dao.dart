@@ -116,12 +116,12 @@ class PurchasesDao extends DatabaseAccessor<AppDatabase>
     final where = <String>['p.deleted_at IS NULL'];
     final vars = <Variable>[];
 
-    if (status != null && status.isNotEmpty && status != 'all' && status != 'الكل') {
+    if (status != null && status.isNotEmpty && status != 'all') {
       where.add('p.status = ?');
       vars.add(Variable.withString(status));
     }
 
-    if (paymentMethod != null && paymentMethod.isNotEmpty && paymentMethod != 'all' && paymentMethod != 'الكل') {
+    if (paymentMethod != null && paymentMethod.isNotEmpty && paymentMethod != 'all') {
       where.add('p.payment_method = ?');
       vars.add(Variable.withString(paymentMethod));
     }
@@ -148,7 +148,7 @@ class PurchasesDao extends DatabaseAccessor<AppDatabase>
     }
 
     final query = "SELECT p.id, p.invoice_number, p.invoice_date, p.supplier_id, "
-        "COALESCE(s.name, 'غير محدد') AS supplier_name, p.payment_method, "
+        "COALESCE(s.name, 'Unassigned') AS supplier_name, p.payment_method, "
         "p.subtotal, p.discount, p.total, p.paid, p.remaining, p.notes, "
         "p.status, p.created_at "
         "FROM purchase_invoices p "
@@ -181,7 +181,7 @@ class PurchasesDao extends DatabaseAccessor<AppDatabase>
     final inv = await (select(purchaseInvoices)..where((p) => p.id.equals(id))).getSingleOrNull();
     if (inv == null) return null;
 
-    String supplierName = 'غير محدد';
+    String supplierName = 'Unassigned';
     if (inv.supplierId != null) {
       final s = await (select(suppliers)..where((sup) => sup.id.equals(inv.supplierId!))).getSingleOrNull();
       if (s != null) supplierName = s.name;
@@ -189,7 +189,7 @@ class PurchasesDao extends DatabaseAccessor<AppDatabase>
 
     final itemRows = await customSelect(
       "SELECT i.id, i.product_id, COALESCE(pr.code, '') AS product_code, "
-      "COALESCE(pr.name, 'منتج غير معروف') AS product_name, i.quantity, i.purchase_price, i.total "
+      "COALESCE(pr.name, 'Unknown Product') AS product_name, i.quantity, i.purchase_price, i.total "
       "FROM purchase_items i "
       "LEFT JOIN products pr ON pr.id = i.product_id "
       "WHERE i.purchase_id = ? "
@@ -237,7 +237,7 @@ class PurchasesDao extends DatabaseAccessor<AppDatabase>
           quantity: Value(qty),
           movementDate: Value(DateTime.now()),
           reference: Value(invoice.invoiceNumber.value),
-          reason: const Value('فاتورة شراء'),
+          reason: const Value('Purchase invoice'),
         ));
 
         // Update Product purchase price

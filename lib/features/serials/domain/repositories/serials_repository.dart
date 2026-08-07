@@ -4,7 +4,7 @@ import '../entities/serial.dart';
 
 abstract class SerialsRepository {
   Future<Result<List<SerialEntry>>> getSerials(
-      {String? search, String? status, int? productId});
+      {String? search, String? status, int? productId, int? limit});
   Future<Map<String, int>> statusCounts();
   Future<Result<List<String>>> generate(
       {required int productId,

@@ -106,7 +106,7 @@ class InvoicesDao extends DatabaseAccessor<AppDatabase>
     final rows = await customSelect(
       "SELECT i.id, i.invoice_number AS num, i.invoice_date AS date, i.type, "
       "i.total, i.paid, i.remaining, i.status, "
-      "COALESCE(c.full_name,'عميل نقدي') AS customer, "
+      "COALESCE(c.full_name,'Cash Customer') AS customer, "
       "COALESCE(u.full_name,'') AS emp, "
       "(SELECT COUNT(*) FROM invoice_items it WHERE it.invoice_id=i.id) AS items "
       "FROM invoices i "
@@ -137,7 +137,7 @@ class InvoicesDao extends DatabaseAccessor<AppDatabase>
       "SELECT i.id, i.invoice_number AS num, i.invoice_date AS date, i.type, "
       "i.customer_id AS cid, i.subtotal, i.discount, i.total, i.paid, "
       "i.remaining, i.status, i.notes, "
-      "COALESCE(c.full_name,'عميل نقدي') AS customer, "
+      "COALESCE(c.full_name,'Cash Customer') AS customer, "
       "COALESCE(u.full_name,'') AS emp "
       "FROM invoices i "
       "LEFT JOIN customers c ON c.id=i.customer_id "
@@ -183,7 +183,7 @@ class InvoicesDao extends DatabaseAccessor<AppDatabase>
         .toList();
   }
 
-  /// تعديل ترويسة الفاتورة (العميل، الخصم، الملاحظات) + إعادة حساب الإجماليات.
+  /// Updates invoice header fields (customer, discount, notes) and recalculates financial totals.
   Future<void> updateHeader({
     required int id,
     int? customerId,
@@ -192,9 +192,9 @@ class InvoicesDao extends DatabaseAccessor<AppDatabase>
   }) async {
     final inv = await (select(db.invoices)..where((i) => i.id.equals(id)))
         .getSingleOrNull();
-    if (inv == null) throw Exception('الفاتورة غير موجودة');
+    if (inv == null) throw Exception('Invoice not found');
     if (inv.status != 'active') {
-      throw Exception('لا يمكن تعديل فاتورة غير نشطة');
+      throw Exception('Cannot modify an inactive invoice');
     }
     final total = (inv.subtotal - discount).clamp(0, double.infinity).toDouble();
     final isCash = inv.type == InvoiceType.cash.value;
@@ -213,17 +213,17 @@ class InvoicesDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
-  /// إلغاء فاتورة: إعادة السيريالات للمخزون + عكس الخزينة + إلغاء عقد التقسيط.
+  /// Cancels invoice: restores items to available inventory, reverses cash transaction, and cancels installment contracts.
   Future<void> cancelInvoice(int id, {int? userId, int? branchId}) async {
     return transaction(() async {
       final inv = await (select(db.invoices)..where((i) => i.id.equals(id)))
           .getSingleOrNull();
-      if (inv == null) throw Exception('الفاتورة غير موجودة');
+      if (inv == null) throw Exception('Invoice not found');
       if (inv.status == 'cancelled') {
-        throw Exception('الفاتورة ملغاة بالفعل');
+        throw Exception('Invoice is already cancelled');
       }
 
-      // إعادة السيريالات للمخزون + حركة عكسية.
+      // Restore serial items to inventory and record stock reversal
       final lines = await (select(db.invoiceItems)
             ..where((it) => it.invoiceId.equals(id)))
           .get();
@@ -248,13 +248,13 @@ class InvoicesDao extends DatabaseAccessor<AppDatabase>
                 quantity: const Value(1),
                 userId: Value(userId),
                 branchId: Value(branchId),
-                reason: Value('إلغاء فاتورة ${inv.invoiceNumber}'),
+                reason: Value('Cancelled invoice ${inv.invoiceNumber}'),
                 reference: Value(inv.invoiceNumber),
               ),
             );
       }
 
-      // إلغاء عقد التقسيط المرتبط (إن وجد) + أقساطه.
+      // Cancel associated installment contract and installments
       final contract = await (select(db.installmentContracts)
             ..where((c) => c.invoiceId.equals(id)))
           .getSingleOrNull();
@@ -269,20 +269,20 @@ class InvoicesDao extends DatabaseAccessor<AppDatabase>
                 status: Value(ContractStatus.cancelled.value)));
       }
 
-      // عكس الخزينة (استرداد المدفوع).
+      // Reverse cash transaction
       if (inv.paid > 0) {
         await db.into(db.cashTransactions).insert(
               CashTransactionsCompanion.insert(
                 type: CashTransactionType.refund.value,
                 amount: inv.paid,
-                reference: Value('إلغاء ${inv.invoiceNumber}'),
+                reference: Value('Cancel ${inv.invoiceNumber}'),
                 employeeId: Value(userId),
                 branchId: Value(branchId),
               ),
             );
       }
 
-      // تحديث حالة الفاتورة.
+      // Update invoice status
       await (db.update(db.invoices)..where((i) => i.id.equals(id))).write(
         InvoicesCompanion(
           status: const Value('cancelled'),

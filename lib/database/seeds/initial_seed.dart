@@ -2,14 +2,14 @@ import 'package:drift/drift.dart';
 
 import '../app_database.dart';
 
-/// البيانات الأولية: الأدوار، الصلاحيات، الفرع الرئيسي، قوالب الطباعة فقط.
-/// لا يتم إنشاء مستخدم مدير أو إعدادات — يتم ذلك عبر معالج الإعداد الأولي.
+/// Initial seed population: system roles, permissions, main branch, and print templates.
+/// Admin user creation and initial app settings are deferred to the first-run setup wizard.
 class InitialSeed {
   InitialSeed(this._db);
   final AppDatabase _db;
 
   Future<void> run() async {
-    // 1) الفرع الرئيسي (إذا لم يوجد)
+    // 1) Main branch seed (if missing)
     final existingBranches = await _db.select(_db.branches).get();
     if (existingBranches.isEmpty) {
       await _db.into(_db.branches).insert(
@@ -21,19 +21,19 @@ class InitialSeed {
           );
     }
 
-    // 2) الأدوار والصلاحيات (إذا لم توجد)
+    // 2) System roles & permissions seed (if missing)
     final existingRoles = await _db.select(_db.roles).get();
     if (existingRoles.isEmpty) {
       await _seedRolesAndPermissions();
     }
 
-    // 3) قوالب الطباعة (إذا لم توجد)
+    // 3) Default print templates seed (if missing)
     final existingTemplates = await _db.select(_db.printTemplates).get();
     if (existingTemplates.isEmpty) {
       await _seedPrintTemplates();
     }
 
-    // 4) إسنادات الطباعة الافتراضية (إذا لم توجد) — تربط كل نوع مستند بقالبه.
+    // 4) Default print assignments seed (if missing) - maps document types to default templates.
     final existingAssignments = await _db.select(_db.printAssignments).get();
     if (existingAssignments.isEmpty) {
       await _seedPrintAssignments();
@@ -41,7 +41,7 @@ class InitialSeed {
   }
 
   Future<void> _seedRolesAndPermissions() async {
-    // الأدوار
+    // Role definitions
     final roleDefs = <String, String>{
       'system_admin': 'مدير النظام',
       'branch_manager': 'مدير الفرع',
@@ -59,7 +59,7 @@ class InitialSeed {
           );
     }
 
-    // الصلاحيات لكل وحدة
+    // Module permission actions
     const modules = [
       'dashboard', 'customers', 'suppliers', 'products', 'categories',
       'serials', 'inventory', 'sales', 'purchases', 'installments', 'returns',
@@ -67,7 +67,7 @@ class InitialSeed {
     ];
     const actions = ['view', 'create', 'edit', 'delete', 'approve'];
 
-    // إنشاء كل الصلاحيات
+    // Populate permission table entries
     final permMap = <String, int>{};
     for (final module in modules) {
       for (final action in actions) {
@@ -82,7 +82,7 @@ class InitialSeed {
       }
     }
 
-    // ربط صلاحيات مدير النظام (كل الصلاحيات)
+    // Grant all permissions to system administrator role
     final adminRoleId = roleIds['system_admin']!;
     for (final permId in permMap.values) {
       await _db.into(_db.rolePermissions).insert(
@@ -93,7 +93,7 @@ class InitialSeed {
           );
     }
 
-    // ربط صلاحيات موظف المبيعات
+    // Grant sales permissions to sales employee role
     final salesRoleId = roleIds['sales_employee']!;
     const salesPerms = [
       'dashboard_view',
@@ -167,9 +167,7 @@ class InitialSeed {
         );
   }
 
-  /// إسنادات الطباعة الافتراضية: نوع مستند ⇒ القالب الافتراضي لهذا النوع.
-  /// الطابعة تُترك NULL ليحلّها نظام الطباعة تلقائيًا (حسب القدرة/الافتراضية)،
-  /// ويمكن للمستخدم تعيينها لاحقًا من إعدادات الطباعة.
+  /// Seeds default print assignments mapping each document type to its default print template.
   Future<void> _seedPrintAssignments() async {
     const documentTypes = <String>[
       'sales_invoice',
@@ -199,3 +197,4 @@ class InitialSeed {
     }
   }
 }
+

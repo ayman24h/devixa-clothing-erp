@@ -5,10 +5,7 @@ import '../tables/printer_tables.dart';
 
 part 'printer_profiles_dao.g.dart';
 
-/// DAO لإدارة ملفات تعريف الطابعات (CRUD + الافتراضي).
-///
-/// لا يحتوي على أي منطق عرض أو تحويل إلى نماذج الـ domain — التحويل يتم في طبقة
-/// الـ mapper/repository. مسؤولية هذا الـ DAO هي الوصول للبيانات فقط.
+/// Data Access Object for managing printer profile definitions.
 @DriftAccessor(tables: [PrinterProfiles])
 class PrinterProfilesDao extends DatabaseAccessor<AppDatabase>
     with _$PrinterProfilesDaoMixin {
@@ -28,7 +25,7 @@ class PrinterProfilesDao extends DatabaseAccessor<AppDatabase>
             ..limit(1))
           .getSingleOrNull();
 
-  /// أول ملف تعريف يدعم قدرة معينة (يُستخدم عند غياب اختيار صريح).
+  /// Returns the first printer profile supporting a specified hardware capability function.
   Future<PrinterProfile?> firstSupporting(
     GeneratedColumn<bool> Function(PrinterProfiles t) capability,
   ) {
@@ -47,7 +44,7 @@ class PrinterProfilesDao extends DatabaseAccessor<AppDatabase>
   Future<int> remove(int id) =>
       (delete(printerProfiles)..where((t) => t.id.equals(id))).go();
 
-  /// تعيين ملف تعريف كافتراضي مع إلغاء الافتراضي عن البقية (داخل معاملة).
+  /// Sets a printer profile as default while resetting default flag on other profiles.
   Future<void> setDefault(int id) async {
     await transaction(() async {
       await (update(printerProfiles)
@@ -58,3 +55,4 @@ class PrinterProfilesDao extends DatabaseAccessor<AppDatabase>
     });
   }
 }
+

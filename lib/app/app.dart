@@ -1,8 +1,11 @@
+/// Main root widget for Devixa ERP application.
+///
+/// Configures MaterialApp with GoRouter navigation ([appRouterProvider]), light and dark themes via [AppTheme],
+/// Arabic RTL localization delegates, desktop window frame listener locks, and gating via software licensing status ([LicenseService]).
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:provider/provider.dart' as p;
-
 import 'package:window_manager/window_manager.dart';
 
 import '../core/services/license_service.dart';
@@ -11,8 +14,7 @@ import 'router.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_provider.dart';
 
-/// جذر التطبيق - يضبط الثيم و اللغة (عربي RTL) و التوجيه.
-/// يتحقق من الترخيص قبل عرض التطبيق.
+/// Root Application Widget.
 class DevixaErpApp extends ConsumerStatefulWidget {
   const DevixaErpApp({super.key});
 
@@ -37,11 +39,13 @@ class _DevixaErpAppState extends ConsumerState<DevixaErpApp> with WindowListener
     super.dispose();
   }
 
+  /// Prevents unmaximizing window frame to enforce fixed fullscreen desktop layout.
   @override
   void onWindowUnmaximize() async {
     await windowManager.maximize();
   }
 
+  /// Restores window frame to maximized state upon un-minimizing.
   @override
   void onWindowRestore() async {
     final isMinimized = await windowManager.isMinimized();
@@ -50,6 +54,7 @@ class _DevixaErpAppState extends ConsumerState<DevixaErpApp> with WindowListener
     }
   }
 
+  /// Asynchronously validates application license status via [LicenseService].
   Future<void> _checkLicense() async {
     final licensed = await LicenseService.isLicensed();
     if (mounted) {
@@ -88,6 +93,7 @@ class _DevixaErpAppState extends ConsumerState<DevixaErpApp> with WindowListener
     );
   }
 
+  /// Evaluates license verification status to display loading, activation UI, or router child.
   Widget _buildBody(BuildContext context, Widget? child) {
     if (_isChecking) {
       return const Scaffold(
@@ -96,13 +102,14 @@ class _DevixaErpAppState extends ConsumerState<DevixaErpApp> with WindowListener
     }
 
     if (_isLicensed != true) {
-      // التطبيق غير مفعّل — عرض صفحة التفعيل
+      // Application is unactivated/unlicensed: render activation page
       return ActivationPage(
         onActivated: _checkLicense,
       );
     }
 
-    // التطبيق مفعّل — عرض التطبيق الطبيعي
+    // Application is properly licensed: display normal router layout
     return child ?? const SizedBox.shrink();
   }
 }
+

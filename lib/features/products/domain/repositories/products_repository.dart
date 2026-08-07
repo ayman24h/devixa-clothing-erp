@@ -3,7 +3,7 @@ import '../entities/product.dart';
 
 abstract class ProductsRepository {
   Future<Result<List<ProductListEntry>>> getProducts(
-      {String? search, int? categoryId, String? status});
+      {String? search, int? categoryId, String? status, int? limit});
   Future<Result<Product>> getProduct(int id);
   Future<String> nextCode();
   Future<Result<int>> addProduct(Product draft);

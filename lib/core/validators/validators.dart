@@ -1,7 +1,8 @@
-/// مدققات الإدخال المشتركة (حسب قواعد التحقق في الوثيقة).
+/// Input field validation helper methods.
 class Validators {
   Validators._();
 
+  /// Validates that a string field is not null or blank.
   static String? required(String? value, {String field = 'هذا الحقل'}) {
     if (value == null || value.trim().isEmpty) {
       return '$field مطلوب';
@@ -9,7 +10,7 @@ class Validators {
     return null;
   }
 
-  /// هاتف مصري: 11 رقم يبدأ بـ 01.
+  /// Validates Egyptian mobile phone numbers (11 digits starting with 01).
   static String? egyptPhone(String? value) {
     if (value == null || value.isEmpty) return 'رقم الهاتف مطلوب';
     final digits = value.replaceAll(RegExp(r'[^0-9]'), '');
@@ -19,9 +20,9 @@ class Validators {
     return null;
   }
 
-  /// الرقم القومي المصري: 14 رقم.
+  /// Validates optional Egyptian National ID (14 digits).
   static String? nationalId(String? value) {
-    if (value == null || value.isEmpty) return null; // اختياري
+    if (value == null || value.isEmpty) return null; // Optional
     final digits = value.replaceAll(RegExp(r'[^0-9]'), '');
     if (digits.length != 14) {
       return 'الرقم القومي يجب أن يكون 14 رقم';
@@ -29,6 +30,7 @@ class Validators {
     return null;
   }
 
+  /// Validates that an input string represents a non-negative number.
   static String? positiveNumber(String? value, {String field = 'القيمة'}) {
     if (value == null || value.isEmpty) return '$field مطلوبة';
     final n = num.tryParse(value);
@@ -37,6 +39,7 @@ class Validators {
     return null;
   }
 
+  /// Validates minimum character length of an input string.
   static String? minLength(String? value, int min, {String field = 'الحقل'}) {
     if (value == null || value.length < min) {
       return '$field يجب أن يكون $min أحرف على الأقل';
@@ -44,3 +47,4 @@ class Validators {
     return null;
   }
 }
+

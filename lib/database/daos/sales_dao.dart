@@ -5,7 +5,7 @@ import '../app_database.dart';
 
 part 'sales_dao.g.dart';
 
-/// نتيجة مسح باركود سيريال.
+/// DTO representing barcode scanning resolution for POS sales line items.
 class ScanResult {
   ScanResult({
     required this.serialId,
@@ -25,7 +25,7 @@ class ScanResult {
   final String status;
 }
 
-/// بند بيع (سيريال + سعر).
+/// DTO representing individual item line in sales invoice creation.
 class SaleLine {
   SaleLine({
     required this.serialId,
@@ -39,6 +39,7 @@ class SaleLine {
   final int warrantyMonths;
 }
 
+/// Data Access Object handling POS sales transactions, serial item status transition, and financial ledger posting.
 @DriftAccessor()
 class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
   SalesDao(super.db);
@@ -73,7 +74,7 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
     return 'CON-${row.read<int>('n').toString().padLeft(6, '0')}';
   }
 
-  /// إنشاء فاتورة كاملة داخل معاملة واحدة (فاتورة + بنود + سيريالات + مخزون + خزينة + عقد تقسيط).
+  /// Creates a complete sales invoice inside an atomic database transaction (Invoice + Line Items + Serial transition + Stock movement + Cash entry + Installment Contract).
   Future<int> createSale({
     int? customerId,
     int? branchId,
@@ -84,18 +85,18 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
     required int installmentCount,
     required List<SaleLine> lines,
   }) async {
-    if (lines.isEmpty) throw Exception('لا توجد أصناف في الفاتورة');
+    if (lines.isEmpty) throw Exception('No items in invoice');
     if (isInstallment && customerId == null) {
-      throw Exception('فاتورة التقسيط تتطلب اختيار عميل');
+      throw Exception('Installment sales require selecting a customer');
     }
 
     return transaction(() async {
-      // تحقق أن كل السيريالات متاحة (منع بيع سيريال مباع).
+      // Validate serial availability to prevent double sales
       for (final line in lines) {
         final s = await db.serialsDao.findById(line.serialId);
-        if (s == null) throw Exception('سيريال غير موجود');
+        if (s == null) throw Exception('Serial number not found');
         if (s.status != SerialStatus.available.value) {
-          throw Exception('السيريال ${s.serialNumber} غير متاح (${s.status})');
+          throw Exception('Serial ${s.serialNumber} is not available (${s.status})');
         }
       }
 
@@ -124,7 +125,7 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
             ),
           );
 
-      // البنود + تحديث السيريالات + حركة مخزون
+      // Save line items, mark serials as sold, and record stock movement
       for (final line in lines) {
         await db.into(db.invoiceItems).insert(
               InvoiceItemsCompanion.insert(
@@ -162,7 +163,7 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
             );
       }
 
-      // عقد التقسيط + جدولة الأقساط
+      // Installment contract creation & installment schedule generation
       if (isInstallment) {
         final contractNumber = await _nextContractNumber();
         final monthly = installmentCount > 0
@@ -199,7 +200,7 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
         }
       }
 
-      // الخزينة: تسجيل المقبوض
+      // Cash transaction log for initial payment
       if (paid > 0) {
         await db.into(db.cashTransactions).insert(
               CashTransactionsCompanion.insert(
@@ -216,12 +217,12 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
     });
   }
 
-  /// جلب بيانات فاتورة للطباعة.
+  /// Retrieves structured sales invoice data formatted for print template rendering.
   Future<Map<String, dynamic>> invoiceForPrint(int invoiceId) async {
     final inv = await customSelect(
       "SELECT i.invoice_number AS num, i.invoice_date AS date, i.type, "
       "i.subtotal, i.discount, i.total, i.paid, i.remaining, "
-      "COALESCE(c.full_name,'عميل نقدي') AS customer "
+      "COALESCE(c.full_name,'Cash Customer') AS customer "
       "FROM invoices i LEFT JOIN customers c ON c.id=i.customer_id "
       "WHERE i.id=?",
       variables: [Variable.withInt(invoiceId)],
@@ -255,3 +256,4 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
     };
   }
 }
+

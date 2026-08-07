@@ -6,8 +6,9 @@ import '../tables/finance_tables.dart';
 
 part 'expenses_dao.g.dart';
 
-// ---- Row classes ----
+// ---- Row Projection Classes ----
 
+/// DTO representing an expense entry row for list display.
 class ExpenseListRow {
   ExpenseListRow({
     required this.id,
@@ -29,6 +30,7 @@ class ExpenseListRow {
   final String status;
 }
 
+/// DTO representing an expense category entry.
 class ExpenseCategoryRow {
   ExpenseCategoryRow(this.id, this.name, this.description);
   final int id;
@@ -36,6 +38,7 @@ class ExpenseCategoryRow {
   final String? description;
 }
 
+/// DTO representing monthly expense statistics grouped by category.
 class MonthlySummaryRow {
   MonthlySummaryRow({
     required this.total,
@@ -45,8 +48,7 @@ class MonthlySummaryRow {
   final List<({String name, double amount})> byCategory;
 }
 
-// ---- DAO ----
-
+/// Data Access Object for expense management and cash transaction logging.
 @DriftAccessor(tables: [Expenses, ExpenseCategories])
 class ExpensesDao extends DatabaseAccessor<AppDatabase>
     with _$ExpensesDaoMixin {
@@ -59,6 +61,7 @@ class ExpensesDao extends DatabaseAccessor<AppDatabase>
   Future<Expense?> findById(int id) =>
       (select(expenses)..where((e) => e.id.equals(id))).getSingleOrNull();
 
+  /// Generates the next sequential expense code (e.g. `EXP-000001`).
   Future<String> nextCode() async {
     final row = await customSelect(
             "SELECT COALESCE(MAX(id),0)+1 AS n FROM expenses")
@@ -183,7 +186,7 @@ class ExpensesDao extends DatabaseAccessor<AppDatabase>
       ],
     ).getSingle();
     final catRows = await customSelect(
-      "SELECT COALESCE(cat.name,'غير مصنف') AS name, "
+      "SELECT COALESCE(cat.name,'Uncategorized') AS name, "
       "COALESCE(SUM(e.amount),0) AS amount "
       "FROM expenses e LEFT JOIN expense_categories cat ON cat.id=e.category_id "
       "WHERE e.date >= ? AND e.date < ? AND e.deleted_at IS NULL$branchClause "
@@ -203,6 +206,7 @@ class ExpensesDao extends DatabaseAccessor<AppDatabase>
 
   // ---- Create expense with cash transaction ----
 
+  /// Creates a new operational expense and logs a corresponding cash outflow transaction within a single atomic database transaction.
   Future<int> createExpense({
     required String code,
     int? categoryId,
@@ -211,7 +215,7 @@ class ExpensesDao extends DatabaseAccessor<AppDatabase>
     int? branchId,
     String? notes,
   }) async {
-    if (amount <= 0) throw Exception('المبلغ يجب أن يكون أكبر من صفر');
+    if (amount <= 0) throw Exception('Amount must be greater than zero');
     return transaction(() async {
       final id = await into(expenses).insert(
         ExpensesCompanion.insert(
@@ -237,3 +241,4 @@ class ExpensesDao extends DatabaseAccessor<AppDatabase>
     });
   }
 }
+

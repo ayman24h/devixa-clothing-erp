@@ -2,7 +2,7 @@ import 'package:drift/drift.dart';
 
 import 'auth_tables.dart';
 
-/// تصنيفات المصروفات.
+/// Expense categories table schema.
 class ExpenseCategories extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text()();
@@ -10,7 +10,7 @@ class ExpenseCategories extends Table {
   DateTimeColumn get deletedAt => dateTime().nullable()();
 }
 
-/// المصروفات.
+/// Operational expenses table schema.
 class Expenses extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get code => text()();
@@ -27,10 +27,10 @@ class Expenses extends Table {
   DateTimeColumn get deletedAt => dateTime().nullable()();
 }
 
-/// الحركات النقدية (الخزينة).
+/// Cash transactions register table schema.
 class CashTransactions extends Table {
   IntColumn get id => integer().autoIncrement()();
-  // income | expense | installment | refund
+  // Transaction type: income | expense | installment | refund
   TextColumn get type => text()();
   RealColumn get openingBalance => real().withDefault(const Constant(0))();
   RealColumn get closingBalance => real().withDefault(const Constant(0))();
@@ -40,3 +40,4 @@ class CashTransactions extends Table {
   IntColumn get branchId => integer().nullable().references(Branches, #id)();
   DateTimeColumn get date => dateTime().withDefault(currentDateAndTime)();
 }
+

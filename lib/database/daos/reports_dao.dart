@@ -377,7 +377,7 @@ class ReportsDao extends DatabaseAccessor<AppDatabase> with _$ReportsDaoMixin {
       vars,
     );
     final catRows = await customSelect(
-      "SELECT COALESCE(cat.name,'غير مصنف') AS name, "
+      "SELECT COALESCE(cat.name,'Uncategorized') AS name, "
       "COALESCE(SUM(e.amount),0) AS amount "
       "FROM expenses e LEFT JOIN expense_categories cat ON cat.id=e.category_id "
       "WHERE ${where.join(' AND ')}$branch "
@@ -407,7 +407,7 @@ class ReportsDao extends DatabaseAccessor<AppDatabase> with _$ReportsDaoMixin {
     final today = DateTime.now();
     final todayStart = DateTime(today.year, today.month, today.day);
 
-    // فلتر التاريخ للمحصّلات: على payment_date
+    // Collection date filter on payment_date
     final collectedWhere = <String>["status='paid'"];
     final collectedVars = <Variable>[];
     if (dateFrom != null) {
@@ -419,7 +419,7 @@ class ReportsDao extends DatabaseAccessor<AppDatabase> with _$ReportsDaoMixin {
       collectedVars.add(Variable.withInt(_sec(dateTo)));
     }
 
-    // فلتر التاريخ للمستحقة والمتأخرة: على due_date
+    // Due & overdue date filter on due_date
     final dueWhere = <String>["status IN ('pending','late')"];
     final dueVars = <Variable>[];
     if (dateFrom != null) {
@@ -667,7 +667,7 @@ class ReportsDao extends DatabaseAccessor<AppDatabase> with _$ReportsDaoMixin {
     // خصم المرتجعات المعتمدة من إجمالي مبيعات كل موظف
     final allVars = [...retVars, ...vars];
     final rows = await customSelect(
-      "SELECT COALESCE(u.full_name,'غير محدد') AS emp, "
+      "SELECT COALESCE(u.full_name,'Unassigned') AS emp, "
       "COUNT(i.id) AS cnt, "
       "COALESCE(SUM(i.total),0) - COALESCE(ret.returned_total, 0) AS total "
       "FROM invoices i LEFT JOIN users u ON u.id=i.employee_id "

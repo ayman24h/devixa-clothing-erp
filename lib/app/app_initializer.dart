@@ -24,19 +24,27 @@ import '../core/services/storage_service.dart';
 import '../database/app_database.dart';
 import '../database/seeds/initial_seed.dart';
 
-/// حاوية حقن التبعيات العامة.
+/// Global Service Locator instance backed by GetIt.
 final GetIt sl = GetIt.instance;
 
-/// مسؤول عن تهيئة كل البنية التحتية قبل تشغيل الواجهة.
+/// Responsible for initializing system infrastructure, database bindings, and dependency injection before UI startup.
+///
+/// Workflow:
+/// 1. Verifies first-run setup status via [FirstRunService]; purges legacy database if setup is pending.
+/// 2. Instantiates and registers Drift SQLite database [AppDatabase].
+/// 3. Executes initial data seeding via [InitialSeed] (roles, permissions, default branch, print templates).
+/// 4. Registers core utility services (Storage, Barcode, Hardware Scanner).
+/// 5. Registers printing infrastructure repositories, resolvers, font provider, and [PrintManager].
+/// 6. Registers administrative services (Backup, System Notifications).
 class AppInitializer {
   AppInitializer._();
 
+  /// Executes asynchronous startup initialization tasks and populates the GetIt service locator.
   static Future<void> init() async {
     final logger = Logger();
     sl.registerSingleton<Logger>(logger);
 
-    // 1) التحقق من إكمال الإعداد الأولي — إذا لم يكتمل، احذف قاعدة البيانات القديمة
-    //    لضمان بداية نظيفة عند أول تشغيل بعد التحديث.
+    // 1) Validate first-run completion state — purge stale database file on uninitialized first run
     final isFirstRunCompleted = await FirstRunService.isFirstRunCompleted();
     if (!isFirstRunCompleted) {
       final dir = await getApplicationDocumentsDirectory();
@@ -47,21 +55,21 @@ class AppInitializer {
       }
     }
 
-    // 2) قاعدة البيانات (Drift / SQLite)
+    // 2) Initialize Drift / SQLite database engine
     final db = AppDatabase();
     sl.registerSingleton<AppDatabase>(db);
 
-    // 3) البيانات الأولية (أدوار، صلاحيات، فرع رئيسي، قوالب الطباعة)
+    // 3) Seed default seed data (Roles, Permissions, Main Branch, Receipt Templates)
     await InitialSeed(db).run();
 
-    // 3) الخدمات الأساسية
+    // 4) Core services registration
     sl.registerLazySingleton<StorageService>(() => StorageService());
     sl.registerLazySingleton<BarcodeService>(() => BarcodeService());
     sl.registerLazySingleton<ScannerService>(() => ScannerService());
 
-    // 3b) نظام إدارة الطباعة (Print Manager + Resolvers + Repositories)
-    //     التدفّق: Screen → PrintManager → Assignment → Template + Printer
-    //     → Renderer → Adapter → طابعة فيزيائية.
+    // 5) Print Management Subsystem (PrintManager + Resolvers + Repositories)
+    // Dynamic Flow: UI Action -> PrintManager -> Assignment Resolver -> Template + Printer
+    //               -> PDF Renderer -> Hardware Adapter -> Physical Printer.
     sl.registerLazySingleton<PdfFontProvider>(() => PdfFontProvider());
     sl.registerLazySingleton<PrinterAdapter>(
       () => const PrintingPackageAdapter(),
@@ -95,11 +103,13 @@ class AppInitializer {
       ),
     );
 
+    // 6) Administrative & Background system services
     sl.registerLazySingleton<BackupService>(() => BackupService(db));
     sl.registerLazySingleton<NotificationService>(
       () => NotificationService(db),
     );
 
-    logger.i('AM Tech ERP initialized successfully.');
+    logger.i('Devixa ERP initialized successfully.');
   }
 }
+

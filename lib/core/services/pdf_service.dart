@@ -2,8 +2,9 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
-/// خدمة بناء مستندات PDF (مع دعم العربية RTL).
+/// PDF document generation builder supporting Arabic RTL layout formatting.
 class PdfService {
+  /// Builds a basic sales invoice PDF document.
   Future<pw.Document> buildInvoice({
     required String invoiceNumber,
     required String customerName,
@@ -49,7 +50,7 @@ class PdfService {
     return doc;
   }
 
-  /// كشف حساب عميل (A4، عربي RTL).
+  /// Builds a customer account statement PDF document (A4, RTL).
   Future<pw.Document> buildCustomerStatement({
     required String companyName,
     required String customerName,
@@ -144,7 +145,7 @@ class PdfService {
     return doc;
   }
 
-  /// طباعة ملصقات باركود (Code128) لقائمة سيريالات بشكل شبكة مظبوطة.
+  /// Builds a grid sheet of Code128 barcode labels for serial numbers.
   Future<pw.Document> buildBarcodeLabels(
     List<({String serial, String product})> items,
   ) async {
@@ -152,11 +153,11 @@ class PdfService {
     final font = await PdfGoogleFonts.cairoRegular();
 
     const cols = 4;
-    const labelWidth = 140.0; // تقليل العرض قليلاً ليناسب الهوامش
+    const labelWidth = 140.0;
     const labelHeight = 80.0;
     const spacing = 12.0;
 
-    // هنا هنقسم العناصر لمجموعات، كل مجموعة تمثل صف يحتوي على 4 أعمدة
+    // Partition items into grid rows containing up to `cols` elements
     final rows = <List<pw.Widget>>[];
     var currentRow = <pw.Widget>[];
 
@@ -186,12 +187,10 @@ class PdfService {
                 width: 120,
                 height: 35,
                 drawText: false,
-                // تعديل الـ textStyle هنا 👇
                 textStyle: pw.TextStyle(
                   font: font,
                   fontSize: 7,
-                  height:
-                      1.8, // زيادة الارتفاع عشان النص ينزل تحت الباركود ويبعد عنه
+                  height: 1.8,
                 ),
               ),
             ],
@@ -205,7 +204,7 @@ class PdfService {
       }
     }
 
-    // إكمال الصف الأخير بخلايا فارغة إذا لم يكتمل
+    // Pad incomplete final row with empty placeholders
     if (currentRow.isNotEmpty) {
       while (currentRow.length < cols) {
         currentRow.add(pw.SizedBox(width: labelWidth, height: labelHeight));
@@ -213,7 +212,7 @@ class PdfService {
       rows.add(currentRow);
     }
 
-    // إضافة الصفوف إلى صفحات الـ PDF (مثلاً كل 8 صفوف في صفحة A4)
+    // Append rows into A4 pages (8 rows per page)
     const rowsPerPage = 8;
     for (var i = 0; i < rows.length; i += rowsPerPage) {
       final pageRows = rows.sublist(
@@ -248,7 +247,7 @@ class PdfService {
     return doc;
   }
 
-  /// فاتورة مبيعات A4 (عربي RTL).
+  /// Builds a sales invoice PDF document (A4, RTL).
   Future<pw.Document> buildSalesInvoice({
     required String companyName,
     required String invoiceNumber,
@@ -320,7 +319,7 @@ class PdfService {
     return doc;
   }
 
-  /// إيصال تحصيل قسط.
+  /// Builds an installment payment collection receipt PDF document (A5, RTL).
   Future<pw.Document> buildInstallmentReceipt({
     required String companyName,
     required String receiptNumber,
@@ -364,3 +363,4 @@ class PdfService {
     return doc;
   }
 }
+

@@ -91,6 +91,7 @@ class ProductsDao extends DatabaseAccessor<AppDatabase>
     String? search,
     int? categoryId,
     String? status,
+    int? limit,
   }) async {
     final where = <String>['p.deleted_at IS NULL'];
     final vars = <Variable>[];
@@ -107,16 +108,21 @@ class ProductsDao extends DatabaseAccessor<AppDatabase>
       where.add('(p.name LIKE ? OR p.code LIKE ?)');
       vars.addAll([Variable.withString(like), Variable.withString(like)]);
     }
+    final effectiveLimit = limit ?? 100;
+    final limitClause = effectiveLimit > 0 ? ' LIMIT $effectiveLimit' : '';
     final rows = await customSelect(
       "SELECT p.id, p.code, p.name, p.purchase_price AS pp, p.cash_price AS cp, "
-      "p.cash_price AS cp, p.warranty_months AS wm, p.min_stock AS ms, p.status, "
+      "p.warranty_months AS wm, p.min_stock AS ms, p.status, "
       "cat.name AS cat_name, br.name AS brand_name, "
-      "(SELECT COUNT(*) FROM product_serials s WHERE s.product_id=p.id "
-      "AND s.status='available' AND s.deleted_at IS NULL) AS available "
+      "COALESCE(ps.available, 0) AS available "
       "FROM products p "
       "LEFT JOIN categories cat ON cat.id=p.category_id "
       "LEFT JOIN brands br ON br.id=p.brand_id "
-      "WHERE ${where.join(' AND ')} ORDER BY p.created_at DESC LIMIT 500",
+      "LEFT JOIN ("
+      "SELECT product_id, COUNT(*) AS available FROM product_serials "
+      "WHERE status='available' AND deleted_at IS NULL GROUP BY product_id"
+      ") ps ON ps.product_id = p.id "
+      "WHERE ${where.join(' AND ')} ORDER BY p.created_at DESC$limitClause",
       variables: vars,
     ).get();
     return rows

@@ -6,6 +6,7 @@ import '../../../../database/app_database.dart' as db;
 import '../../domain/entities/supplier.dart';
 import '../../domain/repositories/suppliers_repository.dart';
 
+/// Implementation of [SuppliersRepository] mapping domain entities to [SuppliersDao] storage operations.
 class SuppliersRepositoryImpl implements SuppliersRepository {
   SuppliersRepositoryImpl(this._db);
   final db.AppDatabase _db;
@@ -32,7 +33,7 @@ class SuppliersRepositoryImpl implements SuppliersRepository {
             .toList(),
       );
     } catch (e) {
-      return Error(DatabaseFailure('فشل تحميل الموردين: $e'));
+      return Error(DatabaseFailure('Failed to load suppliers: $e'));
     }
   }
 
@@ -40,10 +41,10 @@ class SuppliersRepositoryImpl implements SuppliersRepository {
   Future<Result<Supplier>> getSupplier(int id) async {
     try {
       final s = await _db.suppliersDao.findById(id);
-      if (s == null) return const Error(NotFoundFailure('المورد غير موجود'));
+      if (s == null) return const Error(NotFoundFailure('Supplier not found'));
       return Success(_toEntity(s));
     } catch (e) {
-      return Error(DatabaseFailure('فشل تحميل المورد: $e'));
+      return Error(DatabaseFailure('Failed to load supplier details: $e'));
     }
   }
 
@@ -51,7 +52,7 @@ class SuppliersRepositoryImpl implements SuppliersRepository {
   Future<Result<SupplierProfile>> getProfile(int id) async {
     try {
       final s = await _db.suppliersDao.findById(id);
-      if (s == null) return const Error(NotFoundFailure('المورد غير موجود'));
+      if (s == null) return const Error(NotFoundFailure('Supplier not found'));
       final products = await _db.suppliersDao.suppliedProducts();
       final history = await _db.suppliersDao.purchaseHistory();
       return Success(
@@ -81,7 +82,7 @@ class SuppliersRepositoryImpl implements SuppliersRepository {
         ),
       );
     } catch (e) {
-      return Error(DatabaseFailure('فشل تحميل ملف المورد: $e'));
+      return Error(DatabaseFailure('Failed to load supplier profile: $e'));
     }
   }
 
@@ -92,7 +93,7 @@ class SuppliersRepositoryImpl implements SuppliersRepository {
   Future<Result<int>> addSupplier(Supplier draft) async {
     try {
       if (draft.name.trim().isEmpty) {
-        return const Error(ValidationFailure('اسم المورد مطلوب'));
+        return const Error(ValidationFailure('Supplier name is required'));
       }
       final code = draft.code.isNotEmpty ? draft.code : await _db.suppliersDao.nextCode();
       final id = await _db.suppliersDao.add(
@@ -108,7 +109,7 @@ class SuppliersRepositoryImpl implements SuppliersRepository {
       );
       return Success(id);
     } catch (e) {
-      return Error(DatabaseFailure('فشل حفظ المورد: $e'));
+      return Error(DatabaseFailure('Failed to save supplier: $e'));
     }
   }
 
@@ -116,7 +117,7 @@ class SuppliersRepositoryImpl implements SuppliersRepository {
   Future<Result<bool>> updateSupplier(Supplier supplier) async {
     try {
       if (supplier.id == null) {
-        return const Error(ValidationFailure('معرف المورد مفقود'));
+        return const Error(ValidationFailure('Supplier ID missing'));
       }
       await _db.suppliersDao.updateFields(
         supplier.id!,
@@ -131,7 +132,7 @@ class SuppliersRepositoryImpl implements SuppliersRepository {
       );
       return const Success(true);
     } catch (e) {
-      return Error(DatabaseFailure('فشل تعديل المورد: $e'));
+      return Error(DatabaseFailure('Failed to update supplier: $e'));
     }
   }
 
@@ -141,7 +142,7 @@ class SuppliersRepositoryImpl implements SuppliersRepository {
       await _db.suppliersDao.archive(id);
       return const Success(true);
     } catch (e) {
-      return Error(DatabaseFailure('فشل أرشفة المورد: $e'));
+      return Error(DatabaseFailure('Failed to archive supplier: $e'));
     }
   }
 
@@ -156,3 +157,4 @@ class SuppliersRepositoryImpl implements SuppliersRepository {
         branchId: s.branchId,
       );
 }
+

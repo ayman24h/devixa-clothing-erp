@@ -34,7 +34,7 @@ class ProfitReportData extends Equatable {
   });
   final double revenue;
   final double cogs;
-  final double returnCogs; // تكلفة المنتجات المرتجعة — تُخصم من COGS
+  final double returnCogs; // Cost of returned products - deducted from COGS
   final double grossProfit;
   final double expenses;
   final double netProfit;

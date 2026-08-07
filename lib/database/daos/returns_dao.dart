@@ -156,7 +156,7 @@ class ReturnsDao extends DatabaseAccessor<AppDatabase> with _$ReturnsDaoMixin {
       "SELECT r.id, r.return_number AS rnum, r.return_date AS rdate, "
       "r.invoice_id AS inv_id, r.reason, r.status, "
       "inv.invoice_number AS inv_num, "
-      "COALESCE(c.full_name, 'عميل نقدي') AS customer, "
+      "COALESCE(c.full_name, 'Cash Customer') AS customer, "
       "COALESCE(u.full_name, '') AS emp, "
       "(SELECT COUNT(*) FROM return_items ri WHERE ri.return_id = r.id) AS items "
       "FROM returns r "
@@ -190,7 +190,7 @@ class ReturnsDao extends DatabaseAccessor<AppDatabase> with _$ReturnsDaoMixin {
       "r.invoice_id AS inv_id, r.reason, r.status, r.approved_at AS apat, "
       "r.customer_id AS cid, r.approved_by AS apby, "
       "inv.invoice_number AS inv_num, "
-      "COALESCE(c.full_name, 'عميل نقدي') AS customer, "
+      "COALESCE(c.full_name, 'Cash Customer') AS customer, "
       "COALESCE(u.full_name, '') AS emp, "
       "COALESCE(au.full_name, '') AS apname "
       "FROM returns r "
@@ -278,7 +278,7 @@ class ReturnsDao extends DatabaseAccessor<AppDatabase> with _$ReturnsDaoMixin {
     final like = '%${query.trim()}%';
     final rows = await customSelect(
       "SELECT i.id, i.invoice_number AS num, i.invoice_date AS date, i.type, i.total, "
-      "COALESCE(c.full_name, 'عميل نقدي') AS customer, "
+      "COALESCE(c.full_name, 'Cash Customer') AS customer, "
       "(SELECT COUNT(*) FROM invoice_items it WHERE it.invoice_id = i.id) AS items "
       "FROM invoices i "
       "LEFT JOIN customers c ON c.id = i.customer_id "
@@ -325,184 +325,184 @@ class ReturnsDao extends DatabaseAccessor<AppDatabase> with _$ReturnsDaoMixin {
     })> selectedItems,
   }) async {
     if (selectedItems.isEmpty) {
-      throw Exception('لا توجد أصناف للاسترجاع');
-    }
-
-    return transaction(() async {
-      // Validate invoice is active
-      final inv = await (select(db.invoices)
-            ..where((i) => i.id.equals(invoiceId)))
-          .getSingleOrNull();
-      if (inv == null) throw Exception('الفاتورة غير موجودة');
-      if (inv.status != 'active') {
-        throw Exception('لا يمكن استرجاع فاتورة غير نشطة');
+        throw Exception('No items selected for return');
       }
 
-      // Validate serials: must be sold and belong to this invoice
-      for (final item in selectedItems) {
-        if (item.serialId != null) {
-          final serial = await db.serialsDao.findById(item.serialId!);
-          if (serial == null) throw Exception('سيريال غير موجود');
-          if (serial.status != SerialStatus.sold.value) {
-            throw Exception('السيريال ${serial.serialNumber} غير مباع (${serial.status})');
-          }
-          if (serial.invoiceId != invoiceId) {
-            throw Exception('السيريال ${serial.serialNumber} لا ينتمي لهذه الفاتورة');
-          }
-          // Check not already returned (non-rejected)
-          final existing = await customSelect(
-            "SELECT COUNT(*) AS c FROM return_items ri "
-            "JOIN returns rt ON rt.id = ri.return_id "
-            "WHERE ri.serial_id = ? AND rt.status != 'rejected'",
-            variables: [Variable.withInt(item.serialId!)],
-          ).getSingle();
-          if (existing.read<int>('c') > 0) {
-            throw Exception('السيريال ${serial.serialNumber} تم استرجاعه بالفعل');
+      return transaction(() async {
+        // Validate invoice is active
+        final inv = await (select(db.invoices)
+              ..where((i) => i.id.equals(invoiceId)))
+            .getSingleOrNull();
+        if (inv == null) throw Exception('Invoice not found');
+        if (inv.status != 'active') {
+          throw Exception('Cannot return items from an inactive invoice');
+        }
+
+        // Validate serials: must be sold and belong to this invoice
+        for (final item in selectedItems) {
+          if (item.serialId != null) {
+            final serial = await db.serialsDao.findById(item.serialId!);
+            if (serial == null) throw Exception('Serial number not found');
+            if (serial.status != SerialStatus.sold.value) {
+              throw Exception('Serial ${serial.serialNumber} is not sold (${serial.status})');
+            }
+            if (serial.invoiceId != invoiceId) {
+              throw Exception('Serial ${serial.serialNumber} does not belong to this invoice');
+            }
+            // Check not already returned (non-rejected)
+            final existing = await customSelect(
+              "SELECT COUNT(*) AS c FROM return_items ri "
+              "JOIN returns rt ON rt.id = ri.return_id "
+              "WHERE ri.serial_id = ? AND rt.status != 'rejected'",
+              variables: [Variable.withInt(item.serialId!)],
+            ).getSingle();
+            if (existing.read<int>('c') > 0) {
+              throw Exception('Serial ${serial.serialNumber} has already been returned');
+            }
           }
         }
-      }
 
-      final returnNumber = await nextReturnNumber();
-      final now = DateTime.now();
+        final returnNumber = await nextReturnNumber();
+        final now = DateTime.now();
 
-      final returnId = await into(db.returns).insert(
-            ReturnsCompanion.insert(
-              returnNumber: returnNumber,
-              invoiceId: invoiceId,
-              customerId: Value(customerId),
-              reason: Value(reason),
-              employeeId: Value(employeeId),
-              status: const Value('pending'),
-            ),
-          );
-
-      for (final item in selectedItems) {
-        await into(db.returnItems).insert(
-              ReturnItemsCompanion.insert(
-                returnId: returnId,
-                serialId: Value(item.serialId),
-                productId: item.productId,
-                reason: Value(item.itemReason),
-                condition: Value(item.condition),
+        final returnId = await into(db.returns).insert(
+              ReturnsCompanion.insert(
+                returnNumber: returnNumber,
+                invoiceId: invoiceId,
+                customerId: Value(customerId),
+                reason: Value(reason),
+                employeeId: Value(employeeId),
+                status: const Value('pending'),
               ),
             );
-        // Set serial to 'returned' (pending approval)
-        if (item.serialId != null) {
-          await (db.update(db.productSerials)
-                ..where((s) => s.id.equals(item.serialId!)))
-              .write(ProductSerialsCompanion(
-            status: Value(SerialStatus.returned.value),
-            updatedAt: Value(now),
-          ));
-          await db.into(db.stockMovements).insert(
-                StockMovementsCompanion.insert(
-                  type: StockMovementType.returned.value,
+
+        for (final item in selectedItems) {
+          await into(db.returnItems).insert(
+                ReturnItemsCompanion.insert(
+                  returnId: returnId,
                   serialId: Value(item.serialId),
-                  productId: Value(item.productId),
-                  quantity: const Value(1),
-                  userId: Value(employeeId),
-                  reference: Value(returnNumber),
+                  productId: item.productId,
+                  reason: Value(item.itemReason),
+                  condition: Value(item.condition),
                 ),
               );
-        }
-      }
-
-      return returnId;
-    });
-  }
-
-  // ---- Approve return ----
-
-  Future<void> approveReturn(int id, {int? approvedBy}) async {
-    return transaction(() async {
-      final ret = await (select(db.returns)..where((r) => r.id.equals(id)))
-          .getSingleOrNull();
-      if (ret == null) throw Exception('المرتجع غير موجود');
-      if (ret.status != 'pending') {
-        throw Exception('المرتجع ليس قيد الانتظار');
-      }
-
-      final now = DateTime.now();
-
-      // Update return status
-      await (db.update(db.returns)..where((r) => r.id.equals(id))).write(
-        ReturnsCompanion(
-          status: const Value('approved'),
-          approvedBy: Value(approvedBy),
-          approvedAt: Value(now),
-        ),
-      );
-
-      // إعادة المنتج للمخزون حسب حالته — سليم: متاح، تالف: تالف، مفقود: مفقود
-      final items = await (select(db.returnItems)
-            ..where((ri) => ri.returnId.equals(id)))
-          .get();
-      for (final item in items) {
-        if (item.serialId != null) {
-          // تحديد حالة السيريال بناءً على حالة الإرجاع
-          final String serialStatus;
-          if (item.condition == 'damaged') {
-            serialStatus = SerialStatus.damaged.value;
-          } else if (item.condition == 'lost') {
-            serialStatus = SerialStatus.lost.value;
-          } else {
-            // good أو null → متاح للبيع مرة أخرى
-            serialStatus = SerialStatus.available.value;
+          // Set serial to 'returned' (pending approval)
+          if (item.serialId != null) {
+            await (db.update(db.productSerials)
+                  ..where((s) => s.id.equals(item.serialId!)))
+                .write(ProductSerialsCompanion(
+              status: Value(SerialStatus.returned.value),
+              updatedAt: Value(now),
+            ));
+            await db.into(db.stockMovements).insert(
+                  StockMovementsCompanion.insert(
+                    type: StockMovementType.returned.value,
+                    serialId: Value(item.serialId),
+                    productId: Value(item.productId),
+                    quantity: const Value(1),
+                    userId: Value(employeeId),
+                    reference: Value(returnNumber),
+                  ),
+                );
           }
-          await (db.update(db.productSerials)
-                ..where((s) => s.id.equals(item.serialId!)))
-              .write(ProductSerialsCompanion(
-            status: Value(serialStatus),
-            saleDate: const Value(null),
-            invoiceId: const Value(null),
-            customerId: const Value(null),
-            warrantyExpiration: const Value(null),
-            updatedAt: Value(now),
-          ));
-          await db.into(db.stockMovements).insert(
-                StockMovementsCompanion.insert(
-                  type: StockMovementType.returned.value,
-                  serialId: Value(item.serialId),
-                  productId: Value(item.productId),
-                  quantity: const Value(1),
-                  userId: Value(approvedBy),
-                  reason: const Value('موافقة على المرتجع'),
-                  reference: Value(ret.returnNumber),
-                ),
-              );
         }
-      }
 
-      // Cash transaction: refund
-      final inv = await (select(db.invoices)
-            ..where((i) => i.id.equals(ret.invoiceId)))
-          .getSingleOrNull();
-      if (inv != null && inv.paid > 0) {
-        // حساب مبلغ الاسترجاع بدقة — يدعم المرتجعات بالسيريال وبدون سيريال
-        final returnedItems = await customSelect(
-          "SELECT COALESCE(SUM(it.total), 0) AS total "
-          "FROM return_items ri "
-          "LEFT JOIN invoice_items it ON ("
-          "(ri.serial_id IS NOT NULL AND it.serial_id = ri.serial_id) "
-          "OR (ri.serial_id IS NULL AND it.invoice_id = ? AND it.product_id = ri.product_id)"
-          ") "
-          "WHERE ri.return_id = ?",
-          variables: [Variable.withInt(ret.invoiceId), Variable.withInt(id)],
-        ).getSingle();
-        final refundAmount = returnedItems.read<double>('total');
-        if (refundAmount > 0) {
-          await db.into(db.cashTransactions).insert(
-                CashTransactionsCompanion.insert(
-                  type: CashTransactionType.refund.value,
-                  amount: refundAmount,
-                  reference: Value('مرتجع ${ret.returnNumber}'),
-                  employeeId: Value(approvedBy),
-                ),
-              );
+        return returnId;
+      });
+    }
+
+    // ---- Approve return ----
+
+    Future<void> approveReturn(int id, {int? approvedBy}) async {
+      return transaction(() async {
+        final ret = await (select(db.returns)..where((r) => r.id.equals(id)))
+            .getSingleOrNull();
+        if (ret == null) throw Exception('Return record not found');
+        if (ret.status != 'pending') {
+          throw Exception('Return request is not pending approval');
         }
-      }
-    });
-  }
+
+        final now = DateTime.now();
+
+        // Update return status
+        await (db.update(db.returns)..where((r) => r.id.equals(id))).write(
+          ReturnsCompanion(
+            status: const Value('approved'),
+            approvedBy: Value(approvedBy),
+            approvedAt: Value(now),
+          ),
+        );
+
+        // Restock returned item based on condition: good -> available, damaged -> damaged, lost -> lost
+        final items = await (select(db.returnItems)
+              ..where((ri) => ri.returnId.equals(id)))
+            .get();
+        for (final item in items) {
+          if (item.serialId != null) {
+            // Determine target serial status based on item condition
+            final String serialStatus;
+            if (item.condition == 'damaged') {
+              serialStatus = SerialStatus.damaged.value;
+            } else if (item.condition == 'lost') {
+              serialStatus = SerialStatus.lost.value;
+            } else {
+              // good or null -> available for sale again
+              serialStatus = SerialStatus.available.value;
+            }
+            await (db.update(db.productSerials)
+                  ..where((s) => s.id.equals(item.serialId!)))
+                .write(ProductSerialsCompanion(
+              status: Value(serialStatus),
+              saleDate: const Value(null),
+              invoiceId: const Value(null),
+              customerId: const Value(null),
+              warrantyExpiration: const Value(null),
+              updatedAt: Value(now),
+            ));
+            await db.into(db.stockMovements).insert(
+                  StockMovementsCompanion.insert(
+                    type: StockMovementType.returned.value,
+                    serialId: Value(item.serialId),
+                    productId: Value(item.productId),
+                    quantity: const Value(1),
+                    userId: Value(approvedBy),
+                    reason: const Value('Return approved'),
+                    reference: Value(ret.returnNumber),
+                  ),
+                );
+          }
+        }
+
+        // Cash transaction: refund
+        final inv = await (select(db.invoices)
+              ..where((i) => i.id.equals(ret.invoiceId)))
+            .getSingleOrNull();
+        if (inv != null && inv.paid > 0) {
+          // Calculate precise refund amount supporting serialized and non-serialized line items
+          final returnedItems = await customSelect(
+            "SELECT COALESCE(SUM(it.total), 0) AS total "
+            "FROM return_items ri "
+            "LEFT JOIN invoice_items it ON ("
+            "(ri.serial_id IS NOT NULL AND it.serial_id = ri.serial_id) "
+            "OR (ri.serial_id IS NULL AND it.invoice_id = ? AND it.product_id = ri.product_id)"
+            ") "
+            "WHERE ri.return_id = ?",
+            variables: [Variable.withInt(ret.invoiceId), Variable.withInt(id)],
+          ).getSingle();
+          final refundAmount = returnedItems.read<double>('total');
+          if (refundAmount > 0) {
+            await db.into(db.cashTransactions).insert(
+                  CashTransactionsCompanion.insert(
+                    type: CashTransactionType.refund.value,
+                    amount: refundAmount,
+                    reference: Value('Return ${ret.returnNumber}'),
+                    employeeId: Value(approvedBy),
+                  ),
+                );
+          }
+        }
+      });
+    }
 
   // ---- Reject return ----
 

@@ -3,7 +3,7 @@ import 'package:drift/drift.dart';
 import 'auth_tables.dart';
 import 'crm_tables.dart';
 
-/// التصنيفات.
+/// Product categories table schema.
 class Categories extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get code => text().withLength(min: 1, max: 30)();
@@ -16,7 +16,7 @@ class Categories extends Table {
   List<Set<Column>> get uniqueKeys => [{code}];
 }
 
-/// العلامات التجارية.
+/// Product brands table schema.
 class Brands extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get code => text().withLength(min: 1, max: 30)();
@@ -29,7 +29,7 @@ class Brands extends Table {
   List<Set<Column>> get uniqueKeys => [{code}];
 }
 
-/// المنتجات.
+/// Products table schema.
 class Products extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get code => text().withLength(min: 1, max: 40)();
@@ -52,7 +52,7 @@ class Products extends Table {
   List<Set<Column>> get uniqueKeys => [{code}];
 }
 
-/// سيريالات المنتجات - أهم جدول في النظام.
+/// Product serial numbers table schema (primary inventory tracking table).
 class ProductSerials extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get serialNumber => text()();
@@ -63,7 +63,7 @@ class ProductSerials extends Table {
   DateTimeColumn get purchaseDate => dateTime().nullable()();
   DateTimeColumn get saleDate => dateTime().nullable()();
   DateTimeColumn get warrantyExpiration => dateTime().nullable()();
-  // available | reserved | sold | returned | damaged | lost
+  // Status: available | reserved | sold | returned | damaged | lost
   TextColumn get status => text().withDefault(const Constant('available'))();
   IntColumn get invoiceId => integer().nullable()();
   IntColumn get customerId => integer().nullable()();
@@ -78,14 +78,14 @@ class ProductSerials extends Table {
       ];
 }
 
-/// حركات المخزون.
+/// Stock movement transaction history table schema.
 class StockMovements extends Table {
   IntColumn get id => integer().autoIncrement()();
   DateTimeColumn get movementDate =>
       dateTime().withDefault(currentDateAndTime)();
   IntColumn get serialId => integer().nullable().references(ProductSerials, #id)();
   IntColumn get productId => integer().nullable().references(Products, #id)();
-  // purchase | sale | returned | transfer | adjustment | damage | loss
+  // Type: purchase | sale | returned | transfer | adjustment | damage | loss
   TextColumn get type => text()();
   IntColumn get quantity => integer().withDefault(const Constant(1))();
   IntColumn get userId => integer().nullable()();
@@ -94,7 +94,7 @@ class StockMovements extends Table {
   TextColumn get reference => text().nullable()();
 }
 
-/// جلسات جرد المخزون.
+/// Physical inventory count sessions table schema.
 class InventoryCounts extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get sessionName => text()();
@@ -106,3 +106,4 @@ class InventoryCounts extends Table {
   IntColumn get difference => integer().withDefault(const Constant(0))();
   IntColumn get branchId => integer().nullable().references(Branches, #id)();
 }
+

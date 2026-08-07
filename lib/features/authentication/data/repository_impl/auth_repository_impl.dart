@@ -5,7 +5,7 @@ import '../../../../database/app_database.dart';
 import '../../domain/entities/auth_user.dart';
 import '../../domain/repositories/auth_repository.dart';
 
-/// تنفيذ المصادقة مقابل قاعدة بيانات Drift المحلية.
+/// Authentication repository implementation connecting domain layer to Drift SQLite storage.
 class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl(this._db);
   final AppDatabase _db;
@@ -15,13 +15,13 @@ class AuthRepositoryImpl implements AuthRepository {
     try {
       final user = await _db.usersDao.findByUsername(username);
       if (user == null) {
-        return const Error(AuthFailure('اسم المستخدم غير موجود'));
+        return const Error(AuthFailure('Username does not exist'));
       }
       if (user.status != 'active') {
-        return const Error(AuthFailure('هذا الحساب غير مفعّل'));
+        return const Error(AuthFailure('This account is disabled'));
       }
       if (!PasswordHasher.verify(password, user.passwordHash)) {
-        return const Error(AuthFailure('كلمة المرور غير صحيحة'));
+        return const Error(AuthFailure('Incorrect password'));
       }
 
       final perms = await _db.usersDao.permissionsForUser(user.id);
@@ -45,7 +45,7 @@ class AuthRepositoryImpl implements AuthRepository {
         ),
       );
     } catch (e) {
-      return Error(DatabaseFailure('فشل تسجيل الدخول: $e'));
+      return Error(DatabaseFailure('Login failed: $e'));
     }
   }
 
@@ -58,10 +58,10 @@ class AuthRepositoryImpl implements AuthRepository {
     try {
       final user = await _db.usersDao.findById(userId);
       if (user == null) {
-        return const Error(NotFoundFailure('المستخدم غير موجود'));
+        return const Error(NotFoundFailure('User not found'));
       }
       if (!PasswordHasher.verify(oldPassword, user.passwordHash)) {
-        return const Error(AuthFailure('كلمة المرور الحالية غير صحيحة'));
+        return const Error(AuthFailure('Current password is incorrect'));
       }
       final ok = await _db.usersDao.changePassword(
         userId,
@@ -69,7 +69,8 @@ class AuthRepositoryImpl implements AuthRepository {
       );
       return Success(ok);
     } catch (e) {
-      return Error(DatabaseFailure('فشل تغيير كلمة المرور: $e'));
+      return Error(DatabaseFailure('Failed to change password: $e'));
     }
   }
 }
+

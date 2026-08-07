@@ -1,5 +1,8 @@
 import 'package:equatable/equatable.dart';
 
+export 'role_entity.dart';
+
+/// System user entity model (Clean Architecture Domain Layer).
 class UserEntity extends Equatable {
   const UserEntity({
     required this.id,
@@ -35,19 +38,3 @@ class UserEntity extends Equatable {
   List<Object?> get props => [id, username, fullName, status];
 }
 
-class RoleEntity extends Equatable {
-  const RoleEntity({
-    required this.id,
-    required this.name,
-    this.description,
-    this.userCount = 0,
-  });
-
-  final int id;
-  final String name;
-  final String? description;
-  final int userCount;
-
-  @override
-  List<Object?> get props => [id, name];
-}

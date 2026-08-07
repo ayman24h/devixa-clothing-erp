@@ -1,72 +1,74 @@
-/// تعدادات الحالات في النظام (حسب وثيقة المصطلحات).
+/// Core domain enumeration types across the Devixa ERP System.
 
-/// حالة السيريال (أهم تعداد في النظام).
+/// Lifecycle status of a serial number item in inventory.
 enum SerialStatus {
-  available, // متاح
-  reserved, // محجوز
-  sold, // مباع
-  returned, // مرتجع
-  damaged, // تالف
-  lost, // مفقود
+  available, // Available for sale/transfer
+  reserved, // Reserved for pending order
+  sold, // Sold to customer
+  returned, // Returned by customer
+  damaged, // Marked damaged
+  lost, // Marked lost
 }
 
-/// نوع الفاتورة.
+/// Payment term type for sales invoices.
 enum InvoiceType {
-  cash, // كاش
-  installment, // تقسيط
+  cash, // Immediate cash payment
+  installment, // Installment payment plan
 }
 
-/// حالة الفاتورة.
+/// Operational status of a sales invoice.
 enum InvoiceStatus {
-  active, // نشطة
-  cancelled, // ملغاة
-  returned, // مرتجعة
+  active, // Active valid invoice
+  cancelled, // Voided/cancelled invoice
+  returned, // Fully or partially returned
 }
 
-/// حالة القسط.
+/// Payment status of an individual installment payment schedule item.
 enum InstallmentStatus {
-  pending, // قيد الاستحقاق
-  paid, // مدفوع
-  late, // متأخر
-  cancelled, // ملغي
+  pending, // Pending due date
+  paid, // Paid in full
+  late, // Overdue/late payment
+  cancelled, // Cancelled schedule item
 }
 
-/// حالة عقد التقسيط.
+/// Status of an installment payment contract.
 enum ContractStatus {
-  active, // نشط
-  completed, // مكتمل
-  defaulted, // متعثر
-  cancelled, // ملغي
+  active, // Active contract in progress
+  completed, // All installments settled
+  defaulted, // Defaulted payment contract
+  cancelled, // Terminated contract
 }
 
-/// أنواع حركة المخزون.
+/// Type of inventory stock transaction movement.
 enum StockMovementType {
-  purchase, // شراء
-  sale, // بيع
-  returned, // مرتجع
-  transfer, // تحويل
-  adjustment, // تسوية
-  damage, // تلف
-  loss, // فقد
+  purchase, // Inbound purchase receipt
+  sale, // Outbound customer sale
+  returned, // Stock return item
+  transfer, // Branch stock transfer
+  adjustment, // Inventory audit adjustment
+  damage, // Written off as damaged
+  loss, // Written off as lost
 }
 
-/// أنواع الحركة النقدية.
+/// Type of financial cash transaction ledger entry.
 enum CashTransactionType {
-  income, // إيراد
-  expense, // مصروف
-  installment, // قسط
-  refund, // استرداد
+  income, // Operational income
+  expense, // Operational expense
+  installment, // Installment collection
+  refund, // Cash refund
 }
 
-/// حالة المستخدم / السجلات العامة.
+/// System record status flag.
 enum RecordStatus {
-  active, // نشط
-  inactive, // غير نشط
+  active, // Active entity record
+  inactive, // Deactivated/disabled record
 }
 
-/// أولوية الإشعار.
+/// Priority tier for system notifications and alerts.
 enum NotificationPriority { low, normal, high, critical }
 
+/// Convenience extension providing string name value access for enums.
 extension EnumName on Enum {
   String get value => name;
 }
+

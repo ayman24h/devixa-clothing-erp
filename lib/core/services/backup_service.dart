@@ -5,18 +5,19 @@ import 'package:path/path.dart' as p;
 import '../../database/app_database.dart';
 import 'storage_service.dart';
 
-/// خدمة النسخ الاحتياطي و الاستعادة لقاعدة بيانات SQLite.
+/// SQLite database backup and restoration service.
 class BackupService {
   BackupService(this._db);
   final AppDatabase _db;
 
+  /// Resolves the absolute file path for a backup file, creating directories if needed.
   static Future<String> resolveBackupPath(
     String backupNameOrPath, {
     String? baseDirectory,
   }) async {
     final value = backupNameOrPath.trim();
     if (value.isEmpty) {
-      throw ArgumentError('اسم النسخة الاحتياطية مطلوب');
+      throw ArgumentError('Backup name or path is required');
     }
 
     if (p.isAbsolute(value)) {
@@ -33,14 +34,14 @@ class BackupService {
     return p.join(directory.path, value);
   }
 
-  /// إنشاء نسخة احتياطية بنسخ ملف قاعدة البيانات.
+  /// Creates a complete copy of the active SQLite database file.
   Future<File> createBackup(
     String backupNameOrPath, {
     String? backupBasePath,
   }) async {
     final source = File(await _db.databaseFilePath);
     if (!await source.exists()) {
-      throw FileSystemException('ملف قاعدة البيانات غير موجود', source.path);
+      throw FileSystemException('Database file does not exist', source.path);
     }
 
     final targetPath = await resolveBackupPath(
@@ -52,28 +53,28 @@ class BackupService {
     return source.copy(target.path);
   }
 
-  /// استعادة نسخة احتياطية.
+  /// Restores a backup file over the active database file.
   Future<void> restoreBackup(String backupPath) async {
     final source = File(backupPath);
     if (!await source.exists()) {
-      throw FileSystemException('ملف النسخة الاحتياطية غير موجود', source.path);
+      throw FileSystemException('Backup file does not exist', source.path);
     }
 
-    // لإجراء استعادة آمنة على Windows وأنظمة الملفات الأخرى، نغلق الاتصال أولاً
-    // حتى نتمكن من حذف/استبدال ملف قاعدة البيانات الموجود.
+    // Safely close connection before overwriting on Windows platform
     try {
       await _db.close();
     } catch (_) {
-      // تجاهل إن فشل الإغلاق — سنحاول المتابعة لكن قد تفشل عمليات النظام إذا كان الملف مقفلًا.
+      // Ignore if close fails; proceed with file copy attempt
     }
 
     final target = File(await _db.databaseFilePath);
     await target.parent.create(recursive: true);
     if (await target.exists()) {
-      // احذف الملف الهدف قبل النسخ لتجنب PathExistsException على Windows.
+      // Remove target file prior to overwrite to prevent file lock issues
       await target.delete();
     }
 
     await source.copy(target.path);
   }
 }
+

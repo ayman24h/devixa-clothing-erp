@@ -32,7 +32,7 @@ import '../features/users/presentation/pages/users_list_page.dart';
 import '../features/users/presentation/pages/user_form_page.dart';
 import '../features/settings/presentation/pages/settings_page.dart';
 
-/// أسماء المسارات في النظام.
+/// Route path constants for application navigation.
 class AppRoutes {
   AppRoutes._();
   static const String splash = '/';
@@ -57,6 +57,7 @@ class AppRoutes {
   static const String settings = '/settings';
 }
 
+/// Maps sidebar navigation index to the corresponding route path.
 String? sidebarRouteForIndex(int index) {
   return switch (index) {
     0 => AppRoutes.dashboard,
@@ -76,6 +77,7 @@ String? sidebarRouteForIndex(int index) {
   };
 }
 
+/// Evaluates authentication state, setup requirement, and target location to return route redirects.
 String? resolveRouteDecision({
   required bool isLoggedIn,
   required bool setupRequired,
@@ -97,7 +99,7 @@ String? resolveRouteDecision({
   return null;
 }
 
-/// موفّر التوجيه المركزي مع حماية المسارات بالمصادقة.
+/// Central Riverpod Provider exposing the configured [GoRouter] instance with authentication route guards.
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: AppRoutes.splash,

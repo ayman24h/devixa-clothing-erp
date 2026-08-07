@@ -18,11 +18,11 @@ import '../../../../core/validators/validators.dart';
 import '../../../../database/app_database.dart';
 import '../../../authentication/presentation/providers/auth_providers.dart';
 
-/// أنماط شاشة الإعداد الأولي.
+/// First run setup screen modes.
 enum _SetupMode { welcome, setup, restore }
 
-/// معالج الإعداد الأولي — يظهر عند أول تشغيل فقط.
-/// يوفر ثلاثة أنماط: شاشة ترحيب، معالج إعداد جديد، واسترجاع نسخة احتياطية.
+/// First-run setup wizard page — presented on fresh installation.
+/// Provides three operational modes: welcome splash, company & admin setup wizard, and database restore.
 class FirstRunSetupPage extends ConsumerStatefulWidget {
   const FirstRunSetupPage({super.key});
 
@@ -31,7 +31,7 @@ class FirstRunSetupPage extends ConsumerStatefulWidget {
 }
 
 class _FirstRunSetupPageState extends ConsumerState<FirstRunSetupPage> {
-  // النمط الحالي للشاشة (ترحيب / إعداد / استرجاع)
+  // Current screen mode (welcome / setup wizard / restore backup)
   _SetupMode _mode = _SetupMode.welcome;
 
   int _step = 0;
@@ -75,13 +75,13 @@ class _FirstRunSetupPageState extends ConsumerState<FirstRunSetupPage> {
   }
 
   // ──────────────────────────────────────────────────────────────
-  //  إكمال الإعداد الجديد
+  //  Fresh Setup Completion Logic
   // ──────────────────────────────────────────────────────────────
 
   Future<void> _completeSetup() async {
     if (!_adminFormKey.currentState!.validate()) return;
     if (_adminPassword.text != _adminConfirmPassword.text) {
-      setState(() => _error = 'كلمتا المرور غير متطابقتين');
+      setState(() => _error = 'Passwords do not match');
       return;
     }
 
@@ -93,7 +93,7 @@ class _FirstRunSetupPageState extends ConsumerState<FirstRunSetupPage> {
     try {
       final db = sl<AppDatabase>();
 
-      // 1) إنشاء إعدادات الشركة
+      // 1) Save company profile settings
       await db
           .into(db.appSettings)
           .insert(
@@ -119,13 +119,13 @@ class _FirstRunSetupPageState extends ConsumerState<FirstRunSetupPage> {
             ),
           );
 
-      // 2) إنشاء حساب المدير
+      // 2) Create super admin user account
       final roles = await db.usersDao.allRoles();
       final adminRole = roles
           .where((r) => r.description == 'system_admin')
           .firstOrNull;
       if (adminRole == null) {
-        throw Exception('دور مدير النظام غير موجود');
+        throw Exception('System administrator role not found');
       }
 
       final branchId = await db
@@ -141,11 +141,11 @@ class _FirstRunSetupPageState extends ConsumerState<FirstRunSetupPage> {
         roleId: adminRole.id,
       );
 
-      // 3) تعليم الإعداد الأولي كمكتمل
+      // 3) Mark first-run initialization as completed
       await FirstRunService.setFirstRunCompleted();
 
       if (mounted) {
-        // إعادة تحميل حالة الإعداد
+        // Invalidate setup state and navigate to login screen
         ref.invalidate(isSetupRequiredProvider);
         context.go(AppRoutes.login);
       }
@@ -153,32 +153,30 @@ class _FirstRunSetupPageState extends ConsumerState<FirstRunSetupPage> {
       if (mounted) {
         setState(() {
           _saving = false;
-          _error = 'فشل الإعداد: $e';
+          _error = 'Setup failed: $e';
         });
       }
     }
   }
 
   // ──────────────────────────────────────────────────────────────
-  //  استرجاع النسخة الاحتياطية
+  //  Database Restore Logic
   // ──────────────────────────────────────────────────────────────
 
-  /// التحقق من صحة ملف النسخة الاحتياطية.
-  /// يفتح الملف كقاعدة بيانات SQLite ويتحقق من وجود الجداول المطلوبة.
+  /// Validates selected database backup file by verifying tables and settings DAO query capability.
   Future<bool> _validateBackup(String path) async {
     try {
       final file = File(path);
       if (!await file.exists()) return false;
 
-      // التحقق من حجم الملف
+      // Check file size minimum
       final size = await file.length();
       if (size < 100) return false;
 
-      // فتح الملف كقاعدة بيانات SQLite والتحقق من الجداول
+      // Open file as test SQLite database connection and verify core schema tables
       final executor = NativeDatabase(file);
       final db = AppDatabase.forTesting(executor);
       try {
-        // التحقق من وجود الجداول الأساسية
         final result = await db
             .customSelect(
               "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('invoices', 'products', 'users')",
@@ -186,7 +184,7 @@ class _FirstRunSetupPageState extends ConsumerState<FirstRunSetupPage> {
             .get();
         if (result.isEmpty) return false;
 
-        // التحقق من قراءة جدول الإعدادات (توافق الإصدار)
+        // Verify settings query execution
         await db.settingsDao.getSettings();
         return true;
       } finally {
@@ -197,7 +195,7 @@ class _FirstRunSetupPageState extends ConsumerState<FirstRunSetupPage> {
     }
   }
 
-  /// اختيار ملف النسخة الاحتياطية عبر منتقي الملفات.
+  /// Opens file picker to select database backup file.
   Future<void> _pickBackupFile() async {
     setState(() {
       _isValidating = true;
@@ -214,7 +212,7 @@ class _FirstRunSetupPageState extends ConsumerState<FirstRunSetupPage> {
       );
 
       if (result == null || result.files.isEmpty) {
-        // المستخدم ألغى الاختيار
+        // Selection cancelled by user
         if (mounted) {
           setState(() => _isValidating = false);
         }
@@ -226,7 +224,7 @@ class _FirstRunSetupPageState extends ConsumerState<FirstRunSetupPage> {
         if (mounted) {
           setState(() {
             _isValidating = false;
-            _restoreError = 'تعذر الحصول على مسار الملف';
+            _restoreError = 'Could not obtain file path';
           });
         }
         return;
@@ -234,7 +232,7 @@ class _FirstRunSetupPageState extends ConsumerState<FirstRunSetupPage> {
 
       final fileName = result.files.single.name;
 
-      // التحقق من صحة الملف
+      // Validate backup file integrity
       final isValid = await _validateBackup(filePath);
 
       if (mounted) {
@@ -244,7 +242,7 @@ class _FirstRunSetupPageState extends ConsumerState<FirstRunSetupPage> {
           _isValidBackup = isValid;
           _isValidating = false;
           if (!isValid) {
-            _restoreError = 'الملف المختار ليس نسخة احتياطية صالحة';
+            _restoreError = 'Selected file is not a valid ERP database backup';
           }
         });
       }
@@ -252,13 +250,13 @@ class _FirstRunSetupPageState extends ConsumerState<FirstRunSetupPage> {
       if (mounted) {
         setState(() {
           _isValidating = false;
-          _restoreError = 'حدث خطأ أثناء اختيار الملف: $e';
+          _restoreError = 'Error selecting file: $e';
         });
       }
     }
   }
 
-  /// تنفيذ عملية استرجاع النسخة الاحتياطية.
+  /// Performs database restoration procedure from selected backup file.
   Future<void> _performRestore() async {
     if (_selectedBackupPath == null || !_isValidBackup) return;
 
@@ -268,17 +266,17 @@ class _FirstRunSetupPageState extends ConsumerState<FirstRunSetupPage> {
     });
 
     try {
-      // استرجاع قاعدة البيانات من النسخة الاحتياطية
+      // Restore database from selected file
       final backupService = sl<BackupService>();
       await backupService.restoreBackup(_selectedBackupPath!);
 
-      // تعليم الإعداد الأولي كمكتمل
+      // Mark first-run initialization as completed
       await FirstRunService.setFirstRunCompleted();
 
       if (mounted) {
         setState(() => _isRestoring = false);
 
-        // عرض رسالة النجاح وطلب إعادة التشغيل
+        // Display success confirmation dialog
         await showDialog<void>(
           context: context,
           barrierDismissible: false,
@@ -298,7 +296,6 @@ class _FirstRunSetupPageState extends ConsumerState<FirstRunSetupPage> {
               FilledButton(
                 onPressed: () {
                   Navigator.of(context).pop();
-                  // إعادة تحميل حالة الإعداد والتوجيه لتسجيل الدخول
                   ref.invalidate(isSetupRequiredProvider);
                   if (context.mounted) {
                     context.go(AppRoutes.login);
@@ -314,11 +311,12 @@ class _FirstRunSetupPageState extends ConsumerState<FirstRunSetupPage> {
       if (mounted) {
         setState(() {
           _isRestoring = false;
-          _restoreError = 'فشل الاسترجاع: $e';
+          _restoreError = 'Restore failed: $e';
         });
       }
     }
   }
+
 
   // ──────────────────────────────────────────────────────────────
   //  واجهة المستخدم

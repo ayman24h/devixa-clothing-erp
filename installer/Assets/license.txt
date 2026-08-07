@@ -1,0 +1,20 @@
+DEVIXA ERP SYSTEM - END USER LICENSE AGREEMENT (EULA)
+
+Copyright (c) 2026 DEVIXA Software Solutions. All rights reserved.
+
+1. GRANT OF LICENSE
+DEVIXA Software Solutions grants you a non-exclusive, non-transferable license to use Devixa ERP System in accordance with the terms of this agreement.
+
+2. OWNERSHIP & INTELLECTUAL PROPERTY
+The software, including its code, structure, design, graphics, and documentation, is the exclusive property of DEVIXA Software Solutions and is protected by copyright and intellectual property laws.
+
+3. RESTRICTIONS
+You may not:
+- Reverse engineer, decompile, or disassemble the application.
+- Rent, lease, lend, sell, redistribute, or sublicense the software without prior written consent.
+- Remove or alter any copyright, trademark, or proprietary notices.
+
+4. DISCLAIMER OF WARRANTY
+The software is provided "AS IS" without warranty of any kind, express or implied. DEVIXA Software Solutions shall not be liable for any damages arising out of the use or inability to use the software.
+
+By installing and using Devixa ERP System, you agree to be bound by the terms of this agreement.

@@ -11,6 +11,7 @@ import '../../../../database/app_database.dart' as db;
 import '../../domain/entities/settings_entities.dart';
 import '../../domain/repositories/settings_repository.dart';
 
+/// Implementation of [SettingsRepository] connecting settings domain models to Drift [SettingsDao].
 class SettingsRepositoryImpl implements SettingsRepository {
   SettingsRepositoryImpl(this._db);
   final db.AppDatabase _db;
@@ -26,7 +27,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
       if (row == null) return const Success(null);
       return Success(_toSettingsEntity(row));
     } catch (e) {
-      return Error(DatabaseFailure('فشل تحميل الإعدادات: $e'));
+      return Error(DatabaseFailure('Failed to load application settings: $e'));
     }
   }
 
@@ -35,7 +36,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
     try {
       final existing = await _dao.getOrCreateSettings();
       if (existing == null) {
-        // إن لم يوجد سجل إعدادات، أنشئه (يحدث من شاشة الإعداد الأولي أو الإعدادات)
+        // If settings record doesn't exist, insert new record
         await _dao.insertSettings(
           AppSettingsCompanion.insert(
             companyName: Value(settings.companyName),
@@ -68,7 +69,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
       }
       return const Success(true);
     } catch (e) {
-      return Error(DatabaseFailure('فشل تحديث الإعدادات: $e'));
+      return Error(DatabaseFailure('Failed to update application settings: $e'));
     }
   }
 
@@ -78,9 +79,9 @@ class SettingsRepositoryImpl implements SettingsRepository {
   Future<Result<List<PrintTemplateEntity>>> getPrintTemplates() async {
     try {
       final rows = await _dao.allPrintTemplates();
-      return Success(rows.map(_toPrintTemplateEntity).toList());
+      return Success(rows.map((row) => _toPrintTemplateEntity(row)).toList());
     } catch (e) {
-      return Error(DatabaseFailure('فشل تحميل قوالب الطباعة: $e'));
+      return Error(DatabaseFailure('Failed to load print templates: $e'));
     }
   }
 
@@ -92,7 +93,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
       final row = await _dao.defaultPrintTemplate(documentType);
       return Success(row == null ? null : _toPrintTemplateEntity(row));
     } catch (e) {
-      return Error(DatabaseFailure('فشل تحميل القالب الافتراضي: $e'));
+      return Error(DatabaseFailure('Failed to load default template: $e'));
     }
   }
 
@@ -116,7 +117,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
       );
       return Success(id);
     } catch (e) {
-      return Error(DatabaseFailure('فشل إضافة قالب الطباعة: $e'));
+      return Error(DatabaseFailure('Failed to add print template: $e'));
     }
   }
 
@@ -124,7 +125,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
   Future<Result<bool>> updatePrintTemplate(PrintTemplateEntity template) async {
     try {
       if (template.id == null) {
-        return const Error(ValidationFailure('معرف القالب مطلوب للتحديث'));
+        return const Error(ValidationFailure('Template ID is required for update'));
       }
       await _dao.updatePrintTemplate(
         template.id!,
@@ -145,7 +146,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
       );
       return const Success(true);
     } catch (e) {
-      return Error(DatabaseFailure('فشل تحديث قالب الطباعة: $e'));
+      return Error(DatabaseFailure('Failed to update print template: $e'));
     }
   }
 
@@ -155,7 +156,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
       await _dao.deletePrintTemplate(id);
       return const Success(true);
     } catch (e) {
-      return Error(DatabaseFailure('فشل حذف قالب الطباعة: $e'));
+      return Error(DatabaseFailure('Failed to delete print template: $e'));
     }
   }
 
@@ -168,7 +169,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
       await _dao.setDefaultPrintTemplate(id, documentType);
       return const Success(true);
     } catch (e) {
-      return Error(DatabaseFailure('فشل تعيين القالب الافتراضي: $e'));
+      return Error(DatabaseFailure('Failed to set default print template: $e'));
     }
   }
 
@@ -178,9 +179,9 @@ class SettingsRepositoryImpl implements SettingsRepository {
   Future<Result<List<BarcodeTemplateEntity>>> getBarcodeTemplates() async {
     try {
       final rows = await _dao.allBarcodeTemplates();
-      return Success(rows.map(_toBarcodeTemplateEntity).toList());
+      return Success(rows.map((row) => _toBarcodeTemplateEntity(row)).toList());
     } catch (e) {
-      return Error(DatabaseFailure('فشل تحميل قوالب الباركود: $e'));
+      return Error(DatabaseFailure('Failed to load barcode templates: $e'));
     }
   }
 
@@ -190,9 +191,9 @@ class SettingsRepositoryImpl implements SettingsRepository {
   ) async {
     try {
       final rows = await _dao.barcodeTemplatesForPrint(printTemplateId);
-      return Success(rows.map(_toBarcodeTemplateEntity).toList());
+      return Success(rows.map((row) => _toBarcodeTemplateEntity(row)).toList());
     } catch (e) {
-      return Error(DatabaseFailure('فشل تحميل قوالب الباركود: $e'));
+      return Error(DatabaseFailure('Failed to load barcode template: $e'));
     }
   }
 
@@ -217,7 +218,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
       );
       return Success(id);
     } catch (e) {
-      return Error(DatabaseFailure('فشل إضافة قالب الباركود: $e'));
+      return Error(DatabaseFailure('Failed to add barcode template: $e'));
     }
   }
 
@@ -227,7 +228,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
   ) async {
     try {
       if (template.id == null) {
-        return const Error(ValidationFailure('معرف القالب مطلوب للتحديث'));
+        return const Error(ValidationFailure('Barcode template ID required for update'));
       }
       await _dao.updateBarcodeTemplate(
         template.id!,
@@ -248,7 +249,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
       );
       return const Success(true);
     } catch (e) {
-      return Error(DatabaseFailure('فشل تحديث قالب الباركود: $e'));
+      return Error(DatabaseFailure('Failed to update barcode template: $e'));
     }
   }
 
@@ -258,7 +259,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
       await _dao.deleteBarcodeTemplate(id);
       return const Success(true);
     } catch (e) {
-      return Error(DatabaseFailure('فشل حذف قالب الباركود: $e'));
+      return Error(DatabaseFailure('Failed to delete barcode template: $e'));
     }
   }
 
@@ -270,7 +271,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
       final rows = await _dao.allBackups();
       return Success(rows.map(_toBackupEntity).toList());
     } catch (e) {
-      return Error(DatabaseFailure('فشل تحميل سجلات النسخ الاحتياطي: $e'));
+      return Error(DatabaseFailure('Failed to load backup logs: $e'));
     }
   }
 
@@ -288,7 +289,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
       );
       return Success(id);
     } catch (e) {
-      return Error(DatabaseFailure('فشل تسجيل النسخة الاحتياطية: $e'));
+      return Error(DatabaseFailure('Failed to log backup entry: $e'));
     }
   }
 
@@ -298,7 +299,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
       await _dao.deleteBackup(id);
       return const Success(true);
     } catch (e) {
-      return Error(DatabaseFailure('فشل حذف سجل النسخة الاحتياطية: $e'));
+      return Error(DatabaseFailure('Failed to delete backup entry: $e'));
     }
   }
 
@@ -360,6 +361,8 @@ class SettingsRepositoryImpl implements SettingsRepository {
       updatedAt: row.updatedAt,
     );
   }
+
+
 
   BackupEntity _toBackupEntity(db.Backup row) {
     return BackupEntity(

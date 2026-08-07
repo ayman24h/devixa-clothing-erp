@@ -5,7 +5,7 @@ import '../tables/crm_tables.dart';
 
 part 'customers_dao.g.dart';
 
-/// صف عنصر قائمة العملاء (مع إجماليات محسوبة).
+/// Data Transfer Object representing a row item in the customer list query.
 class CustomerListItem {
   CustomerListItem({
     required this.id,
@@ -31,6 +31,7 @@ class CustomerListItem {
   final double remaining;
 }
 
+/// DTO representing financial summary statistics for a customer profile.
 class CustomerSummaryRow {
   CustomerSummaryRow({
     required this.totalPurchases,
@@ -50,6 +51,7 @@ class CustomerSummaryRow {
   final DateTime? lastPayment;
 }
 
+/// DTO representing an installment contract summary row for a customer profile.
 class ContractRow {
   ContractRow({
     required this.id,
@@ -75,6 +77,7 @@ class ContractRow {
   final String status;
 }
 
+/// DTO representing a sales invoice row for a customer profile.
 class InvoiceRow {
   InvoiceRow({
     required this.invoiceNumber,
@@ -94,6 +97,7 @@ class InvoiceRow {
   final String employee;
 }
 
+/// DTO representing an installment payment collection receipt row.
 class PaymentRow {
   PaymentRow({
     required this.receiptNumber,
@@ -109,6 +113,7 @@ class PaymentRow {
   final String? notes;
 }
 
+/// Data Access Object for managing Customer entities and CRM relational queries.
 @DriftAccessor(tables: [Customers])
 class CustomersDao extends DatabaseAccessor<AppDatabase>
     with _$CustomersDaoMixin {
@@ -116,21 +121,25 @@ class CustomersDao extends DatabaseAccessor<AppDatabase>
 
   int _sec(DateTime d) => d.millisecondsSinceEpoch ~/ 1000;
 
-  // ---- CRUD أساسي ----
+  // ---- Basic CRUD Operations ----
+
+  /// Finds a single customer by unique ID.
   Future<Customer?> findById(int id) =>
       (select(customers)..where((c) => c.id.equals(id))).getSingleOrNull();
 
+  /// Inserts a new customer record.
   Future<int> add(CustomersCompanion customer) =>
       into(customers).insert(customer);
 
+  /// Replaces an existing customer record.
   Future<bool> edit(Customer customer) =>
       update(customers).replace(customer);
 
-  /// تحديث جزئي لحقول محددة.
+  /// Updates specified fields on a customer record.
   Future<int> updateFields(int id, CustomersCompanion data) =>
       (update(customers)..where((c) => c.id.equals(id))).write(data);
 
-  /// أرشفة (حذف ناعم) - الحذف ممنوع لو فيه سجلات مالية.
+  /// Soft deletes (archives) a customer record.
   Future<void> archive(int id) {
     return (update(customers)..where((c) => c.id.equals(id))).write(
       CustomersCompanion(
@@ -141,6 +150,7 @@ class CustomersDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
+  /// Checks if customer has existing financial invoices or contracts prohibiting hard deletion.
   Future<bool> hasFinancialRecords(int id) async {
     final row = await customSelect(
       "SELECT (SELECT COUNT(*) FROM invoices WHERE customer_id=? AND deleted_at IS NULL) + "
@@ -150,6 +160,7 @@ class CustomersDao extends DatabaseAccessor<AppDatabase>
     return row.read<int>('c') > 0;
   }
 
+  /// Verifies if a National ID already exists on another active customer record.
   Future<bool> nationalIdExists(String nationalId, {int? excludeId}) async {
     final q = select(customers)
       ..where((c) =>
@@ -158,6 +169,7 @@ class CustomersDao extends DatabaseAccessor<AppDatabase>
     return rows.any((r) => r.id != excludeId);
   }
 
+  /// Verifies if a phone number already exists on another active customer record.
   Future<bool> phoneExists(String phone, {int? excludeId}) async {
     final rows = await (select(customers)
           ..where((c) => c.phone.equals(phone) & c.deletedAt.isNull()))
@@ -165,7 +177,7 @@ class CustomersDao extends DatabaseAccessor<AppDatabase>
     return rows.any((r) => r.id != excludeId);
   }
 
-  /// توليد كود العميل التالي: C-000001
+  /// Generates next unique customer sequential code (e.g. `C-000001`).
   Future<String> nextCode() async {
     final row = await customSelect(
       "SELECT COALESCE(MAX(id),0)+1 AS n FROM customers",
@@ -174,12 +186,13 @@ class CustomersDao extends DatabaseAccessor<AppDatabase>
     return 'C-${n.toString().padLeft(6, '0')}';
   }
 
-  // ---- قائمة العملاء مع البحث و الفلاتر ----
+  // ---- Query Customer List with Search & Filtering ----
   Future<List<CustomerListItem>> list({
     String? search,
     String? status,
     bool onlyOverdue = false,
   }) async {
+
     final where = <String>['c.deleted_at IS NULL'];
     final vars = <Variable>[];
     if (status != null && status.isNotEmpty) {

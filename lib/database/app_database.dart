@@ -39,6 +39,10 @@ import 'tables/print_assignment_tables.dart';
 
 part 'app_database.g.dart';
 
+/// Central Drift (SQLite) database class definition for Devixa ERP.
+///
+/// Registers all entity tables and DAOs, defines database schema version, handles migration steps between versions,
+/// creates performance indexes, and configures native SQLite engine connection pragmas (WAL mode, foreign keys).
 @DriftDatabase(
   tables: [
     // Authentication
@@ -71,7 +75,7 @@ part 'app_database.g.dart';
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
-  /// مُنشئ للاختبارات (قاعدة بيانات في الذاكرة).
+  /// Constructor for testing (in-memory SQLite database executor).
   AppDatabase.forTesting(super.executor);
 
   @override
@@ -86,28 +90,28 @@ class AppDatabase extends _$AppDatabase {
         },
         onUpgrade: (m, from, to) async {
           if (from < 2) {
-            // إضافة جداول الإعدادات (قوالب الطباعة والباركود)
+            // Add settings tables (print and barcode templates)
             await m.createTable(printTemplates);
             await m.createTable(barcodeTemplates);
           }
           if (from < 3) {
-            // إضافة جدول ملفات تعريف الطابعات
+            // Add printer profiles table
             await m.createTable(printerProfiles);
           }
           if (from < 4) {
-            // توحيد قوالب الطباعة على إيصال حراري 80mm (8 سم)
+            // Standardize print templates to 80mm thermal receipt format
             await customStatement(
               "UPDATE print_templates SET paper_size = 'receipt_80' "
               "WHERE paper_size IN ('a4', 'a5')",
             );
           }
           if (from < 5) {
-            // إضافة حقول الموافقة على المرتجعات
+            // Add approval audit fields to returns
             await m.addColumn(returns, returns.approvedBy);
             await m.addColumn(returns, returns.approvedAt);
           }
           if (from < 6) {
-            // إضافة السجل التجاري للإعدادات + حقول التدقيق للفواتير والمصروفات
+            // Add commercial register to app_settings and audit fields to invoices/expenses
             await m.addColumn(appSettings, appSettings.commercialRegister);
             await m.addColumn(invoices, invoices.updatedBy);
             await m.addColumn(invoices, invoices.updatedAt);
@@ -115,8 +119,7 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(expenses, expenses.updatedAt);
           }
           if (from < 7) {
-            // إزالة القيمة الافتراضية 'شركتي' من companyName — أصبحت nullable
-            // SQLite لا يدعم ALTER COLUMN، نعيد إنشاء الجدول
+            // Recreate app_settings table to remove default 'My Company' constraint
             await customStatement(
               "CREATE TABLE app_settings_new ("
               "id INTEGER PRIMARY KEY AUTOINCREMENT, "
@@ -145,14 +148,10 @@ class AppDatabase extends _$AppDatabase {
             );
           }
           if (from < 8) {
-            // ---- نظام إدارة الطباعة: جدول إسنادات الطباعة + توحيد الأنواع ----
-            // إضافة الجدول الجديد فقط — لا يُعدَّل أو يُحذف أي جدول قائم، لذا
-            // تُحفظ بيانات المستخدم بالكامل.
+            // Add print assignments table and standardize document type keys
             await m.createTable(printAssignments);
             await _createPrintAssignmentIndexes();
 
-            // توحيد رموز نوع المستند في قوالب الطباعة لتطابق طبقة الطباعة
-            // (invoice ⇒ sales_invoice، statement ⇒ customer_statement).
             await customStatement(
               "UPDATE print_templates SET document_type = 'sales_invoice' "
               "WHERE document_type = 'invoice'",
@@ -162,7 +161,6 @@ class AppDatabase extends _$AppDatabase {
               "WHERE document_type = 'statement'",
             );
 
-            // إنشاء إسناد عام افتراضي لكل نوع مستند من القالب الافتراضي الحالي.
             await customStatement(
               "INSERT INTO print_assignments (document_type, print_template_id) "
               "SELECT document_type, id FROM print_templates "
@@ -176,12 +174,17 @@ class AppDatabase extends _$AppDatabase {
           }
         },
         beforeOpen: (details) async {
-          // تفعيل قيود المفاتيح الأجنبية في SQLite.
+          // Enable foreign keys, WAL journal mode, and performance pragmas in SQLite
           await customStatement('PRAGMA foreign_keys = ON');
+          await customStatement('PRAGMA journal_mode = WAL');
+          await customStatement('PRAGMA synchronous = NORMAL');
+          await customStatement('PRAGMA cache_size = -64000');
+          await _createIndexes();
+          await _createPrintAssignmentIndexes();
         },
       );
 
-  /// فهارس على الحقول القابلة للبحث (حسب وثيقة قاعدة البيانات).
+  /// Creates indexes on frequently queried, filtered, and sorted table columns for query optimization.
   Future<void> _createIndexes() async {
     await customStatement(
         'CREATE INDEX IF NOT EXISTS idx_customers_phone ON customers(phone)');
@@ -194,15 +197,38 @@ class AppDatabase extends _$AppDatabase {
     await customStatement(
         'CREATE INDEX IF NOT EXISTS idx_serials_status ON product_serials(status)');
     await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_serials_product_id ON product_serials(product_id)');
+    await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_serials_product_status ON product_serials(product_id, status)');
+    await customStatement(
         'CREATE INDEX IF NOT EXISTS idx_invoices_number ON invoices(invoice_number)');
     await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_invoices_customer ON invoices(customer_id)');
+    await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_invoices_date ON invoices(invoice_date)');
+    await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_invoices_status ON invoices(status)');
+    await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_invoice_items_invoice ON invoice_items(invoice_id)');
+    await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_invoice_items_product ON invoice_items(product_id)');
+    await customStatement(
         'CREATE INDEX IF NOT EXISTS idx_installments_due ON installments(due_date)');
+    await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_installments_contract ON installments(contract_id)');
+    await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_installments_status ON installments(status)');
+    await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_installment_contracts_customer ON installment_contracts(customer_id)');
+    await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_expenses_date ON expenses(date)');
+    await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_products_category ON products(category_id)');
+    await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_products_brand ON products(brand_id)');
   }
 
-  /// فهارس جدول إسنادات الطباعة.
-  ///
-  /// فهرس فريد جزئي يضمن إسنادًا عامًّا واحدًا لكل نوع مستند (branch/user = NULL)،
-  /// مع السماح مستقبلًا بصفوف مخصّصة لكل فرع/مستخدم دون أي كسر للمخطط.
+  /// Creates indexes on print assignments table for document type lookup optimization.
   Future<void> _createPrintAssignmentIndexes() async {
     await customStatement(
       'CREATE UNIQUE INDEX IF NOT EXISTS uq_print_assignment_global '
@@ -215,13 +241,13 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
-  /// مسار ملف قاعدة البيانات (يُستخدم في النسخ الاحتياطي).
+  /// Resolves the absolute file path for the SQLite database file.
   Future<String> get databaseFilePath async {
     final dir = await getApplicationDocumentsDirectory();
     return p.join(dir.path, DbConstants.databaseName);
   }
 
-  /// إعادة ضبط المصنع بالكامل: تفريغ كافة الجداول وإعادة تعيين علامة التشغيل الأول.
+  /// Full factory reset: truncates all database tables and resets first-run status.
   Future<void> resetAllData() async {
     await customStatement('PRAGMA foreign_keys = OFF;');
     try {
@@ -242,3 +268,4 @@ LazyDatabase _openConnection() {
     return NativeDatabase.createInBackground(file);
   });
 }
+

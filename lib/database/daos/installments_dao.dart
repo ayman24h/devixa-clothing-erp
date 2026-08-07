@@ -105,7 +105,7 @@ class InstallmentsDao extends DatabaseAccessor<AppDatabase>
         .toList();
   }
 
-  /// جدول أقساط عقد كامل (للعرض).
+  /// Returns contract installment payment schedule items for display.
   Future<List<ScheduleRow>> contractSchedule(int contractId) async {
     final rows = await (select(db.installments)
           ..where((i) => i.contractId.equals(contractId))
@@ -130,13 +130,7 @@ class InstallmentsDao extends DatabaseAccessor<AppDatabase>
     return 'RCP-${row.read<int>('n').toString().padLeft(6, '0')}';
   }
 
-  /// تحصيل قسط مع دعم الدفع الجزئي و الزائد و إعادة الجدولة.
-  ///
-  /// المنطق:
-  /// - دفع أقل من المستحق => دفع جزئي (يتراكم على نفس القسط).
-  /// - دفع مساوٍ => يُسدَّد القسط.
-  /// - دفع أكبر => يُسدَّد القسط، و يُطبَّق الفائض على رصيد باقي الأقساط،
-  ///   ثم يُعاد توزيع الرصيد الجديد بالتساوي على الأقساط المتبقية (إعادة جدولة).
+  /// Processes installment payment collection with support for partial payments, overpayments, and automatic contract rescheduling.
   Future<String> receivePayment({
     required int installmentId,
     required double amount,
@@ -144,19 +138,19 @@ class InstallmentsDao extends DatabaseAccessor<AppDatabase>
     int? branchId,
     String? notes,
   }) async {
-    if (amount <= 0) throw Exception('المبلغ يجب أن يكون أكبر من صفر');
+    if (amount <= 0) throw Exception('Amount must be greater than zero');
     return transaction(() async {
       final target = await (select(db.installments)
             ..where((i) => i.id.equals(installmentId)))
           .getSingleOrNull();
-      if (target == null) throw Exception('القسط غير موجود');
-      if (target.status == 'paid') throw Exception('هذا القسط مدفوع بالفعل');
+      if (target == null) throw Exception('Installment record not found');
+      if (target.status == 'paid') throw Exception('This installment is already paid');
 
       final now = DateTime.now();
       final contractId = target.contractId;
       final targetRemaining = target.amount - target.paidAmount;
 
-      // تسجيل الدفعة في السجل (سجل كامل للدفعات).
+      // Log payment receipt
       final receipt = await _nextReceipt();
       await db.into(db.installmentPayments).insert(
             InstallmentPaymentsCompanion.insert(
@@ -169,14 +163,14 @@ class InstallmentsDao extends DatabaseAccessor<AppDatabase>
           );
 
       if (amount < targetRemaining - 0.001) {
-        // ---- دفع جزئي ----
+        // ---- Partial Payment ----
         await (db.update(db.installments)
               ..where((i) => i.id.equals(installmentId)))
             .write(InstallmentsCompanion(
           paidAmount: Value(target.paidAmount + amount),
         ));
       } else {
-        // ---- سداد كامل للقسط + معالجة الفائض ----
+        // ---- Full Payment & Surplus Distribution ----
         final extra = amount - targetRemaining;
         await (db.update(db.installments)
               ..where((i) => i.id.equals(installmentId)))
@@ -187,7 +181,7 @@ class InstallmentsDao extends DatabaseAccessor<AppDatabase>
         ));
 
         if (extra > 0.001) {
-          // الأقساط الأخرى غير المسددة
+          // Remaining unpaid installments
           final others = await (select(db.installments)
                 ..where((i) =>
                     i.contractId.equals(contractId) &
@@ -201,7 +195,7 @@ class InstallmentsDao extends DatabaseAccessor<AppDatabase>
             final newBalance =
                 (oldBalance - extra).clamp(0, double.infinity).toDouble();
             if (newBalance <= 0.001) {
-              // الفائض غطّى كل الأقساط => سداد كامل للعقد
+              // Surplus covered all remaining installments -> complete contract
               for (final o in others) {
                 await (db.update(db.installments)
                       ..where((i) => i.id.equals(o.id)))
@@ -212,7 +206,7 @@ class InstallmentsDao extends DatabaseAccessor<AppDatabase>
                 ));
               }
             } else {
-              // إعادة جدولة: توزيع الرصيد الجديد بالتساوي.
+              // Reschedule: distribute remaining balance equally across remaining installments
               final share = newBalance / others.length;
               for (final o in others) {
                 await (db.update(db.installments)

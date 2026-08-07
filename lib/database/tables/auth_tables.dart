@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
 
-/// جدول الفروع.
+/// Company branches table schema.
 class Branches extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get code => text().withLength(min: 1, max: 20)();
@@ -14,7 +14,7 @@ class Branches extends Table {
   DateTimeColumn get deletedAt => dateTime().nullable()();
 }
 
-/// جدول المستخدمين.
+/// System users table schema.
 class Users extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get username => text().withLength(min: 3, max: 50)();
@@ -36,7 +36,7 @@ class Users extends Table {
       ];
 }
 
-/// جدول الأدوار.
+/// User role definitions table schema.
 class Roles extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text().withLength(min: 1, max: 60)();
@@ -44,7 +44,7 @@ class Roles extends Table {
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
-/// جدول الصلاحيات.
+/// System permissions table schema.
 class Permissions extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get permissionName => text()();
@@ -57,7 +57,7 @@ class Permissions extends Table {
       ];
 }
 
-/// علاقة المستخدمين بالأدوار (Many-to-Many).
+/// Many-to-Many junction table linking Users to Roles.
 class UserRoles extends Table {
   IntColumn get userId => integer().references(Users, #id)();
   IntColumn get roleId => integer().references(Roles, #id)();
@@ -66,7 +66,7 @@ class UserRoles extends Table {
   Set<Column> get primaryKey => {userId, roleId};
 }
 
-/// علاقة الأدوار بالصلاحيات (Many-to-Many).
+/// Many-to-Many junction table linking Roles to Permissions.
 class RolePermissions extends Table {
   IntColumn get roleId => integer().references(Roles, #id)();
   IntColumn get permissionId => integer().references(Permissions, #id)();
@@ -74,3 +74,4 @@ class RolePermissions extends Table {
   @override
   Set<Column> get primaryKey => {roleId, permissionId};
 }
+

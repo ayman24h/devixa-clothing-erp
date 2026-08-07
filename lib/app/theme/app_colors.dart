@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// لوحة ألوان النظام الحديثة والعصرية.
+/// Modern design palette tokens defining light and dark color schemes for Devixa ERP.
 class AppColors {
   AppColors._();
 
@@ -25,3 +25,4 @@ class AppColors {
   static const Color textPrimary = Color(0xFF0F172A);
   static const Color textSecondary = Color(0xFF64748B);
 }
+

@@ -2,12 +2,12 @@ import 'package:drift/drift.dart';
 
 import 'auth_tables.dart';
 
-/// الإشعارات.
+/// Notifications table schema.
 class Notifications extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get title => text()();
   TextColumn get description => text().nullable()();
-  // low | normal | high | critical
+  // Priority: low | normal | high | critical
   TextColumn get priority => text().withDefault(const Constant('normal'))();
   TextColumn get type => text()();
   TextColumn get relatedRecord => text().nullable()();
@@ -16,7 +16,7 @@ class Notifications extends Table {
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
-/// سجلات التدقيق.
+/// Audit log activity trail table schema.
 class AuditLogs extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get userId => integer().nullable().references(Users, #id)();
@@ -29,7 +29,7 @@ class AuditLogs extends Table {
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
-/// إعدادات التطبيق (سجل واحد عادةً).
+/// System settings configuration table schema.
 class AppSettings extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get companyName =>
@@ -45,7 +45,7 @@ class AppSettings extends Table {
   TextColumn get commercialRegister => text().nullable()();
 }
 
-/// سجلّ النسخ الاحتياطية.
+/// Database backup log table schema.
 class Backups extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text()();
@@ -56,13 +56,14 @@ class Backups extends Table {
   TextColumn get status => text().withDefault(const Constant('completed'))();
 }
 
-/// سجلات النظام و الأخطاء.
+/// System error logs table schema.
 class SystemLogs extends Table {
   IntColumn get id => integer().autoIncrement()();
-  // info | warning | error
+  // Level: info | warning | error
   TextColumn get level => text()();
   TextColumn get error => text().nullable()();
   TextColumn get stackTrace => text().nullable()();
   BoolColumn get resolved => boolean().withDefault(const Constant(false))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
+

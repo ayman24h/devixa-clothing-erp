@@ -7,6 +7,7 @@ import '../../../../database/app_database.dart' as db;
 import '../../domain/entities/user_entity.dart';
 import '../../domain/repositories/users_repository.dart';
 
+/// Implementation of [UsersRepository] connecting domain layer to [UsersDao] database storage.
 class UsersRepositoryImpl implements UsersRepository {
   UsersRepositoryImpl(this._db);
   final db.AppDatabase _db;
@@ -23,7 +24,7 @@ class UsersRepositoryImpl implements UsersRepository {
         lastLogin: r.lastLogin, createdAt: r.createdAt,
       )).toList());
     } catch (e) {
-      return Error(DatabaseFailure('فشل تحميل المستخدمين: $e'));
+      return Error(DatabaseFailure('Failed to load users: $e'));
     }
   }
 
@@ -35,7 +36,7 @@ class UsersRepositoryImpl implements UsersRepository {
         id: r.id, name: r.name, description: r.description, userCount: r.userCount,
       )).toList());
     } catch (e) {
-      return Error(DatabaseFailure('فشل تحميل الأدوار: $e'));
+      return Error(DatabaseFailure('Failed to load roles: $e'));
     }
   }
 
@@ -45,10 +46,10 @@ class UsersRepositoryImpl implements UsersRepository {
     String? phone, String? email, int? branchId, required int roleId,
   }) async {
     try {
-      if (username.trim().isEmpty) return const Error(ValidationFailure('اسم المستخدم مطلوب'));
-      if (password.length < 4) return const Error(ValidationFailure('كلمة المرور يجب أن تكون 4 أحرف على الأقل'));
+      if (username.trim().isEmpty) return const Error(ValidationFailure('Username is required'));
+      if (password.length < 4) return const Error(ValidationFailure('Password must be at least 4 characters'));
       if (await _db.usersDao.usernameExists(username.trim())) {
-        return const Error(ValidationFailure('اسم المستخدم موجود بالفعل'));
+        return const Error(ValidationFailure('Username already exists'));
       }
       final id = await _db.usersDao.createUserWithRole(
         username: username.trim(), passwordHash: PasswordHasher.hash(password),
@@ -57,7 +58,7 @@ class UsersRepositoryImpl implements UsersRepository {
       );
       return Success(id);
     } catch (e) {
-      return Error(DatabaseFailure('فشل إنشاء المستخدم: $e'));
+      return Error(DatabaseFailure('Failed to create user: $e'));
     }
   }
 
@@ -77,7 +78,7 @@ class UsersRepositoryImpl implements UsersRepository {
       }
       return const Success(true);
     } catch (e) {
-      return Error(DatabaseFailure('فشل تعديل المستخدم: $e'));
+      return Error(DatabaseFailure('Failed to update user: $e'));
     }
   }
 
@@ -87,7 +88,8 @@ class UsersRepositoryImpl implements UsersRepository {
       await _db.usersDao.archiveUser(id);
       return const Success(true);
     } catch (e) {
-      return Error(DatabaseFailure('فشل أرشفة المستخدم: $e'));
+      return Error(DatabaseFailure('Failed to archive user: $e'));
     }
   }
 }
+

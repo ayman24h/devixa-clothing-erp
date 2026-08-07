@@ -1,7 +1,6 @@
-/// ثوابت الصلاحيات في النظام.
+/// System permission key constants and role policy definitions.
 ///
-/// كل صلاحية تتبع نمط: module_action
-/// الأدوار تُحدد مجموعة الصلاحيات الممنوحة لكل مستخدم.
+/// Follows standard `module_action` naming convention. Roles define sets of permissions assigned to users.
 class AppPermissions {
   AppPermissions._();
 
@@ -89,7 +88,7 @@ class AppPermissions {
 
   // ---- Role Definitions ----
 
-  /// صلاحيات مدير النظام (كل الصلاحيات).
+  /// Full permissions list assigned to System Admin role.
   static const adminPermissions = <String>[
     dashboardView,
     salesView, salesCreate, salesPrint,
@@ -110,7 +109,7 @@ class AppPermissions {
     auditLogsView,
   ];
 
-  /// صلاحيات موظف المبيعات (مقيدة).
+  /// Restricted permissions list assigned to Sales Employee role.
   static const salesUserPermissions = <String>[
     dashboardView,
     salesView, salesCreate, salesPrint,
@@ -123,20 +122,20 @@ class AppPermissions {
     inventoryView,
   ];
 
-  /// خريطة الأدوار إلى صلاحياتها.
+  /// Map mapping system role identifiers to granted permission lists.
   static const rolePermissions = <String, List<String>>{
     'system_admin': adminPermissions,
     'sales_employee': salesUserPermissions,
   };
 
-  /// التحقق إذا كان المستخدم يملك صلاحية معينة.
-  /// مدير النظام يملك كل الصلاحيات دائماً.
+  /// Checks if [userPermissions] contains the specified [permission].
   static bool hasPermission(List<String> userPermissions, String permission) {
     return userPermissions.contains(permission);
   }
 
-  /// التحقق إذا كان المستخدم مدير نظام.
+  /// Checks if [userPermissions] contains all administrator permissions.
   static bool isAdmin(List<String> userPermissions) {
     return adminPermissions.every(userPermissions.contains);
   }
 }
+

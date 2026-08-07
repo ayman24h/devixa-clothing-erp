@@ -9,7 +9,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../authentication/presentation/providers/auth_providers.dart';
 
-/// شاشة البداية (Splash Screen) العصريّة والمتحرّكة لنظام Devixa ERP.
+/// Animated splash screen for Devixa ERP system initializing routing state and animations.
 class SplashPage extends ConsumerStatefulWidget {
   const SplashPage({super.key});
 

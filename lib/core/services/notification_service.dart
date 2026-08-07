@@ -1,18 +1,19 @@
 import '../../database/app_database.dart';
 
-/// محرّك الإشعارات و التذكيرات (أقساط مستحقة، مخزون منخفض، ضمان...).
+/// Notification and alert engine for due installments, low stock levels, and system reminders.
 class NotificationService {
   NotificationService(this._db);
   // ignore: unused_field
   final AppDatabase _db;
 
-  /// يفحص الأقساط المستحقة اليوم/المتأخرة و يولّد الإشعارات.
+  /// Scans overdue and due installments to create notification records.
   Future<void> generateInstallmentReminders() async {
-    // TODO(Phase16): قراءة الأقساط المستحقة و إنشاء سجلات إشعارات.
+    // TODO(Phase16): Query due installments and insert notification records.
   }
 
-  /// يفحص الأصناف منخفضة المخزون.
+  /// Scans stock inventory levels against minimum thresholds.
   Future<void> generateLowStockAlerts() async {
-    // TODO(Phase16): فحص المخزون مقابل الحد الأدنى.
+    // TODO(Phase16): Audit inventory stock against minimum reorder limits.
   }
 }
+

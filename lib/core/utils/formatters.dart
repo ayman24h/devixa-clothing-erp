@@ -2,14 +2,14 @@ import 'package:intl/intl.dart';
 
 import '../constants/app_constants.dart';
 
-/// أدوات تنسيق العملة و التاريخ و الهاتف حسب المعايير المصرية.
+/// Formatting utilities for currency, date/time, and phone numbers.
 class Formatters {
   Formatters._();
 
   static final NumberFormat _currency =
       NumberFormat.currency(locale: 'ar_EG', symbol: '', decimalDigits: 2);
 
-  /// تنظيف النصوص الموجهة للـ PDF لمنع ظهور المربعات بسبب الرموز الخاصة
+  /// Sanitizes text strings for PDF generation to eliminate unsupported Unicode control characters.
   static String sanitize(String input) {
     return input
         .replaceAll('\u202F', ' ') // Narrow No-Break Space
@@ -20,25 +20,26 @@ class Formatters {
         .trim();
   }
 
-  /// تنسيق المبلغ بالجنيه المصري: 1,250.00 ج.م
+  /// Formats monetary amount to Egyptian Pounds representation: `1,250.00 ج.م`.
   static String currency(num amount) {
     final formatted = _currency.format(amount);
     return sanitize('$formatted ${AppConstants.currencySymbol}');
   }
 
-  /// تنسيق التاريخ: dd/MM/yyyy
+  /// Formats date to `dd/MM/yyyy` format string.
   static String date(DateTime date) {
     return sanitize(DateFormat(AppConstants.dateFormat).format(date));
   }
 
-  /// تنسيق التاريخ و الوقت.
+  /// Formats date and time to `dd/MM/yyyy hh:mm a` format string.
   static String dateTime(DateTime date) {
     return sanitize(DateFormat(AppConstants.dateTimeFormat).format(date));
   }
 
-  /// تنسيق رقم الهاتف المصري (11 رقم).
+  /// Extracts numeric digits from phone number strings.
   static String phone(String raw) {
     final digits = raw.replaceAll(RegExp(r'[^0-9]'), '');
     return digits;
   }
 }
+

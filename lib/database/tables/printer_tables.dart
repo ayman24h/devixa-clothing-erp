@@ -1,19 +1,14 @@
 import 'package:drift/drift.dart';
 
-/// ملفات تعريف الطابعات — كل صف يمثل إعداد طابعة فيزيائية قابل للتحرير.
+/// Physical printer profile definitions table schema.
 ///
-/// لا يحتوي الجدول على أي منطق خاص بعلامة تجارية للطابعة. كل السلوك يُشتق من
-/// البيانات: اسم الطابعة في النظام، حجم الورق، الـ DPI، المنطقة القابلة للطباعة،
-/// الهوامش، الاتجاه، عدد النسخ، القص التلقائي، والقدرات.
-///
-/// يُخزَّن حجم الورق كأبعاد فعلية (mm) بالإضافة إلى معرّف الصيغة، حتى تُحفظ
-/// الأحجام المخصصة (custom) بشكل كامل دون الاعتماد على كتالوج ثابت.
+/// Stores physical printer parameters including system device name, paper dimensions, DPI, printable bounds, margins, and paper capabilities.
 class PrinterProfiles extends Table {
   IntColumn get id => integer().autoIncrement()();
 
   TextColumn get name => text().withLength(min: 1, max: 120)();
 
-  /// اسم الطابعة كما يراه نظام التشغيل / واجهة الطباعة.
+  /// System printer device identifier name as reported by OS print subsystem.
   TextColumn get printerName => text()();
 
   // ---- Paper format (stored fully so custom sizes persist) ----
@@ -37,7 +32,7 @@ class PrinterProfiles extends Table {
   RealColumn get marginRightMm => real().withDefault(const Constant(0))();
   RealColumn get marginBottomMm => real().withDefault(const Constant(0))();
 
-  // portrait | landscape
+  // Orientation: portrait | landscape
   TextColumn get orientation =>
       text().withDefault(const Constant('portrait'))();
 
@@ -61,3 +56,4 @@ class PrinterProfiles extends Table {
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().nullable()();
 }
+

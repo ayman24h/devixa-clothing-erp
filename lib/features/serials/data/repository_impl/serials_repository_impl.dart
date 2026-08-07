@@ -18,12 +18,14 @@ class SerialsRepositoryImpl implements SerialsRepository {
     String? search,
     String? status,
     int? productId,
+    int? limit,
   }) async {
     try {
       final rows = await _dao.list(
         search: search,
         status: status,
         productId: productId,
+        limit: limit,
       );
       return Success(
         rows

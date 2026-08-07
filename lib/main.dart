@@ -1,3 +1,10 @@
+/// Entry point for the Devixa ERP Desktop Application.
+///
+/// Handles Flutter framework initialization, desktop window sizing and constraints via `window_manager`,
+/// executes application services setup via [AppInitializer], and boots the root widget widget hierarchy
+/// wrapped in both [ChangeNotifierProvider] (for Legacy/Theme State) and [ProviderScope] (for Riverpod).
+library;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:provider/provider.dart';
@@ -7,11 +14,14 @@ import 'app/app.dart';
 import 'app/app_initializer.dart';
 import 'app/theme/theme_provider.dart';
 
+/// Application entry point function.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Initialize desktop window manager bindings
   await windowManager.ensureInitialized();
 
+  // Configure window size, title, and display state for desktop platforms
   windowManager.waitUntilReadyToShow(
     const WindowOptions(
       title: 'Devixa ERP System',
@@ -28,8 +38,10 @@ Future<void> main() async {
     },
   );
 
+  // Initialize core application dependencies, database, and local settings
   await AppInitializer.init();
 
+  // Launch the Flutter application with Provider & Riverpod dependency injection scopes
   runApp(
     ChangeNotifierProvider(
       create: (_) => ThemeProvider(),
@@ -39,3 +51,4 @@ Future<void> main() async {
     ),
   );
 }
+

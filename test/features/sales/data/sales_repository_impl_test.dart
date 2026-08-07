@@ -285,7 +285,7 @@ void main() {
         final printData = await repo.invoiceForPrint(invoiceId);
 
         // Assert
-        expect(printData['customer'], 'عميل نقدي');
+        expect(printData['customer'], 'Cash Customer');
       });
     });
 

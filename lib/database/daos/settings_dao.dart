@@ -11,7 +11,7 @@ class SettingsDao extends DatabaseAccessor<AppDatabase>
     with _$SettingsDaoMixin {
   SettingsDao(super.db);
 
-  // ---- AppSettings (سجل واحد) ----
+  // ---- AppSettings (single record) ----
 
   Future<AppSetting?> getSettings() =>
       (select(appSettings)..limit(1)).getSingleOrNull();
@@ -22,8 +22,7 @@ class SettingsDao extends DatabaseAccessor<AppDatabase>
   Future<int> updateSettings(AppSettingsCompanion data) =>
       (update(appSettings)..where((t) => t.id.equals(1))).write(data);
 
-  /// يرجع الإعدادات إن وُجدت، أو null إن لم تُنشأ بعد (قبل الإعداد الأولي).
-  /// لا ينشئ سجلًا افتراضيًا — شاشة الإعداد الأولي هي المسؤولة عن إنشائه.
+  /// Returns system settings if existing, or null if uninitialized prior to initial setup wizard.
   Future<AppSetting?> getOrCreateSettings() async {
     return getSettings();
   }

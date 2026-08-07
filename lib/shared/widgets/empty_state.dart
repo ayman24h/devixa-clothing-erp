@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
 
-/// حالة فارغة موحّدة.
+/// Standardized empty state widget displaying an icon and descriptive message.
 class EmptyState extends StatelessWidget {
   const EmptyState({
     super.key,

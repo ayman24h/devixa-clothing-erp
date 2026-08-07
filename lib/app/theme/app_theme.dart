@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
-/// ثيم التطبيق الحديث والعصري.
+/// Provides application-wide Material 3 light and dark theme configurations.
 class AppTheme {
   AppTheme._();
 
-  /// الثيم الفاتح (Light Theme)
+  /// Light theme definition.
   static ThemeData get light {
     final base = ThemeData.light(useMaterial3: true);
     return base.copyWith(
@@ -93,7 +93,7 @@ class AppTheme {
     );
   }
 
-  /// الثيم الداكن (Dark Theme)
+  /// Dark theme definition.
   static ThemeData get dark {
     final base = ThemeData.dark(useMaterial3: true);
 

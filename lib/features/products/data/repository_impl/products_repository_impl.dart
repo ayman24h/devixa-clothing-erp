@@ -18,12 +18,14 @@ class ProductsRepositoryImpl implements ProductsRepository {
     String? search,
     int? categoryId,
     String? status,
+    int? limit,
   }) async {
     try {
       final rows = await _dao.list(
         search: search,
         categoryId: categoryId,
         status: status,
+        limit: limit,
       );
       return Success(
         rows

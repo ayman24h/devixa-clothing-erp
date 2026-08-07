@@ -4,7 +4,7 @@ import '../app_database.dart';
 
 part 'dashboard_dao.g.dart';
 
-/// نتيجة عنصر قسط مستحق/متأخر (صف خام من الاستعلام).
+/// DTO representing a raw query result row for due or overdue installment schedule items.
 class DueInstallmentRow {
   DueInstallmentRow({
     required this.installmentId,
@@ -29,6 +29,7 @@ class DueInstallmentRow {
   final DateTime dueDate;
 }
 
+/// DTO representing low inventory stock alert item.
 class LowStockRow {
   LowStockRow({
     required this.productId,
@@ -42,6 +43,7 @@ class LowStockRow {
   final int available;
 }
 
+/// DTO representing a recent sales invoice transaction summary row.
 class RecentSaleRow {
   RecentSaleRow({
     required this.invoiceNumber,
@@ -57,13 +59,12 @@ class RecentSaleRow {
   final DateTime date;
 }
 
-/// DAO خاص بلوحة التحكم - استعلامات تجميعية محسّنة للأداء.
+/// Data Access Object providing high-performance aggregated analytical queries for executive dashboards.
 @DriftAccessor()
 class DashboardDao extends DatabaseAccessor<AppDatabase>
     with _$DashboardDaoMixin {
   DashboardDao(super.db);
 
-  // ملاحظة: Drift يخزّن DateTime كـ Unix timestamp بالثواني (INTEGER).
   int _sec(DateTime d) => d.millisecondsSinceEpoch ~/ 1000;
 
   String _branchClause(String alias, int? branchId) =>
@@ -81,7 +82,7 @@ class DashboardDao extends DatabaseAccessor<AppDatabase>
     return (v is num) ? v.toInt() : 0;
   }
 
-  /// إجمالي مبيعات اليوم.
+  /// Calculates total sales volume for today.
   Future<double> todaySales(DateTime start, DateTime end, int? branchId) {
     return _scalar(
       "SELECT COALESCE(SUM(total),0) AS v FROM invoices "
@@ -92,14 +93,14 @@ class DashboardDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
-  /// إجمالي مبيعات اليوم بعد خصم المرتجعات المعتمدة.
+  /// Calculates net sales volume for today subtracting approved returns.
   Future<double> todayNetSales(DateTime start, DateTime end, int? branchId) async {
     final gross = await todaySales(start, end, branchId);
     final (_, returnAmount) = await todayReturns(start, end, branchId: branchId);
     return gross - returnAmount;
   }
 
-  /// أقساط محصّلة اليوم.
+  /// Calculates total installment collections received today.
   Future<double> todayCollected(DateTime start, DateTime end) {
     return _scalar(
       "SELECT COALESCE(SUM(amount),0) AS v FROM installment_payments "
@@ -108,7 +109,7 @@ class DashboardDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
-  /// مصروفات الشهر.
+  /// Calculates total operational expenses for the current month.
   Future<double> monthExpenses(
     DateTime monthStart,
     DateTime monthEnd,
@@ -122,7 +123,7 @@ class DashboardDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
-  /// المرتجعات المعتمدة اليوم (العدد + القيمة).
+  /// Calculates today's approved returns (count and total value).
   Future<(int, double)> todayReturns(
     DateTime start,
     DateTime end, {
@@ -148,7 +149,7 @@ class DashboardDao extends DatabaseAccessor<AppDatabase>
     return (row.read<int>('c'), row.read<double>('s'));
   }
 
-  /// قيمة المخزون (سعر الشراء للسيريالات المتاحة).
+  /// Calculates total available inventory valuation at cost purchase price.
   Future<double> inventoryValue(int? branchId) {
     return _scalar(
       "SELECT COALESCE(SUM(p.purchase_price),0) AS v "
@@ -168,7 +169,7 @@ class DashboardDao extends DatabaseAccessor<AppDatabase>
   Future<int> productCount() =>
       _count("SELECT COUNT(*) AS v FROM products WHERE deleted_at IS NULL", []);
 
-  /// إجمالي الأقساط المستحقة اليوم (عدد + مبلغ متبقي).
+  /// Calculates total count and remaining balance of installments due today.
   Future<(int, double)> dueToday(DateTime start, DateTime end) async {
     final row = await customSelect(
       "SELECT COUNT(*) AS c, COALESCE(SUM(amount - paid_amount),0) AS s "
@@ -179,7 +180,7 @@ class DashboardDao extends DatabaseAccessor<AppDatabase>
     return (row.read<int>('c'), row.read<double>('s'));
   }
 
-  /// إجمالي الأقساط المتأخرة (قبل اليوم).
+  /// Calculates total count and remaining balance of overdue installments.
   Future<(int, double)> overdue(DateTime todayStart) async {
     final row = await customSelect(
       "SELECT COUNT(*) AS c, COALESCE(SUM(amount - paid_amount),0) AS s "
@@ -189,7 +190,7 @@ class DashboardDao extends DatabaseAccessor<AppDatabase>
     return (row.read<int>('c'), row.read<double>('s'));
   }
 
-  /// تفصيل التحصيل (للرسم الدائري): محصّل / مستحق / متأخر.
+  /// Returns collection breakdown (collected, pending, overdue) for chart visualization.
   Future<(double, double, double)> collectionBreakdown(
     DateTime todayStart,
   ) async {
@@ -210,19 +211,22 @@ class DashboardDao extends DatabaseAccessor<AppDatabase>
     return (collected, pending, overdueAmt);
   }
 
-  /// مبيعات آخر 7 أيام (لرسم خط) - قيمة لكل يوم.
+  /// Returns sales trend data points for the last 7 days.
   Future<List<(DateTime, double)>> salesLast7Days(int? branchId) async {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final result = <(DateTime, double)>[];
-    for (var i = 6; i >= 0; i--) {
-      final dayStart = today.subtract(Duration(days: i));
-      final dayEnd = dayStart.add(const Duration(days: 1));
-      final v = await todaySales(dayStart, dayEnd, branchId);
-      result.add((dayStart, v));
-    }
-    return result;
+    final days = List.generate(7, (i) => today.subtract(Duration(days: 6 - i)));
+
+    final salesList = await Future.wait(
+      days.map((dayStart) {
+        final dayEnd = dayStart.add(const Duration(days: 1));
+        return todaySales(dayStart, dayEnd, branchId);
+      }),
+    );
+
+    return List.generate(7, (i) => (days[i], salesList[i]));
   }
+
 
   Future<List<DueInstallmentRow>> dueInstallments({
     required DateTime start,
@@ -268,15 +272,18 @@ class DashboardDao extends DatabaseAccessor<AppDatabase>
         .toList();
   }
 
+  /// Retrieves items below minimum stock threshold using optimized JOIN query.
   Future<List<LowStockRow>> lowStock(int threshold, int? branchId) async {
     final branchSub = branchId == null ? '' : ' AND s.branch_id = $branchId';
     final rows = await customSelect(
-      "SELECT p.id AS pid, p.name AS name, p.code AS code, "
-      "(SELECT COUNT(*) FROM product_serials s WHERE s.product_id = p.id "
-      "AND s.status = 'available' AND s.deleted_at IS NULL$branchSub) AS qty "
-      "FROM products p WHERE p.deleted_at IS NULL "
-      "AND (SELECT COUNT(*) FROM product_serials s WHERE s.product_id = p.id "
-      "AND s.status = 'available' AND s.deleted_at IS NULL$branchSub) <= ? "
+      "SELECT p.id AS pid, p.name AS name, p.code AS code, COALESCE(s.qty, 0) AS qty "
+      "FROM products p "
+      "LEFT JOIN ("
+      "SELECT product_id, COUNT(*) AS qty FROM product_serials s "
+      "WHERE s.status = 'available' AND s.deleted_at IS NULL$branchSub "
+      "GROUP BY product_id"
+      ") s ON s.product_id = p.id "
+      "WHERE p.deleted_at IS NULL AND COALESCE(s.qty, 0) <= ? "
       "ORDER BY qty ASC LIMIT 20",
       variables: [Variable.withInt(threshold)],
     ).get();

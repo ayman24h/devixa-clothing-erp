@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// موفر حالة الثيم (Light / Dark Mode) باستخدام Provider.
+/// Manages application theme mode selection (Light vs Dark) and persists preference using SharedPreferences.
 class ThemeProvider extends ChangeNotifier {
   static const String _themePrefKey = 'app_theme_mode';
 
@@ -15,7 +15,7 @@ class ThemeProvider extends ChangeNotifier {
     _loadTheme();
   }
 
-  /// تحميل الثيم المحفوظ من SharedPreferences عند بدء التشغيل
+  /// Asynchronously loads saved theme mode from persistent storage.
   Future<void> _loadTheme() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -29,11 +29,11 @@ class ThemeProvider extends ChangeNotifier {
       }
       notifyListeners();
     } catch (_) {
-      // في حالة حدوث خطأ استمر بالثيم الفاتح الافتراضي
+      // Default to Light theme if loading fails
     }
   }
 
-  /// التبديل بين الوضع الفاتح والداكن
+  /// Toggles theme mode between light and dark settings.
   Future<void> toggleTheme() async {
     if (_themeMode == ThemeMode.dark) {
       await setThemeMode(ThemeMode.light);
@@ -42,7 +42,7 @@ class ThemeProvider extends ChangeNotifier {
     }
   }
 
-  /// ضبط وضع الثيم بشكل مباشر وحفظه
+  /// Sets theme mode explicitly and persists the value to local storage.
   Future<void> setThemeMode(ThemeMode mode) async {
     _themeMode = mode;
     notifyListeners();
@@ -52,3 +52,4 @@ class ThemeProvider extends ChangeNotifier {
     } catch (_) {}
   }
 }
+

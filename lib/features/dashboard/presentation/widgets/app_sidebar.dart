@@ -45,7 +45,8 @@ class AppSidebar extends ConsumerWidget {
     // تصفية العناصر حسب الصلاحيات
     final visibleItems = <int>[];
     for (var i = 0; i < items.length; i++) {
-      final hasPermission = permissions.isEmpty ||
+      final hasPermission =
+          permissions.isEmpty ||
           permissions.contains(items[i].$3) ||
           AppPermissions.isAdmin(permissions);
       final shouldAlwaysShow = i == 2 || i == 9; // الفواتير والمشتريات
@@ -61,17 +62,14 @@ class AppSidebar extends ConsumerWidget {
     );
 
     final sidebarBg = isDark ? AppColors.darkSurface : Colors.white;
-    final borderBg = isDark ? AppColors.darkBorder : AppColors.border.withValues(alpha: 0.8);
+    final borderBg = isDark
+        ? AppColors.darkBorder
+        : AppColors.border.withValues(alpha: 0.8);
 
     return Container(
       decoration: BoxDecoration(
         color: sidebarBg,
-        border: Border(
-          left: BorderSide(
-            color: borderBg,
-            width: 1,
-          ),
-        ),
+        border: Border(left: BorderSide(color: borderBg, width: 1)),
       ),
       child: Column(
         children: [
@@ -116,7 +114,7 @@ class AppSidebar extends ConsumerWidget {
                               return Image.file(
                                 logoFile,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => Image.asset(
+                                errorBuilder: (_, _, _) => Image.asset(
                                   'assets/images/app_icon.png',
                                   fit: BoxFit.cover,
                                 ),
@@ -146,14 +144,16 @@ class AppSidebar extends ConsumerWidget {
                                 style: textStyle,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              error: (_, __) => Text(
+                              error: (_, _) => Text(
                                 AppConstants.appName,
                                 style: textStyle,
                                 overflow: TextOverflow.ellipsis,
                               ),
                               data: (settings) => Text(
                                 settings != null
-                                    ? AppConstants.companyDisplayName(settings.companyName)
+                                    ? AppConstants.companyDisplayName(
+                                        settings.companyName,
+                                      )
                                     : AppConstants.appName,
                                 style: textStyle,
                                 overflow: TextOverflow.ellipsis,
@@ -185,7 +185,9 @@ class AppSidebar extends ConsumerWidget {
                       Text(
                         'إدارة متكاملة',
                         style: TextStyle(
-                          color: isDark ? Colors.white54 : AppColors.textSecondary,
+                          color: isDark
+                              ? Colors.white54
+                              : AppColors.textSecondary,
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
                         ),
@@ -226,21 +228,17 @@ class AppSidebar extends ConsumerWidget {
                         ),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(12),
-                          gradient: selected
-                              ? const LinearGradient(
-                                  colors: [Color(0xFF2563EB), Color(0xFF1D4ED8)],
-                                  begin: Alignment.centerRight,
-                                  end: Alignment.centerLeft,
+                          color: selected
+                              ? AppColors.primary.withValues(
+                                  alpha: isDark ? 0.2 : 0.1,
                                 )
                               : null,
-                          boxShadow: selected
-                              ? [
-                                  BoxShadow(
-                                    color: AppColors.primary.withValues(alpha: 0.3),
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 4),
+                          border: selected
+                              ? Border.all(
+                                  color: AppColors.primary.withValues(
+                                    alpha: 0.3,
                                   ),
-                                ]
+                                )
                               : null,
                         ),
                         child: Row(
@@ -248,8 +246,10 @@ class AppSidebar extends ConsumerWidget {
                             Icon(
                               item.$1,
                               color: selected
-                                  ? Colors.white
-                                  : (isDark ? Colors.white70 : AppColors.textSecondary),
+                                  ? AppColors.primary
+                                  : (isDark
+                                        ? Colors.white70
+                                        : AppColors.textSecondary),
                               size: 21,
                             ),
                             const SizedBox(width: 12),
@@ -258,10 +258,12 @@ class AppSidebar extends ConsumerWidget {
                                 item.$2,
                                 style: TextStyle(
                                   color: selected
-                                      ? Colors.white
+                                      ? AppColors.primary
                                       : (isDark
-                                          ? Colors.white.withValues(alpha: 0.9)
-                                          : AppColors.textPrimary),
+                                            ? Colors.white.withValues(
+                                                alpha: 0.9,
+                                              )
+                                            : AppColors.textPrimary),
                                   fontWeight: selected
                                       ? FontWeight.bold
                                       : FontWeight.w500,
@@ -275,7 +277,7 @@ class AppSidebar extends ConsumerWidget {
                                 height: 6,
                                 decoration: const BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: AppColors.neonAccent,
+                                  color: AppColors.primary,
                                 ),
                               ),
                           ],

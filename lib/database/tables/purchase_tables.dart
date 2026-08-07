@@ -4,7 +4,7 @@ import 'auth_tables.dart';
 import 'crm_tables.dart';
 import 'inventory_tables.dart';
 
-/// فواتير الشراء.
+/// Purchase invoices table schema.
 class PurchaseInvoices extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get invoiceNumber => text()();
@@ -13,7 +13,7 @@ class PurchaseInvoices extends Table {
   IntColumn get supplierId => integer().nullable().references(Suppliers, #id)();
   IntColumn get branchId => integer().nullable().references(Branches, #id)();
   IntColumn get employeeId => integer().nullable().references(Users, #id)();
-  // cash | credit
+  // Payment method: cash | credit
   TextColumn get paymentMethod => text().withDefault(const Constant('cash'))();
   RealColumn get subtotal => real().withDefault(const Constant(0))();
   RealColumn get discount => real().withDefault(const Constant(0))();
@@ -21,7 +21,7 @@ class PurchaseInvoices extends Table {
   RealColumn get paid => real().withDefault(const Constant(0))();
   RealColumn get remaining => real().withDefault(const Constant(0))();
   TextColumn get notes => text().nullable()();
-  // active | cancelled
+  // Invoice status: active | cancelled
   TextColumn get status => text().withDefault(const Constant('active'))();
   IntColumn get createdBy => integer().nullable().references(Users, #id)();
   IntColumn get updatedBy => integer().nullable().references(Users, #id)();
@@ -33,7 +33,7 @@ class PurchaseInvoices extends Table {
   List<Set<Column>> get uniqueKeys => [{invoiceNumber}];
 }
 
-/// بنود فاتورة الشراء.
+/// Purchase invoice items table schema.
 class PurchaseItems extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get purchaseId => integer().references(PurchaseInvoices, #id)();
@@ -42,3 +42,4 @@ class PurchaseItems extends Table {
   RealColumn get purchasePrice => real().withDefault(const Constant(0))();
   RealColumn get total => real().withDefault(const Constant(0))();
 }
+

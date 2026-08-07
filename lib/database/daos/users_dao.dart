@@ -87,7 +87,7 @@ class UsersDao extends DatabaseAccessor<AppDatabase> with _$UsersDaoMixin {
     return rows.map((r) => r.readTable(permissions).permissionName).toList();
   }
 
-  /// إرجاع معرف دور المستخدم.
+  /// Returns the assigned role ID for a user.
   Future<int?> roleIdForUser(int userId) async {
     final row = await (select(userRoles)
           ..where((ur) => ur.userId.equals(userId))
@@ -98,13 +98,13 @@ class UsersDao extends DatabaseAccessor<AppDatabase> with _$UsersDaoMixin {
 
   // ---- Setup detection ----
 
-  /// التحقق إذا كانت قاعدة البيانات فارغة (لا يوجد مستخدمين).
+  /// Checks if the database contains zero user accounts.
   Future<bool> isDatabaseEmpty() async {
     final rows = await select(users).get();
     return rows.isEmpty;
   }
 
-  /// عدد المستخدمين النشطين.
+  /// Returns the total count of active non-deleted user accounts.
   Future<int> activeUserCount() async {
     final rows = await (select(users)
           ..where((u) => u.deletedAt.isNull()))

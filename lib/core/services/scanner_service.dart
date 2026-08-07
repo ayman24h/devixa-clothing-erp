@@ -1,10 +1,8 @@
-/// خدمة قارئ الباركود (أجهزة USB Keyboard-Wedge على الويندوز).
-///
-/// قارئات الباركود المكتبية تعمل كلوحة مفاتيح، لذا يتم التقاط
-/// الإدخال السريع المنتهي بـ Enter من حقل البحث.
+/// Hardware barcode scanner input detection service (USB Keyboard-Wedge emulation).
 class ScannerService {
-  /// يحدد ما إذا كان الإدخال ناتجاً عن قارئ (سرعة عالية بين الأحرف).
+  /// Evaluates elapsed duration between keystrokes to detect high-speed hardware barcode scanner input.
   bool isLikelyScan(Duration betweenKeystrokes) {
     return betweenKeystrokes.inMilliseconds < 30;
   }
 }
+

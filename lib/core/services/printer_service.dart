@@ -1,10 +1,10 @@
+import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
-import 'package:pdf/pdf.dart';
 
-/// خدمة الطباعة (فواتير، إيصالات، باركود).
+/// PDF Document printing and system printer dispatch service.
 class PrinterService {
-  /// اطبع مستند PDF مع اختيار حجم الصفحة (إن وُجد).
+  /// Sends a PDF document to physical printer or preview dialog.
   Future<void> printDocument(pw.Document doc, {PdfPageFormat? format}) async {
     if (format != null) {
       await Printing.layoutPdf(
@@ -16,7 +16,9 @@ class PrinterService {
     }
   }
 
+  /// Exports and shares PDF document bytes via system share dialog.
   Future<void> shareDocument(pw.Document doc, String fileName) async {
     await Printing.sharePdf(bytes: await doc.save(), filename: fileName);
   }
 }
+

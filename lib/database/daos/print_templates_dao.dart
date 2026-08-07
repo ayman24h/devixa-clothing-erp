@@ -5,10 +5,7 @@ import '../tables/settings_tables.dart';
 
 part 'print_templates_dao.g.dart';
 
-/// DAO خاص بنظام الطباعة للوصول إلى قوالب الطباعة والباركود.
-///
-/// منفصل عن SettingsDao عمدًا حتى يمتلك نظام الطباعة مسار وصوله الخاص
-/// (Clean Architecture / فصل الاهتمامات). يُشارك نفس الجداول دون تعارض.
+/// Data Access Object for managing print templates and barcode layout configurations.
 @DriftAccessor(tables: [PrintTemplates, BarcodeTemplates])
 class PrintTemplatesDao extends DatabaseAccessor<AppDatabase>
     with _$PrintTemplatesDaoMixin {
@@ -24,7 +21,7 @@ class PrintTemplatesDao extends DatabaseAccessor<AppDatabase>
       (select(printTemplates)..where((t) => t.id.equals(id)))
           .getSingleOrNull();
 
-  /// القالب الافتراضي لنوع مستند.
+  /// Returns the default print template for a specific document type.
   Future<PrintTemplate?> defaultFor(String documentType) =>
       (select(printTemplates)
             ..where(
@@ -36,7 +33,7 @@ class PrintTemplatesDao extends DatabaseAccessor<AppDatabase>
             ..limit(1))
           .getSingleOrNull();
 
-  /// أول قالب نشط لنوع مستند (يُستخدم عند غياب قالب افتراضي).
+  /// Returns the first active print template for a document type.
   Future<PrintTemplate?> firstFor(String documentType) =>
       (select(printTemplates)
             ..where(
@@ -47,7 +44,7 @@ class PrintTemplatesDao extends DatabaseAccessor<AppDatabase>
             ..limit(1))
           .getSingleOrNull();
 
-  /// إعداد الباركود المرتبط بقالب (إن وُجد).
+  /// Returns the associated barcode label configuration template for a print template.
   Future<BarcodeTemplate?> barcodeFor(int printTemplateId) =>
       (select(barcodeTemplates)
             ..where(
@@ -58,3 +55,4 @@ class PrintTemplatesDao extends DatabaseAccessor<AppDatabase>
             ..limit(1))
           .getSingleOrNull();
 }
+

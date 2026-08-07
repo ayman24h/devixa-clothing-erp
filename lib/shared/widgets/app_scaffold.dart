@@ -14,7 +14,7 @@ import '../../features/dashboard/presentation/providers/dashboard_providers.dart
 import '../../features/dashboard/presentation/widgets/app_sidebar.dart';
 import '../../features/dashboard/presentation/widgets/notifications_panel.dart';
 
-/// هيكل عام (شريط جانبي + شريط علوي + محتوى) يُستخدم في كل الوحدات.
+/// Shared layout scaffold combining sidebar, top app bar header, notifications overlay, and content body.
 class AppScaffold extends ConsumerStatefulWidget {
   const AppScaffold({
     super.key,
@@ -43,7 +43,7 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
     } else {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('«$label» ستُتاح في مرحلة لاحقة')));
+      ).showSnackBar(SnackBar(content: Text('«$label» will be available in a future update')));
     }
   }
 
@@ -156,8 +156,8 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
                             // Theme Toggle Button
                             IconButton(
                               tooltip: isDark
-                                  ? 'تفعيل الوضع الفاتح'
-                                  : 'تفعيل الوضع الداكن',
+                                  ? 'Enable light mode'
+                                  : 'Enable dark mode',
                               style: IconButton.styleFrom(
                                 backgroundColor: isDark
                                     ? Colors.white.withValues(alpha: 0.08)
@@ -186,8 +186,8 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
                               children: [
                                 IconButton(
                                   tooltip: _showNotifications
-                                      ? 'إغلاق الإشعارات'
-                                      : 'التنبيهات والإشعارات',
+                                      ? 'Close notifications'
+                                      : 'Alerts & Notifications',
                                   style: IconButton.styleFrom(
                                     backgroundColor: isDark
                                         ? Colors.white.withValues(alpha: 0.08)
@@ -261,7 +261,7 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
                                     child: Text(
                                       (user?.fullName.isNotEmpty ?? false)
                                           ? user!.fullName[0]
-                                          : '؟',
+                                          : '?',
                                       style: const TextStyle(
                                         color: Colors.white,
                                         fontWeight: FontWeight.bold,
@@ -283,7 +283,7 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
                             ),
                             const SizedBox(width: 4),
                             IconButton(
-                              tooltip: 'تسجيل الخروج',
+                              tooltip: 'Logout',
                               icon: Icon(
                                 Icons.logout_rounded,
                                 color: isDark
@@ -332,7 +332,7 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
-                                  'إجراءات الصفحة:',
+                                  'Page Actions:',
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
@@ -394,7 +394,7 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
                       ),
                       error: (err, stack) => Center(
                         child: Text(
-                          'خطأ في تحميل التنبيهات: $err',
+                          'Error loading alerts: $err',
                           style: const TextStyle(color: AppColors.danger),
                         ),
                       ),
@@ -409,7 +409,7 @@ class _AppScaffoldState extends ConsumerState<AppScaffold> {
   }
 }
 
-/// تسمية حالة العميل بالعربي + لون.
+/// Helper function to map customer status strings to UI badge labels and colors.
 ({String label, Color color}) customerStatusBadge(String status) {
   switch (status) {
     case 'active':

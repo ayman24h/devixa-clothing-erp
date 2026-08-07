@@ -113,7 +113,7 @@ class SuppliersDao extends DatabaseAccessor<AppDatabase>
     return row.read<int>('c') > 0;
   }
 
-  /// توليد كود المورد التالي: S-000001
+  /// Generates the next sequential supplier code (e.g. `S-000001`).
   Future<String> nextCode() async {
     final row = await customSelect(
             "SELECT COALESCE(MAX(id),0)+1 AS n FROM suppliers")

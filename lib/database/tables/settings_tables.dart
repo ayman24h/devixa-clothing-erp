@@ -1,18 +1,13 @@
 import 'package:drift/drift.dart';
 
-/// قوالب الطباعة — كل صف يمثل قالب طباعة قابل للاستخدام.
-///
-/// يحدد كل قالب نوع المستند (فاتورة، إيصال، باركود، QR، كشف حساب)
-/// وحجم الورق والمفتاح البرمجي المرتبط بفئة القالب في طبقة الطباعة.
-///
-/// العلاقة: PrintTemplates 1 ------ * BarcodeTemplates
+/// Print templates table schema — stores printable layout templates.
 class PrintTemplates extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text().withLength(min: 1, max: 120)();
   TextColumn get templateKey => text().withLength(min: 1, max: 60)();
-  // invoice | receipt | installment_receipt | barcode_label | qr_label | statement
+  // Document types: invoice | receipt | installment_receipt | barcode_label | qr_label | statement
   TextColumn get documentType => text().withLength(min: 1, max: 40)();
-  // a4 | a5 | receipt_80 | receipt_58 | label_50x40 | custom
+  // Paper sizes: a4 | a5 | receipt_80 | receipt_58 | label_50x40 | custom
   TextColumn get paperSize => text().withDefault(const Constant('receipt_80'))();
   RealColumn get customWidth => real().nullable()();
   RealColumn get customHeight => real().nullable()();
@@ -32,9 +27,7 @@ class PrintTemplates extends Table {
       ];
 }
 
-/// قوالب ملصقات الباركود — كل صف يمثل تكوين ملصق باركود محدد.
-///
-/// مرتبط بجدول PrintTemplates بعلاقة واحد-إلى-متعدد.
+/// Barcode label configuration templates table schema.
 class BarcodeTemplates extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get printTemplateId =>
@@ -42,7 +35,7 @@ class BarcodeTemplates extends Table {
   TextColumn get name => text().withLength(min: 1, max: 120)();
   RealColumn get width => real()();
   RealColumn get height => real()();
-  // code128 | ean13 | qr | code39
+  // Barcode types: code128 | ean13 | qr | code39
   TextColumn get barcodeType =>
       text().withDefault(const Constant('code128'))();
   IntColumn get fontSize => integer().withDefault(const Constant(7))();
@@ -61,3 +54,4 @@ class BarcodeTemplates extends Table {
       dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get updatedAt => dateTime().nullable()();
 }
+

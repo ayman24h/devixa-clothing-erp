@@ -135,7 +135,7 @@ class InventoryDao extends DatabaseAccessor<AppDatabase>
         .toList();
   }
 
-  /// تسوية مخزون: تغيير حالة سيريال + تسجيل حركة (داخل معاملة).
+  /// Inventory adjustment: changes serial status and logs stock movement within an atomic transaction.
   Future<String> adjust({
     required String barcode,
     required SerialStatus newStatus,
@@ -146,7 +146,7 @@ class InventoryDao extends DatabaseAccessor<AppDatabase>
     return transaction(() async {
       final serial = await db.serialsDao.findByBarcode(barcode);
       if (serial == null) {
-        throw Exception('السيريال/الباركود غير موجود');
+        throw Exception('Serial/barcode not found');
       }
       await db.serialsDao.updateStatus(serial.id, newStatus);
 

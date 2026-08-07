@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/app_initializer.dart';
 import '../../../../database/app_database.dart';
+import '../../../../shared/utils/debouncer.dart';
 import '../../../products/presentation/providers/products_providers.dart';
 import '../../data/repository_impl/serials_repository_impl.dart';
 import '../../domain/entities/serial.dart';
@@ -30,9 +31,20 @@ class SerialsFilter {
 }
 
 class SerialsFilterNotifier extends Notifier<SerialsFilter> {
+  final Debouncer _debouncer = Debouncer(milliseconds: 300);
+
   @override
-  SerialsFilter build() => const SerialsFilter();
-  void setSearch(String v) => state = state.copyWith(search: v);
+  SerialsFilter build() {
+    ref.onDispose(_debouncer.dispose);
+    return const SerialsFilter();
+  }
+
+  void setSearch(String v) {
+    _debouncer.run(() {
+      state = state.copyWith(search: v);
+    });
+  }
+
   void setStatus(String? v) => state =
       v == null ? state.copyWith(clearStatus: true) : state.copyWith(status: v);
   void setProduct(int? v) => state = v == null

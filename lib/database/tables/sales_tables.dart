@@ -4,7 +4,7 @@ import 'auth_tables.dart';
 import 'crm_tables.dart';
 import 'inventory_tables.dart';
 
-/// الفواتير.
+/// Sales invoices table schema.
 class Invoices extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get invoiceNumber => text()();
@@ -12,7 +12,7 @@ class Invoices extends Table {
   IntColumn get customerId => integer().nullable().references(Customers, #id)();
   IntColumn get branchId => integer().nullable().references(Branches, #id)();
   IntColumn get employeeId => integer().nullable().references(Users, #id)();
-  // cash | installment
+  // Payment type: cash | installment
   TextColumn get type => text()();
   RealColumn get subtotal => real().withDefault(const Constant(0))();
   RealColumn get discount => real().withDefault(const Constant(0))();
@@ -20,7 +20,7 @@ class Invoices extends Table {
   RealColumn get remaining => real().withDefault(const Constant(0))();
   RealColumn get total => real().withDefault(const Constant(0))();
   TextColumn get notes => text().nullable()();
-  // active | cancelled | returned
+  // Invoice status: active | cancelled | returned
   TextColumn get status => text().withDefault(const Constant('active'))();
   IntColumn get updatedBy => integer().nullable().references(Users, #id)();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
@@ -31,7 +31,7 @@ class Invoices extends Table {
   List<Set<Column>> get uniqueKeys => [{invoiceNumber}];
 }
 
-/// بنود الفاتورة.
+/// Invoice line items table schema.
 class InvoiceItems extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get invoiceId => integer().references(Invoices, #id)();
@@ -43,7 +43,7 @@ class InvoiceItems extends Table {
   RealColumn get total => real()();
 }
 
-/// المرتجعات.
+/// Sales returns table schema.
 class Returns extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get returnNumber => text()();
@@ -52,7 +52,7 @@ class Returns extends Table {
   DateTimeColumn get returnDate => dateTime().withDefault(currentDateAndTime)();
   TextColumn get reason => text().nullable()();
   IntColumn get employeeId => integer().nullable().references(Users, #id)();
-  // pending | approved | rejected
+  // Return status: pending | approved | rejected
   TextColumn get status => text().withDefault(const Constant('pending'))();
   IntColumn get approvedBy => integer().nullable().references(Users, #id)();
   DateTimeColumn get approvedAt => dateTime().nullable()();
@@ -61,7 +61,7 @@ class Returns extends Table {
   List<Set<Column>> get uniqueKeys => [{returnNumber}];
 }
 
-/// بنود المرتجع.
+/// Sales return items table schema.
 class ReturnItems extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get returnId => integer().references(Returns, #id)();
@@ -70,3 +70,4 @@ class ReturnItems extends Table {
   TextColumn get reason => text().nullable()();
   TextColumn get condition => text().nullable()();
 }
+

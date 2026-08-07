@@ -91,14 +91,21 @@ class SerialsListPage extends ConsumerWidget {
           data: (list) => OutlinedButton.icon(
             onPressed: list.isEmpty
                 ? null
-                : () => printBarcodesFor(
-                    list
-                        .map(
-                          (s) =>
-                              (serial: s.serialNumber, product: s.productName),
-                        )
-                        .toList(),
-                  ),
+                : () async {
+                    final settings = await ref.read(appSettingsProvider.future);
+                    if (context.mounted) {
+                      await printBarcodesFor(
+                        list
+                            .map(
+                              (s) =>
+                                  (serial: s.serialNumber, product: s.productName),
+                            )
+                            .toList(),
+                        context,
+                        settings,
+                      );
+                    }
+                  },
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.textSecondary,
               side: const BorderSide(color: AppColors.border),

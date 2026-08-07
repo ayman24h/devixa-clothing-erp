@@ -3,19 +3,14 @@ import 'dart:io';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// خدمة للحصول على معرف فريد للجهاز وربط التطبيق به.
-///
-/// تستخدم:
-/// - Android: Android ID (معرف فريد لكل جهاز)
-/// - iOS: identifierForVendor
-/// - ويندوز/ماك/لينكس: معرف الجهاز من النظام
+/// Unique hardware device identifier service for binding software license to physical machine.
 class DeviceIdService {
   DeviceIdService._();
 
   static const _deviceIdKey = 'device_unique_id';
   static const _registeredDeviceKey = 'registered_device_id';
 
-  /// الحصول على معرف الجهاز الحالي.
+  /// Asynchronously queries native platform APIs to construct a persistent hardware device identifier.
   static Future<String> getDeviceId() async {
     final deviceInfo = DeviceInfoPlugin();
 
@@ -38,8 +33,7 @@ class DeviceIdService {
     return 'unknown_device';
   }
 
-  /// تسجيل معرف الجهاز الحالي كجهاز مرخص.
-  /// يتم استدعاؤها عند التفعيل الأول.
+  /// Registers current device identifier as the licensed hardware installation.
   static Future<void> registerCurrentDevice() async {
     final prefs = await SharedPreferences.getInstance();
     final deviceId = await getDeviceId();
@@ -47,28 +41,29 @@ class DeviceIdService {
     await prefs.setString(_deviceIdKey, deviceId);
   }
 
-  /// التحقق هل الجهاز الحالي هو الجهاز المرخص.
+  /// Verifies whether the current device matches the registered license device ID.
   static Future<bool> isCurrentDeviceRegistered() async {
     final prefs = await SharedPreferences.getInstance();
     final registeredId = prefs.getString(_registeredDeviceKey);
     if (registeredId == null || registeredId.isEmpty) {
-      return false; // لم يتم التسجيل بعد
+      return false;
     }
     final currentId = await getDeviceId();
     return currentId == registeredId;
   }
 
-  /// هل تم تفعيل التطبيق على هذا الجهاز من قبل؟
+  /// Checks if application activation has previously been completed on this machine.
   static Future<bool> isActivated() async {
     final prefs = await SharedPreferences.getInstance();
     final registeredId = prefs.getString(_registeredDeviceKey);
     return registeredId != null && registeredId.isNotEmpty;
   }
 
-  /// إلغاء التفعيل (لإعادة التفعيل على جهاز جديد).
+  /// Deactivates device registration to allow transfer to another hardware machine.
   static Future<void> deactivate() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_registeredDeviceKey);
     await prefs.remove(_deviceIdKey);
   }
 }
+

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// مؤشر تحميل موحّد.
+/// Standardized application loading indicator widget with optional text message.
 class LoadingIndicator extends StatelessWidget {
   const LoadingIndicator({super.key, this.message});
   final String? message;

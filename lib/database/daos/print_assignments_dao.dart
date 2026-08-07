@@ -5,16 +5,13 @@ import '../tables/print_assignment_tables.dart';
 
 part 'print_assignments_dao.g.dart';
 
-/// DAO لإدارة إسنادات الطباعة (CRUD + الحلّ حسب نوع المستند).
-///
-/// مسؤوليته الوصول للبيانات فقط — التحويل إلى نماذج الـ domain يتم في طبقة
-/// الـ mapper/repository.
+/// Data Access Object for print assignments persistence and resolution.
 @DriftAccessor(tables: [PrintAssignments])
 class PrintAssignmentsDao extends DatabaseAccessor<AppDatabase>
     with _$PrintAssignmentsDaoMixin {
   PrintAssignmentsDao(super.db);
 
-  /// كل الإسنادات العامة النشطة (branch/user = NULL).
+  /// Retrieves all global active assignments (where branch_id and user_id are NULL).
   Future<List<PrintAssignment>> allGlobal() =>
       (select(printAssignments)
             ..where(
@@ -26,7 +23,7 @@ class PrintAssignmentsDao extends DatabaseAccessor<AppDatabase>
             ..orderBy([(t) => OrderingTerm.asc(t.documentType)]))
           .get();
 
-  /// إسناد نوع مستند (الإسناد العام الافتراضي).
+  /// Retrieves global default assignment for a specific document type.
   Future<PrintAssignment?> forDocumentType(String documentType) =>
       (select(printAssignments)
             ..where(
@@ -52,7 +49,7 @@ class PrintAssignmentsDao extends DatabaseAccessor<AppDatabase>
   Future<int> remove(int id) =>
       (delete(printAssignments)..where((t) => t.id.equals(id))).go();
 
-  /// إنشاء أو تحديث الإسناد العام لنوع مستند داخل معاملة (idempotent).
+  /// Creates or updates global print assignment for a document type (idempotent).
   Future<void> upsertGlobal(
     String documentType,
     PrintAssignmentsCompanion data,
@@ -71,3 +68,4 @@ class PrintAssignmentsDao extends DatabaseAccessor<AppDatabase>
     });
   }
 }
+

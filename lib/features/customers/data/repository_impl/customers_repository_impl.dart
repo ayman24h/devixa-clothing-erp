@@ -7,7 +7,7 @@ import '../../../../database/daos/customers_dao.dart' as db;
 import '../../domain/entities/customer.dart';
 import '../../domain/repositories/customers_repository.dart';
 
-/// تنفيذ مستودع العملاء مقابل قاعدة بيانات Drift.
+/// Customer repository implementation backing customer CRUD & profile queries against Drift database.
 class CustomersRepositoryImpl implements CustomersRepository {
   CustomersRepositoryImpl(this._db);
   final db.AppDatabase _db;

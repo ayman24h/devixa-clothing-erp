@@ -2,7 +2,7 @@ import 'package:drift/drift.dart';
 
 import 'auth_tables.dart';
 
-/// جدول العملاء.
+/// Customers table schema.
 class Customers extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get code => text().withLength(min: 1, max: 30)();
@@ -23,7 +23,7 @@ class Customers extends Table {
   TextColumn get notes => text().nullable()();
   DateTimeColumn get registrationDate =>
       dateTime().withDefault(currentDateAndTime)();
-  // active | inactive | archived | blacklisted | completed
+  // Status options: active | inactive | archived | blacklisted | completed
   TextColumn get status => text().withDefault(const Constant('active'))();
   IntColumn get branchId =>
       integer().nullable().references(Branches, #id)();
@@ -38,7 +38,7 @@ class Customers extends Table {
       ];
 }
 
-/// جدول الموردين.
+/// Suppliers table schema.
 class Suppliers extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get code => text().withLength(min: 1, max: 30)();
@@ -58,3 +58,4 @@ class Suppliers extends Table {
         {code},
       ];
 }
+
