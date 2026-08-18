@@ -9,7 +9,7 @@
 #define MyAppVersion "1.0.0"
 #define MyAppPublisher "DEVIXA Software Solutions"
 #define MyAppCompany "DEVIXA"
-#define MyAppURL "https://www.devixa.com"
+#define MyAppURL "https://www.devixa.org"
 #define MyAppExeName "devixa_erp_system.exe"
 #define MyAppId "A2E1D83F-9F4B-4E38-92B1-4A59D30B8C80"
 
@@ -57,8 +57,7 @@ DefaultDirName={autopf}\{#MyAppCompany}\{#MyAppName}
 DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
 LicenseFile=Assets\license.txt
-PrivilegesRequired=lowest
-PrivilegesRequiredOverridesAllowed=commandline dialog
+PrivilegesRequired=admin
 
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
@@ -77,7 +76,8 @@ OutputBaseFilename=Devixa_ERP_System_Setup_v{#MyAppVersion}
 Compression=lzma2/ultra64
 SolidCompression=yes
 
-AppMutex=DevixaERPAppMutex
+CloseApplications=yes
+RestartApplications=no
 
 Uninstallable=yes
 UninstallDisplayIcon={app}\{#MyAppExeName}
@@ -106,21 +106,22 @@ Source: "Dependencies\VC_redist.x64.exe"; DestDir: "{tmp}"; Flags: deleteafterin
 ; Shortcuts
 ; ==============================================================================
 [Icons]
-Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\{#MyAppExeName}"
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#MyAppExeName}"
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 ; ==============================================================================
 ; Post-Installation Execution
 ; ==============================================================================
 [Run]
 Filename: "{tmp}\VC_redist.x64.exe"; Parameters: "/install /quiet /norestart"; StatusMsg: "Installing Microsoft Visual C++ Redistributable (x64)..."; Check: NeedInstallVCRedist; Flags: waituntilterminated
-Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: postinstall nowait skipifsilent
+Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: postinstall nowait skipifsilent
 
 ; ==============================================================================
 ; Uninstallation Rules
 ; ==============================================================================
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}\data"
+Type: filesandordirs; Name: "{app}"
 
 ; ==============================================================================
 ; Pascal Scripting
@@ -153,58 +154,4 @@ end;
 function NeedInstallVCRedist: Boolean;
 begin
   Result := not IsVCRedistInstalled;
-end;
-
-// Retrieves the existing uninstall command string if a previous version is installed
-function GetUninstallString: String;
-var
-  RegKey: String;
-  UninstStr: String;
-begin
-  Result := '';
-  RegKey := 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{' + '{#MyAppId}' + '}_is1';
-
-  // 1. Check HKLM64 (All Users - 64-bit registry)
-  if RegQueryStringValue(HKLM64, RegKey, 'UninstallString', UninstStr) then
-  begin
-    Result := UninstStr;
-    Exit;
-  end;
-
-  // 2. Check HKLM (All Users - standard registry)
-  if RegQueryStringValue(HKLM, RegKey, 'UninstallString', UninstStr) then
-  begin
-    Result := UninstStr;
-    Exit;
-  end;
-
-  // 3. Check HKCU (Current User registry)
-  if RegQueryStringValue(HKCU, RegKey, 'UninstallString', UninstStr) then
-  begin
-    Result := UninstStr;
-    Exit;
-  end;
-end;
-
-// Automatically uninstalls prior application version silently before copying new files
-procedure UninstallPreviousVersion;
-var
-  UninstStr: String;
-  ResultCode: Integer;
-begin
-  UninstStr := GetUninstallString;
-  if UninstStr <> '' then
-  begin
-    UninstStr := RemoveQuotes(UninstStr);
-    Exec(UninstStr, '/SILENT /NORESTART /SUPPRESSMSGBOXES', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
-  end;
-end;
-
-// Setup event handler triggered prior to file copying
-procedure CurStepChanged(CurStep: TSetupStep);
-begin
-  if CurStep = ssInstall then
-  begin
-    UninstallPreviousVersion;
-  end;
 end;

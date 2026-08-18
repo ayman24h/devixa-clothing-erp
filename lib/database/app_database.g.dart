@@ -8127,6 +8127,1293 @@ class InventoryCountsCompanion extends UpdateCompanion<InventoryCount> {
   }
 }
 
+class $StocktakesTable extends Stocktakes
+    with TableInfo<$StocktakesTable, Stocktake> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StocktakesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _codeMeta = const VerificationMeta('code');
+  @override
+  late final GeneratedColumn<String> code = GeneratedColumn<String>(
+    'code',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 40,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<DateTime> date = GeneratedColumn<DateTime>(
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _branchIdMeta = const VerificationMeta(
+    'branchId',
+  );
+  @override
+  late final GeneratedColumn<int> branchId = GeneratedColumn<int>(
+    'branch_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES branches (id)',
+    ),
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('draft'),
+  );
+  static const VerificationMeta _totalExpectedQtyMeta = const VerificationMeta(
+    'totalExpectedQty',
+  );
+  @override
+  late final GeneratedColumn<int> totalExpectedQty = GeneratedColumn<int>(
+    'total_expected_qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _totalActualQtyMeta = const VerificationMeta(
+    'totalActualQty',
+  );
+  @override
+  late final GeneratedColumn<int> totalActualQty = GeneratedColumn<int>(
+    'total_actual_qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _totalDifferenceQtyMeta =
+      const VerificationMeta('totalDifferenceQty');
+  @override
+  late final GeneratedColumn<int> totalDifferenceQty = GeneratedColumn<int>(
+    'total_difference_qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _totalDifferenceValueMeta =
+      const VerificationMeta('totalDifferenceValue');
+  @override
+  late final GeneratedColumn<double> totalDifferenceValue =
+      GeneratedColumn<double>(
+        'total_difference_value',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      );
+  static const VerificationMeta _createdByIdMeta = const VerificationMeta(
+    'createdById',
+  );
+  @override
+  late final GeneratedColumn<int> createdById = GeneratedColumn<int>(
+    'created_by_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _completedAtMeta = const VerificationMeta(
+    'completedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> completedAt = GeneratedColumn<DateTime>(
+    'completed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    code,
+    date,
+    branchId,
+    status,
+    totalExpectedQty,
+    totalActualQty,
+    totalDifferenceQty,
+    totalDifferenceValue,
+    createdById,
+    notes,
+    completedAt,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stocktakes';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Stocktake> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('code')) {
+      context.handle(
+        _codeMeta,
+        code.isAcceptableOrUnknown(data['code']!, _codeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_codeMeta);
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    }
+    if (data.containsKey('branch_id')) {
+      context.handle(
+        _branchIdMeta,
+        branchId.isAcceptableOrUnknown(data['branch_id']!, _branchIdMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('total_expected_qty')) {
+      context.handle(
+        _totalExpectedQtyMeta,
+        totalExpectedQty.isAcceptableOrUnknown(
+          data['total_expected_qty']!,
+          _totalExpectedQtyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('total_actual_qty')) {
+      context.handle(
+        _totalActualQtyMeta,
+        totalActualQty.isAcceptableOrUnknown(
+          data['total_actual_qty']!,
+          _totalActualQtyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('total_difference_qty')) {
+      context.handle(
+        _totalDifferenceQtyMeta,
+        totalDifferenceQty.isAcceptableOrUnknown(
+          data['total_difference_qty']!,
+          _totalDifferenceQtyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('total_difference_value')) {
+      context.handle(
+        _totalDifferenceValueMeta,
+        totalDifferenceValue.isAcceptableOrUnknown(
+          data['total_difference_value']!,
+          _totalDifferenceValueMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_by_id')) {
+      context.handle(
+        _createdByIdMeta,
+        createdById.isAcceptableOrUnknown(
+          data['created_by_id']!,
+          _createdByIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('completed_at')) {
+      context.handle(
+        _completedAtMeta,
+        completedAt.isAcceptableOrUnknown(
+          data['completed_at']!,
+          _completedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Stocktake map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Stocktake(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      code: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}code'],
+      )!,
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}date'],
+      )!,
+      branchId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}branch_id'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      totalExpectedQty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_expected_qty'],
+      )!,
+      totalActualQty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_actual_qty'],
+      )!,
+      totalDifferenceQty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_difference_qty'],
+      )!,
+      totalDifferenceValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}total_difference_value'],
+      )!,
+      createdById: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_by_id'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      completedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}completed_at'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $StocktakesTable createAlias(String alias) {
+    return $StocktakesTable(attachedDatabase, alias);
+  }
+}
+
+class Stocktake extends DataClass implements Insertable<Stocktake> {
+  final int id;
+  final String code;
+  final DateTime date;
+  final int? branchId;
+  final String status;
+  final int totalExpectedQty;
+  final int totalActualQty;
+  final int totalDifferenceQty;
+  final double totalDifferenceValue;
+  final int? createdById;
+  final String? notes;
+  final DateTime? completedAt;
+  final DateTime createdAt;
+  const Stocktake({
+    required this.id,
+    required this.code,
+    required this.date,
+    this.branchId,
+    required this.status,
+    required this.totalExpectedQty,
+    required this.totalActualQty,
+    required this.totalDifferenceQty,
+    required this.totalDifferenceValue,
+    this.createdById,
+    this.notes,
+    this.completedAt,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['code'] = Variable<String>(code);
+    map['date'] = Variable<DateTime>(date);
+    if (!nullToAbsent || branchId != null) {
+      map['branch_id'] = Variable<int>(branchId);
+    }
+    map['status'] = Variable<String>(status);
+    map['total_expected_qty'] = Variable<int>(totalExpectedQty);
+    map['total_actual_qty'] = Variable<int>(totalActualQty);
+    map['total_difference_qty'] = Variable<int>(totalDifferenceQty);
+    map['total_difference_value'] = Variable<double>(totalDifferenceValue);
+    if (!nullToAbsent || createdById != null) {
+      map['created_by_id'] = Variable<int>(createdById);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    if (!nullToAbsent || completedAt != null) {
+      map['completed_at'] = Variable<DateTime>(completedAt);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  StocktakesCompanion toCompanion(bool nullToAbsent) {
+    return StocktakesCompanion(
+      id: Value(id),
+      code: Value(code),
+      date: Value(date),
+      branchId: branchId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(branchId),
+      status: Value(status),
+      totalExpectedQty: Value(totalExpectedQty),
+      totalActualQty: Value(totalActualQty),
+      totalDifferenceQty: Value(totalDifferenceQty),
+      totalDifferenceValue: Value(totalDifferenceValue),
+      createdById: createdById == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdById),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      completedAt: completedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(completedAt),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory Stocktake.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Stocktake(
+      id: serializer.fromJson<int>(json['id']),
+      code: serializer.fromJson<String>(json['code']),
+      date: serializer.fromJson<DateTime>(json['date']),
+      branchId: serializer.fromJson<int?>(json['branchId']),
+      status: serializer.fromJson<String>(json['status']),
+      totalExpectedQty: serializer.fromJson<int>(json['totalExpectedQty']),
+      totalActualQty: serializer.fromJson<int>(json['totalActualQty']),
+      totalDifferenceQty: serializer.fromJson<int>(json['totalDifferenceQty']),
+      totalDifferenceValue: serializer.fromJson<double>(
+        json['totalDifferenceValue'],
+      ),
+      createdById: serializer.fromJson<int?>(json['createdById']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      completedAt: serializer.fromJson<DateTime?>(json['completedAt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'code': serializer.toJson<String>(code),
+      'date': serializer.toJson<DateTime>(date),
+      'branchId': serializer.toJson<int?>(branchId),
+      'status': serializer.toJson<String>(status),
+      'totalExpectedQty': serializer.toJson<int>(totalExpectedQty),
+      'totalActualQty': serializer.toJson<int>(totalActualQty),
+      'totalDifferenceQty': serializer.toJson<int>(totalDifferenceQty),
+      'totalDifferenceValue': serializer.toJson<double>(totalDifferenceValue),
+      'createdById': serializer.toJson<int?>(createdById),
+      'notes': serializer.toJson<String?>(notes),
+      'completedAt': serializer.toJson<DateTime?>(completedAt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  Stocktake copyWith({
+    int? id,
+    String? code,
+    DateTime? date,
+    Value<int?> branchId = const Value.absent(),
+    String? status,
+    int? totalExpectedQty,
+    int? totalActualQty,
+    int? totalDifferenceQty,
+    double? totalDifferenceValue,
+    Value<int?> createdById = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    Value<DateTime?> completedAt = const Value.absent(),
+    DateTime? createdAt,
+  }) => Stocktake(
+    id: id ?? this.id,
+    code: code ?? this.code,
+    date: date ?? this.date,
+    branchId: branchId.present ? branchId.value : this.branchId,
+    status: status ?? this.status,
+    totalExpectedQty: totalExpectedQty ?? this.totalExpectedQty,
+    totalActualQty: totalActualQty ?? this.totalActualQty,
+    totalDifferenceQty: totalDifferenceQty ?? this.totalDifferenceQty,
+    totalDifferenceValue: totalDifferenceValue ?? this.totalDifferenceValue,
+    createdById: createdById.present ? createdById.value : this.createdById,
+    notes: notes.present ? notes.value : this.notes,
+    completedAt: completedAt.present ? completedAt.value : this.completedAt,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  Stocktake copyWithCompanion(StocktakesCompanion data) {
+    return Stocktake(
+      id: data.id.present ? data.id.value : this.id,
+      code: data.code.present ? data.code.value : this.code,
+      date: data.date.present ? data.date.value : this.date,
+      branchId: data.branchId.present ? data.branchId.value : this.branchId,
+      status: data.status.present ? data.status.value : this.status,
+      totalExpectedQty: data.totalExpectedQty.present
+          ? data.totalExpectedQty.value
+          : this.totalExpectedQty,
+      totalActualQty: data.totalActualQty.present
+          ? data.totalActualQty.value
+          : this.totalActualQty,
+      totalDifferenceQty: data.totalDifferenceQty.present
+          ? data.totalDifferenceQty.value
+          : this.totalDifferenceQty,
+      totalDifferenceValue: data.totalDifferenceValue.present
+          ? data.totalDifferenceValue.value
+          : this.totalDifferenceValue,
+      createdById: data.createdById.present
+          ? data.createdById.value
+          : this.createdById,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      completedAt: data.completedAt.present
+          ? data.completedAt.value
+          : this.completedAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Stocktake(')
+          ..write('id: $id, ')
+          ..write('code: $code, ')
+          ..write('date: $date, ')
+          ..write('branchId: $branchId, ')
+          ..write('status: $status, ')
+          ..write('totalExpectedQty: $totalExpectedQty, ')
+          ..write('totalActualQty: $totalActualQty, ')
+          ..write('totalDifferenceQty: $totalDifferenceQty, ')
+          ..write('totalDifferenceValue: $totalDifferenceValue, ')
+          ..write('createdById: $createdById, ')
+          ..write('notes: $notes, ')
+          ..write('completedAt: $completedAt, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    code,
+    date,
+    branchId,
+    status,
+    totalExpectedQty,
+    totalActualQty,
+    totalDifferenceQty,
+    totalDifferenceValue,
+    createdById,
+    notes,
+    completedAt,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Stocktake &&
+          other.id == this.id &&
+          other.code == this.code &&
+          other.date == this.date &&
+          other.branchId == this.branchId &&
+          other.status == this.status &&
+          other.totalExpectedQty == this.totalExpectedQty &&
+          other.totalActualQty == this.totalActualQty &&
+          other.totalDifferenceQty == this.totalDifferenceQty &&
+          other.totalDifferenceValue == this.totalDifferenceValue &&
+          other.createdById == this.createdById &&
+          other.notes == this.notes &&
+          other.completedAt == this.completedAt &&
+          other.createdAt == this.createdAt);
+}
+
+class StocktakesCompanion extends UpdateCompanion<Stocktake> {
+  final Value<int> id;
+  final Value<String> code;
+  final Value<DateTime> date;
+  final Value<int?> branchId;
+  final Value<String> status;
+  final Value<int> totalExpectedQty;
+  final Value<int> totalActualQty;
+  final Value<int> totalDifferenceQty;
+  final Value<double> totalDifferenceValue;
+  final Value<int?> createdById;
+  final Value<String?> notes;
+  final Value<DateTime?> completedAt;
+  final Value<DateTime> createdAt;
+  const StocktakesCompanion({
+    this.id = const Value.absent(),
+    this.code = const Value.absent(),
+    this.date = const Value.absent(),
+    this.branchId = const Value.absent(),
+    this.status = const Value.absent(),
+    this.totalExpectedQty = const Value.absent(),
+    this.totalActualQty = const Value.absent(),
+    this.totalDifferenceQty = const Value.absent(),
+    this.totalDifferenceValue = const Value.absent(),
+    this.createdById = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.completedAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  StocktakesCompanion.insert({
+    this.id = const Value.absent(),
+    required String code,
+    this.date = const Value.absent(),
+    this.branchId = const Value.absent(),
+    this.status = const Value.absent(),
+    this.totalExpectedQty = const Value.absent(),
+    this.totalActualQty = const Value.absent(),
+    this.totalDifferenceQty = const Value.absent(),
+    this.totalDifferenceValue = const Value.absent(),
+    this.createdById = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.completedAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : code = Value(code);
+  static Insertable<Stocktake> custom({
+    Expression<int>? id,
+    Expression<String>? code,
+    Expression<DateTime>? date,
+    Expression<int>? branchId,
+    Expression<String>? status,
+    Expression<int>? totalExpectedQty,
+    Expression<int>? totalActualQty,
+    Expression<int>? totalDifferenceQty,
+    Expression<double>? totalDifferenceValue,
+    Expression<int>? createdById,
+    Expression<String>? notes,
+    Expression<DateTime>? completedAt,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (code != null) 'code': code,
+      if (date != null) 'date': date,
+      if (branchId != null) 'branch_id': branchId,
+      if (status != null) 'status': status,
+      if (totalExpectedQty != null) 'total_expected_qty': totalExpectedQty,
+      if (totalActualQty != null) 'total_actual_qty': totalActualQty,
+      if (totalDifferenceQty != null)
+        'total_difference_qty': totalDifferenceQty,
+      if (totalDifferenceValue != null)
+        'total_difference_value': totalDifferenceValue,
+      if (createdById != null) 'created_by_id': createdById,
+      if (notes != null) 'notes': notes,
+      if (completedAt != null) 'completed_at': completedAt,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  StocktakesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? code,
+    Value<DateTime>? date,
+    Value<int?>? branchId,
+    Value<String>? status,
+    Value<int>? totalExpectedQty,
+    Value<int>? totalActualQty,
+    Value<int>? totalDifferenceQty,
+    Value<double>? totalDifferenceValue,
+    Value<int?>? createdById,
+    Value<String?>? notes,
+    Value<DateTime?>? completedAt,
+    Value<DateTime>? createdAt,
+  }) {
+    return StocktakesCompanion(
+      id: id ?? this.id,
+      code: code ?? this.code,
+      date: date ?? this.date,
+      branchId: branchId ?? this.branchId,
+      status: status ?? this.status,
+      totalExpectedQty: totalExpectedQty ?? this.totalExpectedQty,
+      totalActualQty: totalActualQty ?? this.totalActualQty,
+      totalDifferenceQty: totalDifferenceQty ?? this.totalDifferenceQty,
+      totalDifferenceValue: totalDifferenceValue ?? this.totalDifferenceValue,
+      createdById: createdById ?? this.createdById,
+      notes: notes ?? this.notes,
+      completedAt: completedAt ?? this.completedAt,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (code.present) {
+      map['code'] = Variable<String>(code.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<DateTime>(date.value);
+    }
+    if (branchId.present) {
+      map['branch_id'] = Variable<int>(branchId.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (totalExpectedQty.present) {
+      map['total_expected_qty'] = Variable<int>(totalExpectedQty.value);
+    }
+    if (totalActualQty.present) {
+      map['total_actual_qty'] = Variable<int>(totalActualQty.value);
+    }
+    if (totalDifferenceQty.present) {
+      map['total_difference_qty'] = Variable<int>(totalDifferenceQty.value);
+    }
+    if (totalDifferenceValue.present) {
+      map['total_difference_value'] = Variable<double>(
+        totalDifferenceValue.value,
+      );
+    }
+    if (createdById.present) {
+      map['created_by_id'] = Variable<int>(createdById.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (completedAt.present) {
+      map['completed_at'] = Variable<DateTime>(completedAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StocktakesCompanion(')
+          ..write('id: $id, ')
+          ..write('code: $code, ')
+          ..write('date: $date, ')
+          ..write('branchId: $branchId, ')
+          ..write('status: $status, ')
+          ..write('totalExpectedQty: $totalExpectedQty, ')
+          ..write('totalActualQty: $totalActualQty, ')
+          ..write('totalDifferenceQty: $totalDifferenceQty, ')
+          ..write('totalDifferenceValue: $totalDifferenceValue, ')
+          ..write('createdById: $createdById, ')
+          ..write('notes: $notes, ')
+          ..write('completedAt: $completedAt, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $StocktakeItemsTable extends StocktakeItems
+    with TableInfo<$StocktakeItemsTable, StocktakeItem> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StocktakeItemsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _stocktakeIdMeta = const VerificationMeta(
+    'stocktakeId',
+  );
+  @override
+  late final GeneratedColumn<int> stocktakeId = GeneratedColumn<int>(
+    'stocktake_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES stocktakes (id)',
+    ),
+  );
+  static const VerificationMeta _productIdMeta = const VerificationMeta(
+    'productId',
+  );
+  @override
+  late final GeneratedColumn<int> productId = GeneratedColumn<int>(
+    'product_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES products (id)',
+    ),
+  );
+  static const VerificationMeta _expectedQtyMeta = const VerificationMeta(
+    'expectedQty',
+  );
+  @override
+  late final GeneratedColumn<int> expectedQty = GeneratedColumn<int>(
+    'expected_qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _actualQtyMeta = const VerificationMeta(
+    'actualQty',
+  );
+  @override
+  late final GeneratedColumn<int> actualQty = GeneratedColumn<int>(
+    'actual_qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _differenceQtyMeta = const VerificationMeta(
+    'differenceQty',
+  );
+  @override
+  late final GeneratedColumn<int> differenceQty = GeneratedColumn<int>(
+    'difference_qty',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _costPriceMeta = const VerificationMeta(
+    'costPrice',
+  );
+  @override
+  late final GeneratedColumn<double> costPrice = GeneratedColumn<double>(
+    'cost_price',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _differenceValueMeta = const VerificationMeta(
+    'differenceValue',
+  );
+  @override
+  late final GeneratedColumn<double> differenceValue = GeneratedColumn<double>(
+    'difference_value',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    stocktakeId,
+    productId,
+    expectedQty,
+    actualQty,
+    differenceQty,
+    costPrice,
+    differenceValue,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'stocktake_items';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StocktakeItem> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('stocktake_id')) {
+      context.handle(
+        _stocktakeIdMeta,
+        stocktakeId.isAcceptableOrUnknown(
+          data['stocktake_id']!,
+          _stocktakeIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_stocktakeIdMeta);
+    }
+    if (data.containsKey('product_id')) {
+      context.handle(
+        _productIdMeta,
+        productId.isAcceptableOrUnknown(data['product_id']!, _productIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_productIdMeta);
+    }
+    if (data.containsKey('expected_qty')) {
+      context.handle(
+        _expectedQtyMeta,
+        expectedQty.isAcceptableOrUnknown(
+          data['expected_qty']!,
+          _expectedQtyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('actual_qty')) {
+      context.handle(
+        _actualQtyMeta,
+        actualQty.isAcceptableOrUnknown(data['actual_qty']!, _actualQtyMeta),
+      );
+    }
+    if (data.containsKey('difference_qty')) {
+      context.handle(
+        _differenceQtyMeta,
+        differenceQty.isAcceptableOrUnknown(
+          data['difference_qty']!,
+          _differenceQtyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cost_price')) {
+      context.handle(
+        _costPriceMeta,
+        costPrice.isAcceptableOrUnknown(data['cost_price']!, _costPriceMeta),
+      );
+    }
+    if (data.containsKey('difference_value')) {
+      context.handle(
+        _differenceValueMeta,
+        differenceValue.isAcceptableOrUnknown(
+          data['difference_value']!,
+          _differenceValueMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  StocktakeItem map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StocktakeItem(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      stocktakeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}stocktake_id'],
+      )!,
+      productId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}product_id'],
+      )!,
+      expectedQty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}expected_qty'],
+      )!,
+      actualQty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}actual_qty'],
+      )!,
+      differenceQty: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}difference_qty'],
+      )!,
+      costPrice: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}cost_price'],
+      )!,
+      differenceValue: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}difference_value'],
+      )!,
+    );
+  }
+
+  @override
+  $StocktakeItemsTable createAlias(String alias) {
+    return $StocktakeItemsTable(attachedDatabase, alias);
+  }
+}
+
+class StocktakeItem extends DataClass implements Insertable<StocktakeItem> {
+  final int id;
+  final int stocktakeId;
+  final int productId;
+  final int expectedQty;
+  final int actualQty;
+  final int differenceQty;
+  final double costPrice;
+  final double differenceValue;
+  const StocktakeItem({
+    required this.id,
+    required this.stocktakeId,
+    required this.productId,
+    required this.expectedQty,
+    required this.actualQty,
+    required this.differenceQty,
+    required this.costPrice,
+    required this.differenceValue,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['stocktake_id'] = Variable<int>(stocktakeId);
+    map['product_id'] = Variable<int>(productId);
+    map['expected_qty'] = Variable<int>(expectedQty);
+    map['actual_qty'] = Variable<int>(actualQty);
+    map['difference_qty'] = Variable<int>(differenceQty);
+    map['cost_price'] = Variable<double>(costPrice);
+    map['difference_value'] = Variable<double>(differenceValue);
+    return map;
+  }
+
+  StocktakeItemsCompanion toCompanion(bool nullToAbsent) {
+    return StocktakeItemsCompanion(
+      id: Value(id),
+      stocktakeId: Value(stocktakeId),
+      productId: Value(productId),
+      expectedQty: Value(expectedQty),
+      actualQty: Value(actualQty),
+      differenceQty: Value(differenceQty),
+      costPrice: Value(costPrice),
+      differenceValue: Value(differenceValue),
+    );
+  }
+
+  factory StocktakeItem.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StocktakeItem(
+      id: serializer.fromJson<int>(json['id']),
+      stocktakeId: serializer.fromJson<int>(json['stocktakeId']),
+      productId: serializer.fromJson<int>(json['productId']),
+      expectedQty: serializer.fromJson<int>(json['expectedQty']),
+      actualQty: serializer.fromJson<int>(json['actualQty']),
+      differenceQty: serializer.fromJson<int>(json['differenceQty']),
+      costPrice: serializer.fromJson<double>(json['costPrice']),
+      differenceValue: serializer.fromJson<double>(json['differenceValue']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'stocktakeId': serializer.toJson<int>(stocktakeId),
+      'productId': serializer.toJson<int>(productId),
+      'expectedQty': serializer.toJson<int>(expectedQty),
+      'actualQty': serializer.toJson<int>(actualQty),
+      'differenceQty': serializer.toJson<int>(differenceQty),
+      'costPrice': serializer.toJson<double>(costPrice),
+      'differenceValue': serializer.toJson<double>(differenceValue),
+    };
+  }
+
+  StocktakeItem copyWith({
+    int? id,
+    int? stocktakeId,
+    int? productId,
+    int? expectedQty,
+    int? actualQty,
+    int? differenceQty,
+    double? costPrice,
+    double? differenceValue,
+  }) => StocktakeItem(
+    id: id ?? this.id,
+    stocktakeId: stocktakeId ?? this.stocktakeId,
+    productId: productId ?? this.productId,
+    expectedQty: expectedQty ?? this.expectedQty,
+    actualQty: actualQty ?? this.actualQty,
+    differenceQty: differenceQty ?? this.differenceQty,
+    costPrice: costPrice ?? this.costPrice,
+    differenceValue: differenceValue ?? this.differenceValue,
+  );
+  StocktakeItem copyWithCompanion(StocktakeItemsCompanion data) {
+    return StocktakeItem(
+      id: data.id.present ? data.id.value : this.id,
+      stocktakeId: data.stocktakeId.present
+          ? data.stocktakeId.value
+          : this.stocktakeId,
+      productId: data.productId.present ? data.productId.value : this.productId,
+      expectedQty: data.expectedQty.present
+          ? data.expectedQty.value
+          : this.expectedQty,
+      actualQty: data.actualQty.present ? data.actualQty.value : this.actualQty,
+      differenceQty: data.differenceQty.present
+          ? data.differenceQty.value
+          : this.differenceQty,
+      costPrice: data.costPrice.present ? data.costPrice.value : this.costPrice,
+      differenceValue: data.differenceValue.present
+          ? data.differenceValue.value
+          : this.differenceValue,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StocktakeItem(')
+          ..write('id: $id, ')
+          ..write('stocktakeId: $stocktakeId, ')
+          ..write('productId: $productId, ')
+          ..write('expectedQty: $expectedQty, ')
+          ..write('actualQty: $actualQty, ')
+          ..write('differenceQty: $differenceQty, ')
+          ..write('costPrice: $costPrice, ')
+          ..write('differenceValue: $differenceValue')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    stocktakeId,
+    productId,
+    expectedQty,
+    actualQty,
+    differenceQty,
+    costPrice,
+    differenceValue,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StocktakeItem &&
+          other.id == this.id &&
+          other.stocktakeId == this.stocktakeId &&
+          other.productId == this.productId &&
+          other.expectedQty == this.expectedQty &&
+          other.actualQty == this.actualQty &&
+          other.differenceQty == this.differenceQty &&
+          other.costPrice == this.costPrice &&
+          other.differenceValue == this.differenceValue);
+}
+
+class StocktakeItemsCompanion extends UpdateCompanion<StocktakeItem> {
+  final Value<int> id;
+  final Value<int> stocktakeId;
+  final Value<int> productId;
+  final Value<int> expectedQty;
+  final Value<int> actualQty;
+  final Value<int> differenceQty;
+  final Value<double> costPrice;
+  final Value<double> differenceValue;
+  const StocktakeItemsCompanion({
+    this.id = const Value.absent(),
+    this.stocktakeId = const Value.absent(),
+    this.productId = const Value.absent(),
+    this.expectedQty = const Value.absent(),
+    this.actualQty = const Value.absent(),
+    this.differenceQty = const Value.absent(),
+    this.costPrice = const Value.absent(),
+    this.differenceValue = const Value.absent(),
+  });
+  StocktakeItemsCompanion.insert({
+    this.id = const Value.absent(),
+    required int stocktakeId,
+    required int productId,
+    this.expectedQty = const Value.absent(),
+    this.actualQty = const Value.absent(),
+    this.differenceQty = const Value.absent(),
+    this.costPrice = const Value.absent(),
+    this.differenceValue = const Value.absent(),
+  }) : stocktakeId = Value(stocktakeId),
+       productId = Value(productId);
+  static Insertable<StocktakeItem> custom({
+    Expression<int>? id,
+    Expression<int>? stocktakeId,
+    Expression<int>? productId,
+    Expression<int>? expectedQty,
+    Expression<int>? actualQty,
+    Expression<int>? differenceQty,
+    Expression<double>? costPrice,
+    Expression<double>? differenceValue,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (stocktakeId != null) 'stocktake_id': stocktakeId,
+      if (productId != null) 'product_id': productId,
+      if (expectedQty != null) 'expected_qty': expectedQty,
+      if (actualQty != null) 'actual_qty': actualQty,
+      if (differenceQty != null) 'difference_qty': differenceQty,
+      if (costPrice != null) 'cost_price': costPrice,
+      if (differenceValue != null) 'difference_value': differenceValue,
+    });
+  }
+
+  StocktakeItemsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? stocktakeId,
+    Value<int>? productId,
+    Value<int>? expectedQty,
+    Value<int>? actualQty,
+    Value<int>? differenceQty,
+    Value<double>? costPrice,
+    Value<double>? differenceValue,
+  }) {
+    return StocktakeItemsCompanion(
+      id: id ?? this.id,
+      stocktakeId: stocktakeId ?? this.stocktakeId,
+      productId: productId ?? this.productId,
+      expectedQty: expectedQty ?? this.expectedQty,
+      actualQty: actualQty ?? this.actualQty,
+      differenceQty: differenceQty ?? this.differenceQty,
+      costPrice: costPrice ?? this.costPrice,
+      differenceValue: differenceValue ?? this.differenceValue,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (stocktakeId.present) {
+      map['stocktake_id'] = Variable<int>(stocktakeId.value);
+    }
+    if (productId.present) {
+      map['product_id'] = Variable<int>(productId.value);
+    }
+    if (expectedQty.present) {
+      map['expected_qty'] = Variable<int>(expectedQty.value);
+    }
+    if (actualQty.present) {
+      map['actual_qty'] = Variable<int>(actualQty.value);
+    }
+    if (differenceQty.present) {
+      map['difference_qty'] = Variable<int>(differenceQty.value);
+    }
+    if (costPrice.present) {
+      map['cost_price'] = Variable<double>(costPrice.value);
+    }
+    if (differenceValue.present) {
+      map['difference_value'] = Variable<double>(differenceValue.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StocktakeItemsCompanion(')
+          ..write('id: $id, ')
+          ..write('stocktakeId: $stocktakeId, ')
+          ..write('productId: $productId, ')
+          ..write('expectedQty: $expectedQty, ')
+          ..write('actualQty: $actualQty, ')
+          ..write('differenceQty: $differenceQty, ')
+          ..write('costPrice: $costPrice, ')
+          ..write('differenceValue: $differenceValue')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $InvoicesTable extends Invoices with TableInfo<$InvoicesTable, Invoice> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -14958,6 +16245,17 @@ class $CashTransactionsTable extends CashTransactions
     type: DriftSqlType.double,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _vaultIdMeta = const VerificationMeta(
+    'vaultId',
+  );
+  @override
+  late final GeneratedColumn<int> vaultId = GeneratedColumn<int>(
+    'vault_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _referenceMeta = const VerificationMeta(
     'reference',
   );
@@ -15014,6 +16312,7 @@ class $CashTransactionsTable extends CashTransactions
     openingBalance,
     closingBalance,
     amount,
+    vaultId,
     reference,
     employeeId,
     branchId,
@@ -15068,6 +16367,12 @@ class $CashTransactionsTable extends CashTransactions
     } else if (isInserting) {
       context.missing(_amountMeta);
     }
+    if (data.containsKey('vault_id')) {
+      context.handle(
+        _vaultIdMeta,
+        vaultId.isAcceptableOrUnknown(data['vault_id']!, _vaultIdMeta),
+      );
+    }
     if (data.containsKey('reference')) {
       context.handle(
         _referenceMeta,
@@ -15121,6 +16426,10 @@ class $CashTransactionsTable extends CashTransactions
         DriftSqlType.double,
         data['${effectivePrefix}amount'],
       )!,
+      vaultId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}vault_id'],
+      ),
       reference: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}reference'],
@@ -15152,6 +16461,7 @@ class CashTransaction extends DataClass implements Insertable<CashTransaction> {
   final double openingBalance;
   final double closingBalance;
   final double amount;
+  final int? vaultId;
   final String? reference;
   final int? employeeId;
   final int? branchId;
@@ -15162,6 +16472,7 @@ class CashTransaction extends DataClass implements Insertable<CashTransaction> {
     required this.openingBalance,
     required this.closingBalance,
     required this.amount,
+    this.vaultId,
     this.reference,
     this.employeeId,
     this.branchId,
@@ -15175,6 +16486,9 @@ class CashTransaction extends DataClass implements Insertable<CashTransaction> {
     map['opening_balance'] = Variable<double>(openingBalance);
     map['closing_balance'] = Variable<double>(closingBalance);
     map['amount'] = Variable<double>(amount);
+    if (!nullToAbsent || vaultId != null) {
+      map['vault_id'] = Variable<int>(vaultId);
+    }
     if (!nullToAbsent || reference != null) {
       map['reference'] = Variable<String>(reference);
     }
@@ -15195,6 +16509,9 @@ class CashTransaction extends DataClass implements Insertable<CashTransaction> {
       openingBalance: Value(openingBalance),
       closingBalance: Value(closingBalance),
       amount: Value(amount),
+      vaultId: vaultId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vaultId),
       reference: reference == null && nullToAbsent
           ? const Value.absent()
           : Value(reference),
@@ -15219,6 +16536,7 @@ class CashTransaction extends DataClass implements Insertable<CashTransaction> {
       openingBalance: serializer.fromJson<double>(json['openingBalance']),
       closingBalance: serializer.fromJson<double>(json['closingBalance']),
       amount: serializer.fromJson<double>(json['amount']),
+      vaultId: serializer.fromJson<int?>(json['vaultId']),
       reference: serializer.fromJson<String?>(json['reference']),
       employeeId: serializer.fromJson<int?>(json['employeeId']),
       branchId: serializer.fromJson<int?>(json['branchId']),
@@ -15234,6 +16552,7 @@ class CashTransaction extends DataClass implements Insertable<CashTransaction> {
       'openingBalance': serializer.toJson<double>(openingBalance),
       'closingBalance': serializer.toJson<double>(closingBalance),
       'amount': serializer.toJson<double>(amount),
+      'vaultId': serializer.toJson<int?>(vaultId),
       'reference': serializer.toJson<String?>(reference),
       'employeeId': serializer.toJson<int?>(employeeId),
       'branchId': serializer.toJson<int?>(branchId),
@@ -15247,6 +16566,7 @@ class CashTransaction extends DataClass implements Insertable<CashTransaction> {
     double? openingBalance,
     double? closingBalance,
     double? amount,
+    Value<int?> vaultId = const Value.absent(),
     Value<String?> reference = const Value.absent(),
     Value<int?> employeeId = const Value.absent(),
     Value<int?> branchId = const Value.absent(),
@@ -15257,6 +16577,7 @@ class CashTransaction extends DataClass implements Insertable<CashTransaction> {
     openingBalance: openingBalance ?? this.openingBalance,
     closingBalance: closingBalance ?? this.closingBalance,
     amount: amount ?? this.amount,
+    vaultId: vaultId.present ? vaultId.value : this.vaultId,
     reference: reference.present ? reference.value : this.reference,
     employeeId: employeeId.present ? employeeId.value : this.employeeId,
     branchId: branchId.present ? branchId.value : this.branchId,
@@ -15273,6 +16594,7 @@ class CashTransaction extends DataClass implements Insertable<CashTransaction> {
           ? data.closingBalance.value
           : this.closingBalance,
       amount: data.amount.present ? data.amount.value : this.amount,
+      vaultId: data.vaultId.present ? data.vaultId.value : this.vaultId,
       reference: data.reference.present ? data.reference.value : this.reference,
       employeeId: data.employeeId.present
           ? data.employeeId.value
@@ -15290,6 +16612,7 @@ class CashTransaction extends DataClass implements Insertable<CashTransaction> {
           ..write('openingBalance: $openingBalance, ')
           ..write('closingBalance: $closingBalance, ')
           ..write('amount: $amount, ')
+          ..write('vaultId: $vaultId, ')
           ..write('reference: $reference, ')
           ..write('employeeId: $employeeId, ')
           ..write('branchId: $branchId, ')
@@ -15305,6 +16628,7 @@ class CashTransaction extends DataClass implements Insertable<CashTransaction> {
     openingBalance,
     closingBalance,
     amount,
+    vaultId,
     reference,
     employeeId,
     branchId,
@@ -15319,6 +16643,7 @@ class CashTransaction extends DataClass implements Insertable<CashTransaction> {
           other.openingBalance == this.openingBalance &&
           other.closingBalance == this.closingBalance &&
           other.amount == this.amount &&
+          other.vaultId == this.vaultId &&
           other.reference == this.reference &&
           other.employeeId == this.employeeId &&
           other.branchId == this.branchId &&
@@ -15331,6 +16656,7 @@ class CashTransactionsCompanion extends UpdateCompanion<CashTransaction> {
   final Value<double> openingBalance;
   final Value<double> closingBalance;
   final Value<double> amount;
+  final Value<int?> vaultId;
   final Value<String?> reference;
   final Value<int?> employeeId;
   final Value<int?> branchId;
@@ -15341,6 +16667,7 @@ class CashTransactionsCompanion extends UpdateCompanion<CashTransaction> {
     this.openingBalance = const Value.absent(),
     this.closingBalance = const Value.absent(),
     this.amount = const Value.absent(),
+    this.vaultId = const Value.absent(),
     this.reference = const Value.absent(),
     this.employeeId = const Value.absent(),
     this.branchId = const Value.absent(),
@@ -15352,6 +16679,7 @@ class CashTransactionsCompanion extends UpdateCompanion<CashTransaction> {
     this.openingBalance = const Value.absent(),
     this.closingBalance = const Value.absent(),
     required double amount,
+    this.vaultId = const Value.absent(),
     this.reference = const Value.absent(),
     this.employeeId = const Value.absent(),
     this.branchId = const Value.absent(),
@@ -15364,6 +16692,7 @@ class CashTransactionsCompanion extends UpdateCompanion<CashTransaction> {
     Expression<double>? openingBalance,
     Expression<double>? closingBalance,
     Expression<double>? amount,
+    Expression<int>? vaultId,
     Expression<String>? reference,
     Expression<int>? employeeId,
     Expression<int>? branchId,
@@ -15375,6 +16704,7 @@ class CashTransactionsCompanion extends UpdateCompanion<CashTransaction> {
       if (openingBalance != null) 'opening_balance': openingBalance,
       if (closingBalance != null) 'closing_balance': closingBalance,
       if (amount != null) 'amount': amount,
+      if (vaultId != null) 'vault_id': vaultId,
       if (reference != null) 'reference': reference,
       if (employeeId != null) 'employee_id': employeeId,
       if (branchId != null) 'branch_id': branchId,
@@ -15388,6 +16718,7 @@ class CashTransactionsCompanion extends UpdateCompanion<CashTransaction> {
     Value<double>? openingBalance,
     Value<double>? closingBalance,
     Value<double>? amount,
+    Value<int?>? vaultId,
     Value<String?>? reference,
     Value<int?>? employeeId,
     Value<int?>? branchId,
@@ -15399,6 +16730,7 @@ class CashTransactionsCompanion extends UpdateCompanion<CashTransaction> {
       openingBalance: openingBalance ?? this.openingBalance,
       closingBalance: closingBalance ?? this.closingBalance,
       amount: amount ?? this.amount,
+      vaultId: vaultId ?? this.vaultId,
       reference: reference ?? this.reference,
       employeeId: employeeId ?? this.employeeId,
       branchId: branchId ?? this.branchId,
@@ -15424,6 +16756,9 @@ class CashTransactionsCompanion extends UpdateCompanion<CashTransaction> {
     if (amount.present) {
       map['amount'] = Variable<double>(amount.value);
     }
+    if (vaultId.present) {
+      map['vault_id'] = Variable<int>(vaultId.value);
+    }
     if (reference.present) {
       map['reference'] = Variable<String>(reference.value);
     }
@@ -15447,10 +16782,2070 @@ class CashTransactionsCompanion extends UpdateCompanion<CashTransaction> {
           ..write('openingBalance: $openingBalance, ')
           ..write('closingBalance: $closingBalance, ')
           ..write('amount: $amount, ')
+          ..write('vaultId: $vaultId, ')
           ..write('reference: $reference, ')
           ..write('employeeId: $employeeId, ')
           ..write('branchId: $branchId, ')
           ..write('date: $date')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $VaultsTable extends Vaults with TableInfo<$VaultsTable, Vault> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $VaultsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 120,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('cash_drawer'),
+  );
+  static const VerificationMeta _accountNumberMeta = const VerificationMeta(
+    'accountNumber',
+  );
+  @override
+  late final GeneratedColumn<String> accountNumber = GeneratedColumn<String>(
+    'account_number',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _balanceMeta = const VerificationMeta(
+    'balance',
+  );
+  @override
+  late final GeneratedColumn<double> balance = GeneratedColumn<double>(
+    'balance',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _isDefaultMeta = const VerificationMeta(
+    'isDefault',
+  );
+  @override
+  late final GeneratedColumn<bool> isDefault = GeneratedColumn<bool>(
+    'is_default',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_default" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _branchIdMeta = const VerificationMeta(
+    'branchId',
+  );
+  @override
+  late final GeneratedColumn<int> branchId = GeneratedColumn<int>(
+    'branch_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES branches (id)',
+    ),
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('active'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> deletedAt = GeneratedColumn<DateTime>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    type,
+    accountNumber,
+    balance,
+    isDefault,
+    branchId,
+    status,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'vaults';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Vault> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    }
+    if (data.containsKey('account_number')) {
+      context.handle(
+        _accountNumberMeta,
+        accountNumber.isAcceptableOrUnknown(
+          data['account_number']!,
+          _accountNumberMeta,
+        ),
+      );
+    }
+    if (data.containsKey('balance')) {
+      context.handle(
+        _balanceMeta,
+        balance.isAcceptableOrUnknown(data['balance']!, _balanceMeta),
+      );
+    }
+    if (data.containsKey('is_default')) {
+      context.handle(
+        _isDefaultMeta,
+        isDefault.isAcceptableOrUnknown(data['is_default']!, _isDefaultMeta),
+      );
+    }
+    if (data.containsKey('branch_id')) {
+      context.handle(
+        _branchIdMeta,
+        branchId.isAcceptableOrUnknown(data['branch_id']!, _branchIdMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Vault map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Vault(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      accountNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}account_number'],
+      ),
+      balance: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}balance'],
+      )!,
+      isDefault: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_default'],
+      )!,
+      branchId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}branch_id'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      ),
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $VaultsTable createAlias(String alias) {
+    return $VaultsTable(attachedDatabase, alias);
+  }
+}
+
+class Vault extends DataClass implements Insertable<Vault> {
+  final int id;
+  final String name;
+  final String type;
+  final String? accountNumber;
+  final double balance;
+  final bool isDefault;
+  final int? branchId;
+  final String status;
+  final DateTime createdAt;
+  final DateTime? updatedAt;
+  final DateTime? deletedAt;
+  const Vault({
+    required this.id,
+    required this.name,
+    required this.type,
+    this.accountNumber,
+    required this.balance,
+    required this.isDefault,
+    this.branchId,
+    required this.status,
+    required this.createdAt,
+    this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['type'] = Variable<String>(type);
+    if (!nullToAbsent || accountNumber != null) {
+      map['account_number'] = Variable<String>(accountNumber);
+    }
+    map['balance'] = Variable<double>(balance);
+    map['is_default'] = Variable<bool>(isDefault);
+    if (!nullToAbsent || branchId != null) {
+      map['branch_id'] = Variable<int>(branchId);
+    }
+    map['status'] = Variable<String>(status);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || updatedAt != null) {
+      map['updated_at'] = Variable<DateTime>(updatedAt);
+    }
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt);
+    }
+    return map;
+  }
+
+  VaultsCompanion toCompanion(bool nullToAbsent) {
+    return VaultsCompanion(
+      id: Value(id),
+      name: Value(name),
+      type: Value(type),
+      accountNumber: accountNumber == null && nullToAbsent
+          ? const Value.absent()
+          : Value(accountNumber),
+      balance: Value(balance),
+      isDefault: Value(isDefault),
+      branchId: branchId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(branchId),
+      status: Value(status),
+      createdAt: Value(createdAt),
+      updatedAt: updatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory Vault.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Vault(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      type: serializer.fromJson<String>(json['type']),
+      accountNumber: serializer.fromJson<String?>(json['accountNumber']),
+      balance: serializer.fromJson<double>(json['balance']),
+      isDefault: serializer.fromJson<bool>(json['isDefault']),
+      branchId: serializer.fromJson<int?>(json['branchId']),
+      status: serializer.fromJson<String>(json['status']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime?>(json['updatedAt']),
+      deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'type': serializer.toJson<String>(type),
+      'accountNumber': serializer.toJson<String?>(accountNumber),
+      'balance': serializer.toJson<double>(balance),
+      'isDefault': serializer.toJson<bool>(isDefault),
+      'branchId': serializer.toJson<int?>(branchId),
+      'status': serializer.toJson<String>(status),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime?>(updatedAt),
+      'deletedAt': serializer.toJson<DateTime?>(deletedAt),
+    };
+  }
+
+  Vault copyWith({
+    int? id,
+    String? name,
+    String? type,
+    Value<String?> accountNumber = const Value.absent(),
+    double? balance,
+    bool? isDefault,
+    Value<int?> branchId = const Value.absent(),
+    String? status,
+    DateTime? createdAt,
+    Value<DateTime?> updatedAt = const Value.absent(),
+    Value<DateTime?> deletedAt = const Value.absent(),
+  }) => Vault(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    type: type ?? this.type,
+    accountNumber: accountNumber.present
+        ? accountNumber.value
+        : this.accountNumber,
+    balance: balance ?? this.balance,
+    isDefault: isDefault ?? this.isDefault,
+    branchId: branchId.present ? branchId.value : this.branchId,
+    status: status ?? this.status,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt.present ? updatedAt.value : this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  Vault copyWithCompanion(VaultsCompanion data) {
+    return Vault(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      type: data.type.present ? data.type.value : this.type,
+      accountNumber: data.accountNumber.present
+          ? data.accountNumber.value
+          : this.accountNumber,
+      balance: data.balance.present ? data.balance.value : this.balance,
+      isDefault: data.isDefault.present ? data.isDefault.value : this.isDefault,
+      branchId: data.branchId.present ? data.branchId.value : this.branchId,
+      status: data.status.present ? data.status.value : this.status,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Vault(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('type: $type, ')
+          ..write('accountNumber: $accountNumber, ')
+          ..write('balance: $balance, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('branchId: $branchId, ')
+          ..write('status: $status, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    name,
+    type,
+    accountNumber,
+    balance,
+    isDefault,
+    branchId,
+    status,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Vault &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.type == this.type &&
+          other.accountNumber == this.accountNumber &&
+          other.balance == this.balance &&
+          other.isDefault == this.isDefault &&
+          other.branchId == this.branchId &&
+          other.status == this.status &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class VaultsCompanion extends UpdateCompanion<Vault> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String> type;
+  final Value<String?> accountNumber;
+  final Value<double> balance;
+  final Value<bool> isDefault;
+  final Value<int?> branchId;
+  final Value<String> status;
+  final Value<DateTime> createdAt;
+  final Value<DateTime?> updatedAt;
+  final Value<DateTime?> deletedAt;
+  const VaultsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.type = const Value.absent(),
+    this.accountNumber = const Value.absent(),
+    this.balance = const Value.absent(),
+    this.isDefault = const Value.absent(),
+    this.branchId = const Value.absent(),
+    this.status = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+  });
+  VaultsCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    this.type = const Value.absent(),
+    this.accountNumber = const Value.absent(),
+    this.balance = const Value.absent(),
+    this.isDefault = const Value.absent(),
+    this.branchId = const Value.absent(),
+    this.status = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+  }) : name = Value(name);
+  static Insertable<Vault> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? type,
+    Expression<String>? accountNumber,
+    Expression<double>? balance,
+    Expression<bool>? isDefault,
+    Expression<int>? branchId,
+    Expression<String>? status,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<DateTime>? deletedAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (type != null) 'type': type,
+      if (accountNumber != null) 'account_number': accountNumber,
+      if (balance != null) 'balance': balance,
+      if (isDefault != null) 'is_default': isDefault,
+      if (branchId != null) 'branch_id': branchId,
+      if (status != null) 'status': status,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+    });
+  }
+
+  VaultsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String>? type,
+    Value<String?>? accountNumber,
+    Value<double>? balance,
+    Value<bool>? isDefault,
+    Value<int?>? branchId,
+    Value<String>? status,
+    Value<DateTime>? createdAt,
+    Value<DateTime?>? updatedAt,
+    Value<DateTime?>? deletedAt,
+  }) {
+    return VaultsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      type: type ?? this.type,
+      accountNumber: accountNumber ?? this.accountNumber,
+      balance: balance ?? this.balance,
+      isDefault: isDefault ?? this.isDefault,
+      branchId: branchId ?? this.branchId,
+      status: status ?? this.status,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (accountNumber.present) {
+      map['account_number'] = Variable<String>(accountNumber.value);
+    }
+    if (balance.present) {
+      map['balance'] = Variable<double>(balance.value);
+    }
+    if (isDefault.present) {
+      map['is_default'] = Variable<bool>(isDefault.value);
+    }
+    if (branchId.present) {
+      map['branch_id'] = Variable<int>(branchId.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<DateTime>(deletedAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VaultsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('type: $type, ')
+          ..write('accountNumber: $accountNumber, ')
+          ..write('balance: $balance, ')
+          ..write('isDefault: $isDefault, ')
+          ..write('branchId: $branchId, ')
+          ..write('status: $status, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ShiftsTable extends Shifts with TableInfo<$ShiftsTable, Shift> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ShiftsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _shiftNumberMeta = const VerificationMeta(
+    'shiftNumber',
+  );
+  @override
+  late final GeneratedColumn<String> shiftNumber = GeneratedColumn<String>(
+    'shift_number',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<int> userId = GeneratedColumn<int>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _vaultIdMeta = const VerificationMeta(
+    'vaultId',
+  );
+  @override
+  late final GeneratedColumn<int> vaultId = GeneratedColumn<int>(
+    'vault_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES vaults (id)',
+    ),
+  );
+  static const VerificationMeta _startTimeMeta = const VerificationMeta(
+    'startTime',
+  );
+  @override
+  late final GeneratedColumn<DateTime> startTime = GeneratedColumn<DateTime>(
+    'start_time',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _endTimeMeta = const VerificationMeta(
+    'endTime',
+  );
+  @override
+  late final GeneratedColumn<DateTime> endTime = GeneratedColumn<DateTime>(
+    'end_time',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _startingCashMeta = const VerificationMeta(
+    'startingCash',
+  );
+  @override
+  late final GeneratedColumn<double> startingCash = GeneratedColumn<double>(
+    'starting_cash',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _totalSalesCashMeta = const VerificationMeta(
+    'totalSalesCash',
+  );
+  @override
+  late final GeneratedColumn<double> totalSalesCash = GeneratedColumn<double>(
+    'total_sales_cash',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _totalExpensesCashMeta = const VerificationMeta(
+    'totalExpensesCash',
+  );
+  @override
+  late final GeneratedColumn<double> totalExpensesCash =
+      GeneratedColumn<double>(
+        'total_expenses_cash',
+        aliasedName,
+        false,
+        type: DriftSqlType.double,
+        requiredDuringInsert: false,
+        defaultValue: const Constant(0),
+      );
+  static const VerificationMeta _expectedCashMeta = const VerificationMeta(
+    'expectedCash',
+  );
+  @override
+  late final GeneratedColumn<double> expectedCash = GeneratedColumn<double>(
+    'expected_cash',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _actualCashMeta = const VerificationMeta(
+    'actualCash',
+  );
+  @override
+  late final GeneratedColumn<double> actualCash = GeneratedColumn<double>(
+    'actual_cash',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _differenceMeta = const VerificationMeta(
+    'difference',
+  );
+  @override
+  late final GeneratedColumn<double> difference = GeneratedColumn<double>(
+    'difference',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('open'),
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    shiftNumber,
+    userId,
+    vaultId,
+    startTime,
+    endTime,
+    startingCash,
+    totalSalesCash,
+    totalExpensesCash,
+    expectedCash,
+    actualCash,
+    difference,
+    status,
+    notes,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'shifts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Shift> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('shift_number')) {
+      context.handle(
+        _shiftNumberMeta,
+        shiftNumber.isAcceptableOrUnknown(
+          data['shift_number']!,
+          _shiftNumberMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_shiftNumberMeta);
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('vault_id')) {
+      context.handle(
+        _vaultIdMeta,
+        vaultId.isAcceptableOrUnknown(data['vault_id']!, _vaultIdMeta),
+      );
+    }
+    if (data.containsKey('start_time')) {
+      context.handle(
+        _startTimeMeta,
+        startTime.isAcceptableOrUnknown(data['start_time']!, _startTimeMeta),
+      );
+    }
+    if (data.containsKey('end_time')) {
+      context.handle(
+        _endTimeMeta,
+        endTime.isAcceptableOrUnknown(data['end_time']!, _endTimeMeta),
+      );
+    }
+    if (data.containsKey('starting_cash')) {
+      context.handle(
+        _startingCashMeta,
+        startingCash.isAcceptableOrUnknown(
+          data['starting_cash']!,
+          _startingCashMeta,
+        ),
+      );
+    }
+    if (data.containsKey('total_sales_cash')) {
+      context.handle(
+        _totalSalesCashMeta,
+        totalSalesCash.isAcceptableOrUnknown(
+          data['total_sales_cash']!,
+          _totalSalesCashMeta,
+        ),
+      );
+    }
+    if (data.containsKey('total_expenses_cash')) {
+      context.handle(
+        _totalExpensesCashMeta,
+        totalExpensesCash.isAcceptableOrUnknown(
+          data['total_expenses_cash']!,
+          _totalExpensesCashMeta,
+        ),
+      );
+    }
+    if (data.containsKey('expected_cash')) {
+      context.handle(
+        _expectedCashMeta,
+        expectedCash.isAcceptableOrUnknown(
+          data['expected_cash']!,
+          _expectedCashMeta,
+        ),
+      );
+    }
+    if (data.containsKey('actual_cash')) {
+      context.handle(
+        _actualCashMeta,
+        actualCash.isAcceptableOrUnknown(data['actual_cash']!, _actualCashMeta),
+      );
+    }
+    if (data.containsKey('difference')) {
+      context.handle(
+        _differenceMeta,
+        difference.isAcceptableOrUnknown(data['difference']!, _differenceMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Shift map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Shift(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      shiftNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}shift_number'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}user_id'],
+      ),
+      vaultId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}vault_id'],
+      ),
+      startTime: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}start_time'],
+      )!,
+      endTime: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}end_time'],
+      ),
+      startingCash: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}starting_cash'],
+      )!,
+      totalSalesCash: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}total_sales_cash'],
+      )!,
+      totalExpensesCash: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}total_expenses_cash'],
+      )!,
+      expectedCash: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}expected_cash'],
+      )!,
+      actualCash: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}actual_cash'],
+      ),
+      difference: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}difference'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $ShiftsTable createAlias(String alias) {
+    return $ShiftsTable(attachedDatabase, alias);
+  }
+}
+
+class Shift extends DataClass implements Insertable<Shift> {
+  final int id;
+  final String shiftNumber;
+  final int? userId;
+  final int? vaultId;
+  final DateTime startTime;
+  final DateTime? endTime;
+  final double startingCash;
+  final double totalSalesCash;
+  final double totalExpensesCash;
+  final double expectedCash;
+  final double? actualCash;
+  final double? difference;
+  final String status;
+  final String? notes;
+  final DateTime createdAt;
+  const Shift({
+    required this.id,
+    required this.shiftNumber,
+    this.userId,
+    this.vaultId,
+    required this.startTime,
+    this.endTime,
+    required this.startingCash,
+    required this.totalSalesCash,
+    required this.totalExpensesCash,
+    required this.expectedCash,
+    this.actualCash,
+    this.difference,
+    required this.status,
+    this.notes,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['shift_number'] = Variable<String>(shiftNumber);
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<int>(userId);
+    }
+    if (!nullToAbsent || vaultId != null) {
+      map['vault_id'] = Variable<int>(vaultId);
+    }
+    map['start_time'] = Variable<DateTime>(startTime);
+    if (!nullToAbsent || endTime != null) {
+      map['end_time'] = Variable<DateTime>(endTime);
+    }
+    map['starting_cash'] = Variable<double>(startingCash);
+    map['total_sales_cash'] = Variable<double>(totalSalesCash);
+    map['total_expenses_cash'] = Variable<double>(totalExpensesCash);
+    map['expected_cash'] = Variable<double>(expectedCash);
+    if (!nullToAbsent || actualCash != null) {
+      map['actual_cash'] = Variable<double>(actualCash);
+    }
+    if (!nullToAbsent || difference != null) {
+      map['difference'] = Variable<double>(difference);
+    }
+    map['status'] = Variable<String>(status);
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  ShiftsCompanion toCompanion(bool nullToAbsent) {
+    return ShiftsCompanion(
+      id: Value(id),
+      shiftNumber: Value(shiftNumber),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
+      vaultId: vaultId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(vaultId),
+      startTime: Value(startTime),
+      endTime: endTime == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endTime),
+      startingCash: Value(startingCash),
+      totalSalesCash: Value(totalSalesCash),
+      totalExpensesCash: Value(totalExpensesCash),
+      expectedCash: Value(expectedCash),
+      actualCash: actualCash == null && nullToAbsent
+          ? const Value.absent()
+          : Value(actualCash),
+      difference: difference == null && nullToAbsent
+          ? const Value.absent()
+          : Value(difference),
+      status: Value(status),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory Shift.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Shift(
+      id: serializer.fromJson<int>(json['id']),
+      shiftNumber: serializer.fromJson<String>(json['shiftNumber']),
+      userId: serializer.fromJson<int?>(json['userId']),
+      vaultId: serializer.fromJson<int?>(json['vaultId']),
+      startTime: serializer.fromJson<DateTime>(json['startTime']),
+      endTime: serializer.fromJson<DateTime?>(json['endTime']),
+      startingCash: serializer.fromJson<double>(json['startingCash']),
+      totalSalesCash: serializer.fromJson<double>(json['totalSalesCash']),
+      totalExpensesCash: serializer.fromJson<double>(json['totalExpensesCash']),
+      expectedCash: serializer.fromJson<double>(json['expectedCash']),
+      actualCash: serializer.fromJson<double?>(json['actualCash']),
+      difference: serializer.fromJson<double?>(json['difference']),
+      status: serializer.fromJson<String>(json['status']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'shiftNumber': serializer.toJson<String>(shiftNumber),
+      'userId': serializer.toJson<int?>(userId),
+      'vaultId': serializer.toJson<int?>(vaultId),
+      'startTime': serializer.toJson<DateTime>(startTime),
+      'endTime': serializer.toJson<DateTime?>(endTime),
+      'startingCash': serializer.toJson<double>(startingCash),
+      'totalSalesCash': serializer.toJson<double>(totalSalesCash),
+      'totalExpensesCash': serializer.toJson<double>(totalExpensesCash),
+      'expectedCash': serializer.toJson<double>(expectedCash),
+      'actualCash': serializer.toJson<double?>(actualCash),
+      'difference': serializer.toJson<double?>(difference),
+      'status': serializer.toJson<String>(status),
+      'notes': serializer.toJson<String?>(notes),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  Shift copyWith({
+    int? id,
+    String? shiftNumber,
+    Value<int?> userId = const Value.absent(),
+    Value<int?> vaultId = const Value.absent(),
+    DateTime? startTime,
+    Value<DateTime?> endTime = const Value.absent(),
+    double? startingCash,
+    double? totalSalesCash,
+    double? totalExpensesCash,
+    double? expectedCash,
+    Value<double?> actualCash = const Value.absent(),
+    Value<double?> difference = const Value.absent(),
+    String? status,
+    Value<String?> notes = const Value.absent(),
+    DateTime? createdAt,
+  }) => Shift(
+    id: id ?? this.id,
+    shiftNumber: shiftNumber ?? this.shiftNumber,
+    userId: userId.present ? userId.value : this.userId,
+    vaultId: vaultId.present ? vaultId.value : this.vaultId,
+    startTime: startTime ?? this.startTime,
+    endTime: endTime.present ? endTime.value : this.endTime,
+    startingCash: startingCash ?? this.startingCash,
+    totalSalesCash: totalSalesCash ?? this.totalSalesCash,
+    totalExpensesCash: totalExpensesCash ?? this.totalExpensesCash,
+    expectedCash: expectedCash ?? this.expectedCash,
+    actualCash: actualCash.present ? actualCash.value : this.actualCash,
+    difference: difference.present ? difference.value : this.difference,
+    status: status ?? this.status,
+    notes: notes.present ? notes.value : this.notes,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  Shift copyWithCompanion(ShiftsCompanion data) {
+    return Shift(
+      id: data.id.present ? data.id.value : this.id,
+      shiftNumber: data.shiftNumber.present
+          ? data.shiftNumber.value
+          : this.shiftNumber,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      vaultId: data.vaultId.present ? data.vaultId.value : this.vaultId,
+      startTime: data.startTime.present ? data.startTime.value : this.startTime,
+      endTime: data.endTime.present ? data.endTime.value : this.endTime,
+      startingCash: data.startingCash.present
+          ? data.startingCash.value
+          : this.startingCash,
+      totalSalesCash: data.totalSalesCash.present
+          ? data.totalSalesCash.value
+          : this.totalSalesCash,
+      totalExpensesCash: data.totalExpensesCash.present
+          ? data.totalExpensesCash.value
+          : this.totalExpensesCash,
+      expectedCash: data.expectedCash.present
+          ? data.expectedCash.value
+          : this.expectedCash,
+      actualCash: data.actualCash.present
+          ? data.actualCash.value
+          : this.actualCash,
+      difference: data.difference.present
+          ? data.difference.value
+          : this.difference,
+      status: data.status.present ? data.status.value : this.status,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Shift(')
+          ..write('id: $id, ')
+          ..write('shiftNumber: $shiftNumber, ')
+          ..write('userId: $userId, ')
+          ..write('vaultId: $vaultId, ')
+          ..write('startTime: $startTime, ')
+          ..write('endTime: $endTime, ')
+          ..write('startingCash: $startingCash, ')
+          ..write('totalSalesCash: $totalSalesCash, ')
+          ..write('totalExpensesCash: $totalExpensesCash, ')
+          ..write('expectedCash: $expectedCash, ')
+          ..write('actualCash: $actualCash, ')
+          ..write('difference: $difference, ')
+          ..write('status: $status, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    shiftNumber,
+    userId,
+    vaultId,
+    startTime,
+    endTime,
+    startingCash,
+    totalSalesCash,
+    totalExpensesCash,
+    expectedCash,
+    actualCash,
+    difference,
+    status,
+    notes,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Shift &&
+          other.id == this.id &&
+          other.shiftNumber == this.shiftNumber &&
+          other.userId == this.userId &&
+          other.vaultId == this.vaultId &&
+          other.startTime == this.startTime &&
+          other.endTime == this.endTime &&
+          other.startingCash == this.startingCash &&
+          other.totalSalesCash == this.totalSalesCash &&
+          other.totalExpensesCash == this.totalExpensesCash &&
+          other.expectedCash == this.expectedCash &&
+          other.actualCash == this.actualCash &&
+          other.difference == this.difference &&
+          other.status == this.status &&
+          other.notes == this.notes &&
+          other.createdAt == this.createdAt);
+}
+
+class ShiftsCompanion extends UpdateCompanion<Shift> {
+  final Value<int> id;
+  final Value<String> shiftNumber;
+  final Value<int?> userId;
+  final Value<int?> vaultId;
+  final Value<DateTime> startTime;
+  final Value<DateTime?> endTime;
+  final Value<double> startingCash;
+  final Value<double> totalSalesCash;
+  final Value<double> totalExpensesCash;
+  final Value<double> expectedCash;
+  final Value<double?> actualCash;
+  final Value<double?> difference;
+  final Value<String> status;
+  final Value<String?> notes;
+  final Value<DateTime> createdAt;
+  const ShiftsCompanion({
+    this.id = const Value.absent(),
+    this.shiftNumber = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.vaultId = const Value.absent(),
+    this.startTime = const Value.absent(),
+    this.endTime = const Value.absent(),
+    this.startingCash = const Value.absent(),
+    this.totalSalesCash = const Value.absent(),
+    this.totalExpensesCash = const Value.absent(),
+    this.expectedCash = const Value.absent(),
+    this.actualCash = const Value.absent(),
+    this.difference = const Value.absent(),
+    this.status = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  ShiftsCompanion.insert({
+    this.id = const Value.absent(),
+    required String shiftNumber,
+    this.userId = const Value.absent(),
+    this.vaultId = const Value.absent(),
+    this.startTime = const Value.absent(),
+    this.endTime = const Value.absent(),
+    this.startingCash = const Value.absent(),
+    this.totalSalesCash = const Value.absent(),
+    this.totalExpensesCash = const Value.absent(),
+    this.expectedCash = const Value.absent(),
+    this.actualCash = const Value.absent(),
+    this.difference = const Value.absent(),
+    this.status = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : shiftNumber = Value(shiftNumber);
+  static Insertable<Shift> custom({
+    Expression<int>? id,
+    Expression<String>? shiftNumber,
+    Expression<int>? userId,
+    Expression<int>? vaultId,
+    Expression<DateTime>? startTime,
+    Expression<DateTime>? endTime,
+    Expression<double>? startingCash,
+    Expression<double>? totalSalesCash,
+    Expression<double>? totalExpensesCash,
+    Expression<double>? expectedCash,
+    Expression<double>? actualCash,
+    Expression<double>? difference,
+    Expression<String>? status,
+    Expression<String>? notes,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (shiftNumber != null) 'shift_number': shiftNumber,
+      if (userId != null) 'user_id': userId,
+      if (vaultId != null) 'vault_id': vaultId,
+      if (startTime != null) 'start_time': startTime,
+      if (endTime != null) 'end_time': endTime,
+      if (startingCash != null) 'starting_cash': startingCash,
+      if (totalSalesCash != null) 'total_sales_cash': totalSalesCash,
+      if (totalExpensesCash != null) 'total_expenses_cash': totalExpensesCash,
+      if (expectedCash != null) 'expected_cash': expectedCash,
+      if (actualCash != null) 'actual_cash': actualCash,
+      if (difference != null) 'difference': difference,
+      if (status != null) 'status': status,
+      if (notes != null) 'notes': notes,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  ShiftsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? shiftNumber,
+    Value<int?>? userId,
+    Value<int?>? vaultId,
+    Value<DateTime>? startTime,
+    Value<DateTime?>? endTime,
+    Value<double>? startingCash,
+    Value<double>? totalSalesCash,
+    Value<double>? totalExpensesCash,
+    Value<double>? expectedCash,
+    Value<double?>? actualCash,
+    Value<double?>? difference,
+    Value<String>? status,
+    Value<String?>? notes,
+    Value<DateTime>? createdAt,
+  }) {
+    return ShiftsCompanion(
+      id: id ?? this.id,
+      shiftNumber: shiftNumber ?? this.shiftNumber,
+      userId: userId ?? this.userId,
+      vaultId: vaultId ?? this.vaultId,
+      startTime: startTime ?? this.startTime,
+      endTime: endTime ?? this.endTime,
+      startingCash: startingCash ?? this.startingCash,
+      totalSalesCash: totalSalesCash ?? this.totalSalesCash,
+      totalExpensesCash: totalExpensesCash ?? this.totalExpensesCash,
+      expectedCash: expectedCash ?? this.expectedCash,
+      actualCash: actualCash ?? this.actualCash,
+      difference: difference ?? this.difference,
+      status: status ?? this.status,
+      notes: notes ?? this.notes,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (shiftNumber.present) {
+      map['shift_number'] = Variable<String>(shiftNumber.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<int>(userId.value);
+    }
+    if (vaultId.present) {
+      map['vault_id'] = Variable<int>(vaultId.value);
+    }
+    if (startTime.present) {
+      map['start_time'] = Variable<DateTime>(startTime.value);
+    }
+    if (endTime.present) {
+      map['end_time'] = Variable<DateTime>(endTime.value);
+    }
+    if (startingCash.present) {
+      map['starting_cash'] = Variable<double>(startingCash.value);
+    }
+    if (totalSalesCash.present) {
+      map['total_sales_cash'] = Variable<double>(totalSalesCash.value);
+    }
+    if (totalExpensesCash.present) {
+      map['total_expenses_cash'] = Variable<double>(totalExpensesCash.value);
+    }
+    if (expectedCash.present) {
+      map['expected_cash'] = Variable<double>(expectedCash.value);
+    }
+    if (actualCash.present) {
+      map['actual_cash'] = Variable<double>(actualCash.value);
+    }
+    if (difference.present) {
+      map['difference'] = Variable<double>(difference.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ShiftsCompanion(')
+          ..write('id: $id, ')
+          ..write('shiftNumber: $shiftNumber, ')
+          ..write('userId: $userId, ')
+          ..write('vaultId: $vaultId, ')
+          ..write('startTime: $startTime, ')
+          ..write('endTime: $endTime, ')
+          ..write('startingCash: $startingCash, ')
+          ..write('totalSalesCash: $totalSalesCash, ')
+          ..write('totalExpensesCash: $totalExpensesCash, ')
+          ..write('expectedCash: $expectedCash, ')
+          ..write('actualCash: $actualCash, ')
+          ..write('difference: $difference, ')
+          ..write('status: $status, ')
+          ..write('notes: $notes, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $VaultTransfersTable extends VaultTransfers
+    with TableInfo<$VaultTransfersTable, VaultTransfer> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $VaultTransfersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _fromVaultIdMeta = const VerificationMeta(
+    'fromVaultId',
+  );
+  @override
+  late final GeneratedColumn<int> fromVaultId = GeneratedColumn<int>(
+    'from_vault_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES vaults (id)',
+    ),
+  );
+  static const VerificationMeta _toVaultIdMeta = const VerificationMeta(
+    'toVaultId',
+  );
+  @override
+  late final GeneratedColumn<int> toVaultId = GeneratedColumn<int>(
+    'to_vault_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES vaults (id)',
+    ),
+  );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<double> amount = GeneratedColumn<double>(
+    'amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<DateTime> date = GeneratedColumn<DateTime>(
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<int> userId = GeneratedColumn<int>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES users (id)',
+    ),
+  );
+  static const VerificationMeta _notesMeta = const VerificationMeta('notes');
+  @override
+  late final GeneratedColumn<String> notes = GeneratedColumn<String>(
+    'notes',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _statusMeta = const VerificationMeta('status');
+  @override
+  late final GeneratedColumn<String> status = GeneratedColumn<String>(
+    'status',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('completed'),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    fromVaultId,
+    toVaultId,
+    amount,
+    date,
+    userId,
+    notes,
+    status,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'vault_transfers';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<VaultTransfer> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('from_vault_id')) {
+      context.handle(
+        _fromVaultIdMeta,
+        fromVaultId.isAcceptableOrUnknown(
+          data['from_vault_id']!,
+          _fromVaultIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_fromVaultIdMeta);
+    }
+    if (data.containsKey('to_vault_id')) {
+      context.handle(
+        _toVaultIdMeta,
+        toVaultId.isAcceptableOrUnknown(data['to_vault_id']!, _toVaultIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_toVaultIdMeta);
+    }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_amountMeta);
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    }
+    if (data.containsKey('notes')) {
+      context.handle(
+        _notesMeta,
+        notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
+      );
+    }
+    if (data.containsKey('status')) {
+      context.handle(
+        _statusMeta,
+        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  VaultTransfer map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return VaultTransfer(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      fromVaultId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}from_vault_id'],
+      )!,
+      toVaultId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}to_vault_id'],
+      )!,
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}amount'],
+      )!,
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}date'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}user_id'],
+      ),
+      notes: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}notes'],
+      ),
+      status: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}status'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $VaultTransfersTable createAlias(String alias) {
+    return $VaultTransfersTable(attachedDatabase, alias);
+  }
+}
+
+class VaultTransfer extends DataClass implements Insertable<VaultTransfer> {
+  final int id;
+  final int fromVaultId;
+  final int toVaultId;
+  final double amount;
+  final DateTime date;
+  final int? userId;
+  final String? notes;
+  final String status;
+  final DateTime createdAt;
+  const VaultTransfer({
+    required this.id,
+    required this.fromVaultId,
+    required this.toVaultId,
+    required this.amount,
+    required this.date,
+    this.userId,
+    this.notes,
+    required this.status,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['from_vault_id'] = Variable<int>(fromVaultId);
+    map['to_vault_id'] = Variable<int>(toVaultId);
+    map['amount'] = Variable<double>(amount);
+    map['date'] = Variable<DateTime>(date);
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<int>(userId);
+    }
+    if (!nullToAbsent || notes != null) {
+      map['notes'] = Variable<String>(notes);
+    }
+    map['status'] = Variable<String>(status);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  VaultTransfersCompanion toCompanion(bool nullToAbsent) {
+    return VaultTransfersCompanion(
+      id: Value(id),
+      fromVaultId: Value(fromVaultId),
+      toVaultId: Value(toVaultId),
+      amount: Value(amount),
+      date: Value(date),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
+      notes: notes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(notes),
+      status: Value(status),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory VaultTransfer.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return VaultTransfer(
+      id: serializer.fromJson<int>(json['id']),
+      fromVaultId: serializer.fromJson<int>(json['fromVaultId']),
+      toVaultId: serializer.fromJson<int>(json['toVaultId']),
+      amount: serializer.fromJson<double>(json['amount']),
+      date: serializer.fromJson<DateTime>(json['date']),
+      userId: serializer.fromJson<int?>(json['userId']),
+      notes: serializer.fromJson<String?>(json['notes']),
+      status: serializer.fromJson<String>(json['status']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'fromVaultId': serializer.toJson<int>(fromVaultId),
+      'toVaultId': serializer.toJson<int>(toVaultId),
+      'amount': serializer.toJson<double>(amount),
+      'date': serializer.toJson<DateTime>(date),
+      'userId': serializer.toJson<int?>(userId),
+      'notes': serializer.toJson<String?>(notes),
+      'status': serializer.toJson<String>(status),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  VaultTransfer copyWith({
+    int? id,
+    int? fromVaultId,
+    int? toVaultId,
+    double? amount,
+    DateTime? date,
+    Value<int?> userId = const Value.absent(),
+    Value<String?> notes = const Value.absent(),
+    String? status,
+    DateTime? createdAt,
+  }) => VaultTransfer(
+    id: id ?? this.id,
+    fromVaultId: fromVaultId ?? this.fromVaultId,
+    toVaultId: toVaultId ?? this.toVaultId,
+    amount: amount ?? this.amount,
+    date: date ?? this.date,
+    userId: userId.present ? userId.value : this.userId,
+    notes: notes.present ? notes.value : this.notes,
+    status: status ?? this.status,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  VaultTransfer copyWithCompanion(VaultTransfersCompanion data) {
+    return VaultTransfer(
+      id: data.id.present ? data.id.value : this.id,
+      fromVaultId: data.fromVaultId.present
+          ? data.fromVaultId.value
+          : this.fromVaultId,
+      toVaultId: data.toVaultId.present ? data.toVaultId.value : this.toVaultId,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      date: data.date.present ? data.date.value : this.date,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      notes: data.notes.present ? data.notes.value : this.notes,
+      status: data.status.present ? data.status.value : this.status,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VaultTransfer(')
+          ..write('id: $id, ')
+          ..write('fromVaultId: $fromVaultId, ')
+          ..write('toVaultId: $toVaultId, ')
+          ..write('amount: $amount, ')
+          ..write('date: $date, ')
+          ..write('userId: $userId, ')
+          ..write('notes: $notes, ')
+          ..write('status: $status, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    fromVaultId,
+    toVaultId,
+    amount,
+    date,
+    userId,
+    notes,
+    status,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is VaultTransfer &&
+          other.id == this.id &&
+          other.fromVaultId == this.fromVaultId &&
+          other.toVaultId == this.toVaultId &&
+          other.amount == this.amount &&
+          other.date == this.date &&
+          other.userId == this.userId &&
+          other.notes == this.notes &&
+          other.status == this.status &&
+          other.createdAt == this.createdAt);
+}
+
+class VaultTransfersCompanion extends UpdateCompanion<VaultTransfer> {
+  final Value<int> id;
+  final Value<int> fromVaultId;
+  final Value<int> toVaultId;
+  final Value<double> amount;
+  final Value<DateTime> date;
+  final Value<int?> userId;
+  final Value<String?> notes;
+  final Value<String> status;
+  final Value<DateTime> createdAt;
+  const VaultTransfersCompanion({
+    this.id = const Value.absent(),
+    this.fromVaultId = const Value.absent(),
+    this.toVaultId = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.date = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.status = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  VaultTransfersCompanion.insert({
+    this.id = const Value.absent(),
+    required int fromVaultId,
+    required int toVaultId,
+    required double amount,
+    this.date = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.notes = const Value.absent(),
+    this.status = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : fromVaultId = Value(fromVaultId),
+       toVaultId = Value(toVaultId),
+       amount = Value(amount);
+  static Insertable<VaultTransfer> custom({
+    Expression<int>? id,
+    Expression<int>? fromVaultId,
+    Expression<int>? toVaultId,
+    Expression<double>? amount,
+    Expression<DateTime>? date,
+    Expression<int>? userId,
+    Expression<String>? notes,
+    Expression<String>? status,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (fromVaultId != null) 'from_vault_id': fromVaultId,
+      if (toVaultId != null) 'to_vault_id': toVaultId,
+      if (amount != null) 'amount': amount,
+      if (date != null) 'date': date,
+      if (userId != null) 'user_id': userId,
+      if (notes != null) 'notes': notes,
+      if (status != null) 'status': status,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  VaultTransfersCompanion copyWith({
+    Value<int>? id,
+    Value<int>? fromVaultId,
+    Value<int>? toVaultId,
+    Value<double>? amount,
+    Value<DateTime>? date,
+    Value<int?>? userId,
+    Value<String?>? notes,
+    Value<String>? status,
+    Value<DateTime>? createdAt,
+  }) {
+    return VaultTransfersCompanion(
+      id: id ?? this.id,
+      fromVaultId: fromVaultId ?? this.fromVaultId,
+      toVaultId: toVaultId ?? this.toVaultId,
+      amount: amount ?? this.amount,
+      date: date ?? this.date,
+      userId: userId ?? this.userId,
+      notes: notes ?? this.notes,
+      status: status ?? this.status,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (fromVaultId.present) {
+      map['from_vault_id'] = Variable<int>(fromVaultId.value);
+    }
+    if (toVaultId.present) {
+      map['to_vault_id'] = Variable<int>(toVaultId.value);
+    }
+    if (amount.present) {
+      map['amount'] = Variable<double>(amount.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<DateTime>(date.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<int>(userId.value);
+    }
+    if (notes.present) {
+      map['notes'] = Variable<String>(notes.value);
+    }
+    if (status.present) {
+      map['status'] = Variable<String>(status.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VaultTransfersCompanion(')
+          ..write('id: $id, ')
+          ..write('fromVaultId: $fromVaultId, ')
+          ..write('toVaultId: $toVaultId, ')
+          ..write('amount: $amount, ')
+          ..write('date: $date, ')
+          ..write('userId: $userId, ')
+          ..write('notes: $notes, ')
+          ..write('status: $status, ')
+          ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
@@ -20590,7 +23985,7 @@ class PrinterProfile extends DataClass implements Insertable<PrinterProfile> {
   final int id;
   final String name;
 
-  /// اسم الطابعة كما يراه نظام التشغيل / واجهة الطباعة.
+  /// System printer device identifier name as reported by OS print subsystem.
   final String printerName;
   final String paperFormatId;
   final double paperWidthMm;
@@ -21655,21 +25050,21 @@ class $PrintAssignmentsTable extends PrintAssignments
 class PrintAssignment extends DataClass implements Insertable<PrintAssignment> {
   final int id;
 
-  /// نوع المستند — مفتاح ثابت snake_case.
+  /// Document type identifier string (snake_case format).
   final String documentType;
 
-  /// قالب الطباعة المستخدَم (NULL ⇒ استخدم القالب الافتراضي للنوع).
+  /// Associated print template ID (NULL defaults to document type default template).
   final int? printTemplateId;
 
-  /// الطابعة المستخدَمة (NULL ⇒ حلّ تلقائي حسب القدرة/الطابعة الافتراضية).
+  /// Associated physical printer profile ID (NULL defaults to printer capability resolver).
   final int? printerProfileId;
   final int? branchId;
   final int? userId;
 
-  /// عدد النسخ لكل أمر طباعة (>= 1).
+  /// Number of copies per print job (>= 1).
   final int copies;
 
-  /// الطباعة المباشرة دون معاينة.
+  /// Direct silent printing flag bypassing print preview dialog.
   final bool autoPrint;
   final bool isActive;
   final DateTime createdAt;
@@ -22050,6 +25445,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $InventoryCountsTable inventoryCounts = $InventoryCountsTable(
     this,
   );
+  late final $StocktakesTable stocktakes = $StocktakesTable(this);
+  late final $StocktakeItemsTable stocktakeItems = $StocktakeItemsTable(this);
   late final $InvoicesTable invoices = $InvoicesTable(this);
   late final $InvoiceItemsTable invoiceItems = $InvoiceItemsTable(this);
   late final $ReturnsTable returns = $ReturnsTable(this);
@@ -22069,6 +25466,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CashTransactionsTable cashTransactions = $CashTransactionsTable(
     this,
   );
+  late final $VaultsTable vaults = $VaultsTable(this);
+  late final $ShiftsTable shifts = $ShiftsTable(this);
+  late final $VaultTransfersTable vaultTransfers = $VaultTransfersTable(this);
   late final $NotificationsTable notifications = $NotificationsTable(this);
   late final $AuditLogsTable auditLogs = $AuditLogsTable(this);
   late final $AppSettingsTable appSettings = $AppSettingsTable(this);
@@ -22110,6 +25510,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final ExpensesDao expensesDao = ExpensesDao(this as AppDatabase);
   late final ReportsDao reportsDao = ReportsDao(this as AppDatabase);
   late final PurchasesDao purchasesDao = PurchasesDao(this as AppDatabase);
+  late final VaultsDao vaultsDao = VaultsDao(this as AppDatabase);
+  late final StocktakesDao stocktakesDao = StocktakesDao(this as AppDatabase);
+  late final AuditDao auditDao = AuditDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -22129,6 +25532,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     productSerials,
     stockMovements,
     inventoryCounts,
+    stocktakes,
+    stocktakeItems,
     invoices,
     invoiceItems,
     returns,
@@ -22141,6 +25546,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     expenseCategories,
     expenses,
     cashTransactions,
+    vaults,
+    shifts,
+    vaultTransfers,
     notifications,
     auditLogs,
     appSettings,
@@ -22298,6 +25706,24 @@ final class $$BranchesTableReferences
     );
   }
 
+  static MultiTypedResultKey<$StocktakesTable, List<Stocktake>>
+  _stocktakesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.stocktakes,
+    aliasName: $_aliasNameGenerator(db.branches.id, db.stocktakes.branchId),
+  );
+
+  $$StocktakesTableProcessedTableManager get stocktakesRefs {
+    final manager = $$StocktakesTableTableManager(
+      $_db,
+      $_db.stocktakes,
+    ).filter((f) => f.branchId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_stocktakesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<$InvoicesTable, List<Invoice>> _invoicesRefsTable(
     _$AppDatabase db,
   ) => MultiTypedResultKey.fromTable(
@@ -22405,6 +25831,25 @@ final class $$BranchesTableReferences
     final cache = $_typedResult.readTableOrNull(
       _cashTransactionsRefsTable($_db),
     );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$VaultsTable, List<Vault>> _vaultsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.vaults,
+    aliasName: $_aliasNameGenerator(db.branches.id, db.vaults.branchId),
+  );
+
+  $$VaultsTableProcessedTableManager get vaultsRefs {
+    final manager = $$VaultsTableTableManager(
+      $_db,
+      $_db.vaults,
+    ).filter((f) => f.branchId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_vaultsRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -22679,6 +26124,31 @@ class $$BranchesTableFilterComposer
     return f(composer);
   }
 
+  Expression<bool> stocktakesRefs(
+    Expression<bool> Function($$StocktakesTableFilterComposer f) f,
+  ) {
+    final $$StocktakesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stocktakes,
+      getReferencedColumn: (t) => t.branchId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StocktakesTableFilterComposer(
+            $db: $db,
+            $table: $db.stocktakes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<bool> invoicesRefs(
     Expression<bool> Function($$InvoicesTableFilterComposer f) f,
   ) {
@@ -22795,6 +26265,31 @@ class $$BranchesTableFilterComposer
           }) => $$CashTransactionsTableFilterComposer(
             $db: $db,
             $table: $db.cashTransactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> vaultsRefs(
+    Expression<bool> Function($$VaultsTableFilterComposer f) f,
+  ) {
+    final $$VaultsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.vaults,
+      getReferencedColumn: (t) => t.branchId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VaultsTableFilterComposer(
+            $db: $db,
+            $table: $db.vaults,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -23129,6 +26624,31 @@ class $$BranchesTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> stocktakesRefs<T extends Object>(
+    Expression<T> Function($$StocktakesTableAnnotationComposer a) f,
+  ) {
+    final $$StocktakesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stocktakes,
+      getReferencedColumn: (t) => t.branchId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StocktakesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stocktakes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> invoicesRefs<T extends Object>(
     Expression<T> Function($$InvoicesTableAnnotationComposer a) f,
   ) {
@@ -23255,6 +26775,31 @@ class $$BranchesTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> vaultsRefs<T extends Object>(
+    Expression<T> Function($$VaultsTableAnnotationComposer a) f,
+  ) {
+    final $$VaultsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.vaults,
+      getReferencedColumn: (t) => t.branchId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VaultsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.vaults,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> notificationsRefs<T extends Object>(
     Expression<T> Function($$NotificationsTableAnnotationComposer a) f,
   ) {
@@ -23351,11 +26896,13 @@ class $$BranchesTableTableManager
             bool productSerialsRefs,
             bool stockMovementsRefs,
             bool inventoryCountsRefs,
+            bool stocktakesRefs,
             bool invoicesRefs,
             bool purchaseInvoicesRefs,
             bool installmentContractsRefs,
             bool expensesRefs,
             bool cashTransactionsRefs,
+            bool vaultsRefs,
             bool notificationsRefs,
             bool auditLogsRefs,
             bool printAssignmentsRefs,
@@ -23436,11 +26983,13 @@ class $$BranchesTableTableManager
                 productSerialsRefs = false,
                 stockMovementsRefs = false,
                 inventoryCountsRefs = false,
+                stocktakesRefs = false,
                 invoicesRefs = false,
                 purchaseInvoicesRefs = false,
                 installmentContractsRefs = false,
                 expensesRefs = false,
                 cashTransactionsRefs = false,
+                vaultsRefs = false,
                 notificationsRefs = false,
                 auditLogsRefs = false,
                 printAssignmentsRefs = false,
@@ -23454,11 +27003,13 @@ class $$BranchesTableTableManager
                     if (productSerialsRefs) db.productSerials,
                     if (stockMovementsRefs) db.stockMovements,
                     if (inventoryCountsRefs) db.inventoryCounts,
+                    if (stocktakesRefs) db.stocktakes,
                     if (invoicesRefs) db.invoices,
                     if (purchaseInvoicesRefs) db.purchaseInvoices,
                     if (installmentContractsRefs) db.installmentContracts,
                     if (expensesRefs) db.expenses,
                     if (cashTransactionsRefs) db.cashTransactions,
+                    if (vaultsRefs) db.vaults,
                     if (notificationsRefs) db.notifications,
                     if (auditLogsRefs) db.auditLogs,
                     if (printAssignmentsRefs) db.printAssignments,
@@ -23592,6 +27143,27 @@ class $$BranchesTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (stocktakesRefs)
+                        await $_getPrefetchedData<
+                          Branche,
+                          $BranchesTable,
+                          Stocktake
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BranchesTableReferences
+                              ._stocktakesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BranchesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).stocktakesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.branchId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                       if (invoicesRefs)
                         await $_getPrefetchedData<
                           Branche,
@@ -23697,6 +27269,27 @@ class $$BranchesTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (vaultsRefs)
+                        await $_getPrefetchedData<
+                          Branche,
+                          $BranchesTable,
+                          Vault
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BranchesTableReferences
+                              ._vaultsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BranchesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).vaultsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.branchId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                       if (notificationsRefs)
                         await $_getPrefetchedData<
                           Branche,
@@ -23787,11 +27380,13 @@ typedef $$BranchesTableProcessedTableManager =
         bool productSerialsRefs,
         bool stockMovementsRefs,
         bool inventoryCountsRefs,
+        bool stocktakesRefs,
         bool invoicesRefs,
         bool purchaseInvoicesRefs,
         bool installmentContractsRefs,
         bool expensesRefs,
         bool cashTransactionsRefs,
+        bool vaultsRefs,
         bool notificationsRefs,
         bool auditLogsRefs,
         bool printAssignmentsRefs,
@@ -23867,6 +27462,24 @@ final class $$UsersTableReferences
     );
   }
 
+  static MultiTypedResultKey<$StocktakesTable, List<Stocktake>>
+  _stocktakesRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.stocktakes,
+    aliasName: $_aliasNameGenerator(db.users.id, db.stocktakes.createdById),
+  );
+
+  $$StocktakesTableProcessedTableManager get stocktakesRefs {
+    final manager = $$StocktakesTableTableManager(
+      $_db,
+      $_db.stocktakes,
+    ).filter((f) => f.createdById.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_stocktakesRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<
     $InstallmentPaymentsTable,
     List<InstallmentPayment>
@@ -23912,6 +27525,43 @@ final class $$UsersTableReferences
     final cache = $_typedResult.readTableOrNull(
       _cashTransactionsRefsTable($_db),
     );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$ShiftsTable, List<Shift>> _shiftsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.shifts,
+    aliasName: $_aliasNameGenerator(db.users.id, db.shifts.userId),
+  );
+
+  $$ShiftsTableProcessedTableManager get shiftsRefs {
+    final manager = $$ShiftsTableTableManager(
+      $_db,
+      $_db.shifts,
+    ).filter((f) => f.userId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_shiftsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$VaultTransfersTable, List<VaultTransfer>>
+  _vaultTransfersRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.vaultTransfers,
+    aliasName: $_aliasNameGenerator(db.users.id, db.vaultTransfers.userId),
+  );
+
+  $$VaultTransfersTableProcessedTableManager get vaultTransfersRefs {
+    final manager = $$VaultTransfersTableTableManager(
+      $_db,
+      $_db.vaultTransfers,
+    ).filter((f) => f.userId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_vaultTransfersRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -24067,6 +27717,31 @@ class $$UsersTableFilterComposer extends Composer<_$AppDatabase, $UsersTable> {
     return f(composer);
   }
 
+  Expression<bool> stocktakesRefs(
+    Expression<bool> Function($$StocktakesTableFilterComposer f) f,
+  ) {
+    final $$StocktakesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stocktakes,
+      getReferencedColumn: (t) => t.createdById,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StocktakesTableFilterComposer(
+            $db: $db,
+            $table: $db.stocktakes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<bool> installmentPaymentsRefs(
     Expression<bool> Function($$InstallmentPaymentsTableFilterComposer f) f,
   ) {
@@ -24108,6 +27783,56 @@ class $$UsersTableFilterComposer extends Composer<_$AppDatabase, $UsersTable> {
           }) => $$CashTransactionsTableFilterComposer(
             $db: $db,
             $table: $db.cashTransactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> shiftsRefs(
+    Expression<bool> Function($$ShiftsTableFilterComposer f) f,
+  ) {
+    final $$ShiftsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.shifts,
+      getReferencedColumn: (t) => t.userId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ShiftsTableFilterComposer(
+            $db: $db,
+            $table: $db.shifts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> vaultTransfersRefs(
+    Expression<bool> Function($$VaultTransfersTableFilterComposer f) f,
+  ) {
+    final $$VaultTransfersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.vaultTransfers,
+      getReferencedColumn: (t) => t.userId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VaultTransfersTableFilterComposer(
+            $db: $db,
+            $table: $db.vaultTransfers,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -24348,6 +28073,31 @@ class $$UsersTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> stocktakesRefs<T extends Object>(
+    Expression<T> Function($$StocktakesTableAnnotationComposer a) f,
+  ) {
+    final $$StocktakesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stocktakes,
+      getReferencedColumn: (t) => t.createdById,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StocktakesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stocktakes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> installmentPaymentsRefs<T extends Object>(
     Expression<T> Function($$InstallmentPaymentsTableAnnotationComposer a) f,
   ) {
@@ -24390,6 +28140,56 @@ class $$UsersTableAnnotationComposer
           }) => $$CashTransactionsTableAnnotationComposer(
             $db: $db,
             $table: $db.cashTransactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> shiftsRefs<T extends Object>(
+    Expression<T> Function($$ShiftsTableAnnotationComposer a) f,
+  ) {
+    final $$ShiftsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.shifts,
+      getReferencedColumn: (t) => t.userId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ShiftsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.shifts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> vaultTransfersRefs<T extends Object>(
+    Expression<T> Function($$VaultTransfersTableAnnotationComposer a) f,
+  ) {
+    final $$VaultTransfersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.vaultTransfers,
+      getReferencedColumn: (t) => t.userId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VaultTransfersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.vaultTransfers,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -24466,8 +28266,11 @@ class $$UsersTableTableManager
           PrefetchHooks Function({
             bool branchId,
             bool userRolesRefs,
+            bool stocktakesRefs,
             bool installmentPaymentsRefs,
             bool cashTransactionsRefs,
+            bool shiftsRefs,
+            bool vaultTransfersRefs,
             bool auditLogsRefs,
             bool printAssignmentsRefs,
           })
@@ -24549,8 +28352,11 @@ class $$UsersTableTableManager
               ({
                 branchId = false,
                 userRolesRefs = false,
+                stocktakesRefs = false,
                 installmentPaymentsRefs = false,
                 cashTransactionsRefs = false,
+                shiftsRefs = false,
+                vaultTransfersRefs = false,
                 auditLogsRefs = false,
                 printAssignmentsRefs = false,
               }) {
@@ -24558,8 +28364,11 @@ class $$UsersTableTableManager
                   db: db,
                   explicitlyWatchedTables: [
                     if (userRolesRefs) db.userRoles,
+                    if (stocktakesRefs) db.stocktakes,
                     if (installmentPaymentsRefs) db.installmentPayments,
                     if (cashTransactionsRefs) db.cashTransactions,
+                    if (shiftsRefs) db.shifts,
+                    if (vaultTransfersRefs) db.vaultTransfers,
                     if (auditLogsRefs) db.auditLogs,
                     if (printAssignmentsRefs) db.printAssignments,
                   ],
@@ -24614,6 +28423,23 @@ class $$UsersTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (stocktakesRefs)
+                        await $_getPrefetchedData<User, $UsersTable, Stocktake>(
+                          currentTable: table,
+                          referencedTable: $$UsersTableReferences
+                              ._stocktakesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).stocktakesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.createdById == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                       if (installmentPaymentsRefs)
                         await $_getPrefetchedData<
                           User,
@@ -24653,6 +28479,40 @@ class $$UsersTableTableManager
                           referencedItemsForCurrentItem:
                               (item, referencedItems) => referencedItems.where(
                                 (e) => e.employeeId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (shiftsRefs)
+                        await $_getPrefetchedData<User, $UsersTable, Shift>(
+                          currentTable: table,
+                          referencedTable: $$UsersTableReferences
+                              ._shiftsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsersTableReferences(db, table, p0).shiftsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.userId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (vaultTransfersRefs)
+                        await $_getPrefetchedData<
+                          User,
+                          $UsersTable,
+                          VaultTransfer
+                        >(
+                          currentTable: table,
+                          referencedTable: $$UsersTableReferences
+                              ._vaultTransfersRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$UsersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).vaultTransfersRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.userId == item.id,
                               ),
                           typedResults: items,
                         ),
@@ -24717,8 +28577,11 @@ typedef $$UsersTableProcessedTableManager =
       PrefetchHooks Function({
         bool branchId,
         bool userRolesRefs,
+        bool stocktakesRefs,
         bool installmentPaymentsRefs,
         bool cashTransactionsRefs,
+        bool shiftsRefs,
+        bool vaultTransfersRefs,
         bool auditLogsRefs,
         bool printAssignmentsRefs,
       })
@@ -28490,6 +32353,27 @@ final class $$ProductsTableReferences
     );
   }
 
+  static MultiTypedResultKey<$StocktakeItemsTable, List<StocktakeItem>>
+  _stocktakeItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.stocktakeItems,
+    aliasName: $_aliasNameGenerator(
+      db.products.id,
+      db.stocktakeItems.productId,
+    ),
+  );
+
+  $$StocktakeItemsTableProcessedTableManager get stocktakeItemsRefs {
+    final manager = $$StocktakeItemsTableTableManager(
+      $_db,
+      $_db.stocktakeItems,
+    ).filter((f) => f.productId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_stocktakeItemsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<$InvoiceItemsTable, List<InvoiceItem>>
   _invoiceItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
     db.invoiceItems,
@@ -28754,6 +32638,31 @@ class $$ProductsTableFilterComposer
           }) => $$InventoryCountsTableFilterComposer(
             $db: $db,
             $table: $db.inventoryCounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> stocktakeItemsRefs(
+    Expression<bool> Function($$StocktakeItemsTableFilterComposer f) f,
+  ) {
+    final $$StocktakeItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stocktakeItems,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StocktakeItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.stocktakeItems,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -29183,6 +33092,31 @@ class $$ProductsTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> stocktakeItemsRefs<T extends Object>(
+    Expression<T> Function($$StocktakeItemsTableAnnotationComposer a) f,
+  ) {
+    final $$StocktakeItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stocktakeItems,
+      getReferencedColumn: (t) => t.productId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StocktakeItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stocktakeItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> invoiceItemsRefs<T extends Object>(
     Expression<T> Function($$InvoiceItemsTableAnnotationComposer a) f,
   ) {
@@ -29279,6 +33213,7 @@ class $$ProductsTableTableManager
             bool productSerialsRefs,
             bool stockMovementsRefs,
             bool inventoryCountsRefs,
+            bool stocktakeItemsRefs,
             bool invoiceItemsRefs,
             bool returnItemsRefs,
             bool purchaseItemsRefs,
@@ -29383,6 +33318,7 @@ class $$ProductsTableTableManager
                 productSerialsRefs = false,
                 stockMovementsRefs = false,
                 inventoryCountsRefs = false,
+                stocktakeItemsRefs = false,
                 invoiceItemsRefs = false,
                 returnItemsRefs = false,
                 purchaseItemsRefs = false,
@@ -29393,6 +33329,7 @@ class $$ProductsTableTableManager
                     if (productSerialsRefs) db.productSerials,
                     if (stockMovementsRefs) db.stockMovements,
                     if (inventoryCountsRefs) db.inventoryCounts,
+                    if (stocktakeItemsRefs) db.stocktakeItems,
                     if (invoiceItemsRefs) db.invoiceItems,
                     if (returnItemsRefs) db.returnItems,
                     if (purchaseItemsRefs) db.purchaseItems,
@@ -29520,6 +33457,27 @@ class $$ProductsTableTableManager
                               ),
                           typedResults: items,
                         ),
+                      if (stocktakeItemsRefs)
+                        await $_getPrefetchedData<
+                          Product,
+                          $ProductsTable,
+                          StocktakeItem
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ProductsTableReferences
+                              ._stocktakeItemsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ProductsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).stocktakeItemsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.productId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
                       if (invoiceItemsRefs)
                         await $_getPrefetchedData<
                           Product,
@@ -29610,6 +33568,7 @@ typedef $$ProductsTableProcessedTableManager =
         bool productSerialsRefs,
         bool stockMovementsRefs,
         bool inventoryCountsRefs,
+        bool stocktakeItemsRefs,
         bool invoiceItemsRefs,
         bool returnItemsRefs,
         bool purchaseItemsRefs,
@@ -31618,6 +35577,1151 @@ typedef $$InventoryCountsTableProcessedTableManager =
       (InventoryCount, $$InventoryCountsTableReferences),
       InventoryCount,
       PrefetchHooks Function({bool productId, bool branchId})
+    >;
+typedef $$StocktakesTableCreateCompanionBuilder =
+    StocktakesCompanion Function({
+      Value<int> id,
+      required String code,
+      Value<DateTime> date,
+      Value<int?> branchId,
+      Value<String> status,
+      Value<int> totalExpectedQty,
+      Value<int> totalActualQty,
+      Value<int> totalDifferenceQty,
+      Value<double> totalDifferenceValue,
+      Value<int?> createdById,
+      Value<String?> notes,
+      Value<DateTime?> completedAt,
+      Value<DateTime> createdAt,
+    });
+typedef $$StocktakesTableUpdateCompanionBuilder =
+    StocktakesCompanion Function({
+      Value<int> id,
+      Value<String> code,
+      Value<DateTime> date,
+      Value<int?> branchId,
+      Value<String> status,
+      Value<int> totalExpectedQty,
+      Value<int> totalActualQty,
+      Value<int> totalDifferenceQty,
+      Value<double> totalDifferenceValue,
+      Value<int?> createdById,
+      Value<String?> notes,
+      Value<DateTime?> completedAt,
+      Value<DateTime> createdAt,
+    });
+
+final class $$StocktakesTableReferences
+    extends BaseReferences<_$AppDatabase, $StocktakesTable, Stocktake> {
+  $$StocktakesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $BranchesTable _branchIdTable(_$AppDatabase db) =>
+      db.branches.createAlias(
+        $_aliasNameGenerator(db.stocktakes.branchId, db.branches.id),
+      );
+
+  $$BranchesTableProcessedTableManager? get branchId {
+    final $_column = $_itemColumn<int>('branch_id');
+    if ($_column == null) return null;
+    final manager = $$BranchesTableTableManager(
+      $_db,
+      $_db.branches,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_branchIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $UsersTable _createdByIdTable(_$AppDatabase db) =>
+      db.users.createAlias(
+        $_aliasNameGenerator(db.stocktakes.createdById, db.users.id),
+      );
+
+  $$UsersTableProcessedTableManager? get createdById {
+    final $_column = $_itemColumn<int>('created_by_id');
+    if ($_column == null) return null;
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_createdByIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$StocktakeItemsTable, List<StocktakeItem>>
+  _stocktakeItemsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.stocktakeItems,
+    aliasName: $_aliasNameGenerator(
+      db.stocktakes.id,
+      db.stocktakeItems.stocktakeId,
+    ),
+  );
+
+  $$StocktakeItemsTableProcessedTableManager get stocktakeItemsRefs {
+    final manager = $$StocktakeItemsTableTableManager(
+      $_db,
+      $_db.stocktakeItems,
+    ).filter((f) => f.stocktakeId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_stocktakeItemsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$StocktakesTableFilterComposer
+    extends Composer<_$AppDatabase, $StocktakesTable> {
+  $$StocktakesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalExpectedQty => $composableBuilder(
+    column: $table.totalExpectedQty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalActualQty => $composableBuilder(
+    column: $table.totalActualQty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalDifferenceQty => $composableBuilder(
+    column: $table.totalDifferenceQty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get totalDifferenceValue => $composableBuilder(
+    column: $table.totalDifferenceValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$BranchesTableFilterComposer get branchId {
+    final $$BranchesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableFilterComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableFilterComposer get createdById {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.createdById,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> stocktakeItemsRefs(
+    Expression<bool> Function($$StocktakeItemsTableFilterComposer f) f,
+  ) {
+    final $$StocktakeItemsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stocktakeItems,
+      getReferencedColumn: (t) => t.stocktakeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StocktakeItemsTableFilterComposer(
+            $db: $db,
+            $table: $db.stocktakeItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$StocktakesTableOrderingComposer
+    extends Composer<_$AppDatabase, $StocktakesTable> {
+  $$StocktakesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get code => $composableBuilder(
+    column: $table.code,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get totalExpectedQty => $composableBuilder(
+    column: $table.totalExpectedQty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get totalActualQty => $composableBuilder(
+    column: $table.totalActualQty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get totalDifferenceQty => $composableBuilder(
+    column: $table.totalDifferenceQty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get totalDifferenceValue => $composableBuilder(
+    column: $table.totalDifferenceValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$BranchesTableOrderingComposer get branchId {
+    final $$BranchesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableOrderingComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableOrderingComposer get createdById {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.createdById,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StocktakesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StocktakesTable> {
+  $$StocktakesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get code =>
+      $composableBuilder(column: $table.code, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<int> get totalExpectedQty => $composableBuilder(
+    column: $table.totalExpectedQty,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get totalActualQty => $composableBuilder(
+    column: $table.totalActualQty,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get totalDifferenceQty => $composableBuilder(
+    column: $table.totalDifferenceQty,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get totalDifferenceValue => $composableBuilder(
+    column: $table.totalDifferenceValue,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get completedAt => $composableBuilder(
+    column: $table.completedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$BranchesTableAnnotationComposer get branchId {
+    final $$BranchesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableAnnotationComposer get createdById {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.createdById,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> stocktakeItemsRefs<T extends Object>(
+    Expression<T> Function($$StocktakeItemsTableAnnotationComposer a) f,
+  ) {
+    final $$StocktakeItemsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.stocktakeItems,
+      getReferencedColumn: (t) => t.stocktakeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StocktakeItemsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stocktakeItems,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$StocktakesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StocktakesTable,
+          Stocktake,
+          $$StocktakesTableFilterComposer,
+          $$StocktakesTableOrderingComposer,
+          $$StocktakesTableAnnotationComposer,
+          $$StocktakesTableCreateCompanionBuilder,
+          $$StocktakesTableUpdateCompanionBuilder,
+          (Stocktake, $$StocktakesTableReferences),
+          Stocktake,
+          PrefetchHooks Function({
+            bool branchId,
+            bool createdById,
+            bool stocktakeItemsRefs,
+          })
+        > {
+  $$StocktakesTableTableManager(_$AppDatabase db, $StocktakesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StocktakesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StocktakesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StocktakesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> code = const Value.absent(),
+                Value<DateTime> date = const Value.absent(),
+                Value<int?> branchId = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> totalExpectedQty = const Value.absent(),
+                Value<int> totalActualQty = const Value.absent(),
+                Value<int> totalDifferenceQty = const Value.absent(),
+                Value<double> totalDifferenceValue = const Value.absent(),
+                Value<int?> createdById = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => StocktakesCompanion(
+                id: id,
+                code: code,
+                date: date,
+                branchId: branchId,
+                status: status,
+                totalExpectedQty: totalExpectedQty,
+                totalActualQty: totalActualQty,
+                totalDifferenceQty: totalDifferenceQty,
+                totalDifferenceValue: totalDifferenceValue,
+                createdById: createdById,
+                notes: notes,
+                completedAt: completedAt,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String code,
+                Value<DateTime> date = const Value.absent(),
+                Value<int?> branchId = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<int> totalExpectedQty = const Value.absent(),
+                Value<int> totalActualQty = const Value.absent(),
+                Value<int> totalDifferenceQty = const Value.absent(),
+                Value<double> totalDifferenceValue = const Value.absent(),
+                Value<int?> createdById = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime?> completedAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => StocktakesCompanion.insert(
+                id: id,
+                code: code,
+                date: date,
+                branchId: branchId,
+                status: status,
+                totalExpectedQty: totalExpectedQty,
+                totalActualQty: totalActualQty,
+                totalDifferenceQty: totalDifferenceQty,
+                totalDifferenceValue: totalDifferenceValue,
+                createdById: createdById,
+                notes: notes,
+                completedAt: completedAt,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$StocktakesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({
+                branchId = false,
+                createdById = false,
+                stocktakeItemsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (stocktakeItemsRefs) db.stocktakeItems,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (branchId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.branchId,
+                                    referencedTable: $$StocktakesTableReferences
+                                        ._branchIdTable(db),
+                                    referencedColumn:
+                                        $$StocktakesTableReferences
+                                            ._branchIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (createdById) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.createdById,
+                                    referencedTable: $$StocktakesTableReferences
+                                        ._createdByIdTable(db),
+                                    referencedColumn:
+                                        $$StocktakesTableReferences
+                                            ._createdByIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (stocktakeItemsRefs)
+                        await $_getPrefetchedData<
+                          Stocktake,
+                          $StocktakesTable,
+                          StocktakeItem
+                        >(
+                          currentTable: table,
+                          referencedTable: $$StocktakesTableReferences
+                              ._stocktakeItemsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$StocktakesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).stocktakeItemsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.stocktakeId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$StocktakesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StocktakesTable,
+      Stocktake,
+      $$StocktakesTableFilterComposer,
+      $$StocktakesTableOrderingComposer,
+      $$StocktakesTableAnnotationComposer,
+      $$StocktakesTableCreateCompanionBuilder,
+      $$StocktakesTableUpdateCompanionBuilder,
+      (Stocktake, $$StocktakesTableReferences),
+      Stocktake,
+      PrefetchHooks Function({
+        bool branchId,
+        bool createdById,
+        bool stocktakeItemsRefs,
+      })
+    >;
+typedef $$StocktakeItemsTableCreateCompanionBuilder =
+    StocktakeItemsCompanion Function({
+      Value<int> id,
+      required int stocktakeId,
+      required int productId,
+      Value<int> expectedQty,
+      Value<int> actualQty,
+      Value<int> differenceQty,
+      Value<double> costPrice,
+      Value<double> differenceValue,
+    });
+typedef $$StocktakeItemsTableUpdateCompanionBuilder =
+    StocktakeItemsCompanion Function({
+      Value<int> id,
+      Value<int> stocktakeId,
+      Value<int> productId,
+      Value<int> expectedQty,
+      Value<int> actualQty,
+      Value<int> differenceQty,
+      Value<double> costPrice,
+      Value<double> differenceValue,
+    });
+
+final class $$StocktakeItemsTableReferences
+    extends BaseReferences<_$AppDatabase, $StocktakeItemsTable, StocktakeItem> {
+  $$StocktakeItemsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $StocktakesTable _stocktakeIdTable(_$AppDatabase db) =>
+      db.stocktakes.createAlias(
+        $_aliasNameGenerator(db.stocktakeItems.stocktakeId, db.stocktakes.id),
+      );
+
+  $$StocktakesTableProcessedTableManager get stocktakeId {
+    final $_column = $_itemColumn<int>('stocktake_id')!;
+
+    final manager = $$StocktakesTableTableManager(
+      $_db,
+      $_db.stocktakes,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_stocktakeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $ProductsTable _productIdTable(_$AppDatabase db) =>
+      db.products.createAlias(
+        $_aliasNameGenerator(db.stocktakeItems.productId, db.products.id),
+      );
+
+  $$ProductsTableProcessedTableManager get productId {
+    final $_column = $_itemColumn<int>('product_id')!;
+
+    final manager = $$ProductsTableTableManager(
+      $_db,
+      $_db.products,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_productIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$StocktakeItemsTableFilterComposer
+    extends Composer<_$AppDatabase, $StocktakeItemsTable> {
+  $$StocktakeItemsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get expectedQty => $composableBuilder(
+    column: $table.expectedQty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get actualQty => $composableBuilder(
+    column: $table.actualQty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get differenceQty => $composableBuilder(
+    column: $table.differenceQty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get costPrice => $composableBuilder(
+    column: $table.costPrice,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get differenceValue => $composableBuilder(
+    column: $table.differenceValue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$StocktakesTableFilterComposer get stocktakeId {
+    final $$StocktakesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.stocktakeId,
+      referencedTable: $db.stocktakes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StocktakesTableFilterComposer(
+            $db: $db,
+            $table: $db.stocktakes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProductsTableFilterComposer get productId {
+    final $$ProductsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableFilterComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StocktakeItemsTableOrderingComposer
+    extends Composer<_$AppDatabase, $StocktakeItemsTable> {
+  $$StocktakeItemsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get expectedQty => $composableBuilder(
+    column: $table.expectedQty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get actualQty => $composableBuilder(
+    column: $table.actualQty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get differenceQty => $composableBuilder(
+    column: $table.differenceQty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get costPrice => $composableBuilder(
+    column: $table.costPrice,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get differenceValue => $composableBuilder(
+    column: $table.differenceValue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$StocktakesTableOrderingComposer get stocktakeId {
+    final $$StocktakesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.stocktakeId,
+      referencedTable: $db.stocktakes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StocktakesTableOrderingComposer(
+            $db: $db,
+            $table: $db.stocktakes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProductsTableOrderingComposer get productId {
+    final $$ProductsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableOrderingComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StocktakeItemsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StocktakeItemsTable> {
+  $$StocktakeItemsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get expectedQty => $composableBuilder(
+    column: $table.expectedQty,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get actualQty =>
+      $composableBuilder(column: $table.actualQty, builder: (column) => column);
+
+  GeneratedColumn<int> get differenceQty => $composableBuilder(
+    column: $table.differenceQty,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get costPrice =>
+      $composableBuilder(column: $table.costPrice, builder: (column) => column);
+
+  GeneratedColumn<double> get differenceValue => $composableBuilder(
+    column: $table.differenceValue,
+    builder: (column) => column,
+  );
+
+  $$StocktakesTableAnnotationComposer get stocktakeId {
+    final $$StocktakesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.stocktakeId,
+      referencedTable: $db.stocktakes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$StocktakesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.stocktakes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$ProductsTableAnnotationComposer get productId {
+    final $$ProductsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.productId,
+      referencedTable: $db.products,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ProductsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.products,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$StocktakeItemsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StocktakeItemsTable,
+          StocktakeItem,
+          $$StocktakeItemsTableFilterComposer,
+          $$StocktakeItemsTableOrderingComposer,
+          $$StocktakeItemsTableAnnotationComposer,
+          $$StocktakeItemsTableCreateCompanionBuilder,
+          $$StocktakeItemsTableUpdateCompanionBuilder,
+          (StocktakeItem, $$StocktakeItemsTableReferences),
+          StocktakeItem,
+          PrefetchHooks Function({bool stocktakeId, bool productId})
+        > {
+  $$StocktakeItemsTableTableManager(
+    _$AppDatabase db,
+    $StocktakeItemsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StocktakeItemsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StocktakeItemsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StocktakeItemsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> stocktakeId = const Value.absent(),
+                Value<int> productId = const Value.absent(),
+                Value<int> expectedQty = const Value.absent(),
+                Value<int> actualQty = const Value.absent(),
+                Value<int> differenceQty = const Value.absent(),
+                Value<double> costPrice = const Value.absent(),
+                Value<double> differenceValue = const Value.absent(),
+              }) => StocktakeItemsCompanion(
+                id: id,
+                stocktakeId: stocktakeId,
+                productId: productId,
+                expectedQty: expectedQty,
+                actualQty: actualQty,
+                differenceQty: differenceQty,
+                costPrice: costPrice,
+                differenceValue: differenceValue,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int stocktakeId,
+                required int productId,
+                Value<int> expectedQty = const Value.absent(),
+                Value<int> actualQty = const Value.absent(),
+                Value<int> differenceQty = const Value.absent(),
+                Value<double> costPrice = const Value.absent(),
+                Value<double> differenceValue = const Value.absent(),
+              }) => StocktakeItemsCompanion.insert(
+                id: id,
+                stocktakeId: stocktakeId,
+                productId: productId,
+                expectedQty: expectedQty,
+                actualQty: actualQty,
+                differenceQty: differenceQty,
+                costPrice: costPrice,
+                differenceValue: differenceValue,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$StocktakeItemsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({stocktakeId = false, productId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (stocktakeId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.stocktakeId,
+                                referencedTable: $$StocktakeItemsTableReferences
+                                    ._stocktakeIdTable(db),
+                                referencedColumn:
+                                    $$StocktakeItemsTableReferences
+                                        ._stocktakeIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+                    if (productId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.productId,
+                                referencedTable: $$StocktakeItemsTableReferences
+                                    ._productIdTable(db),
+                                referencedColumn:
+                                    $$StocktakeItemsTableReferences
+                                        ._productIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$StocktakeItemsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StocktakeItemsTable,
+      StocktakeItem,
+      $$StocktakeItemsTableFilterComposer,
+      $$StocktakeItemsTableOrderingComposer,
+      $$StocktakeItemsTableAnnotationComposer,
+      $$StocktakeItemsTableCreateCompanionBuilder,
+      $$StocktakeItemsTableUpdateCompanionBuilder,
+      (StocktakeItem, $$StocktakeItemsTableReferences),
+      StocktakeItem,
+      PrefetchHooks Function({bool stocktakeId, bool productId})
     >;
 typedef $$InvoicesTableCreateCompanionBuilder =
     InvoicesCompanion Function({
@@ -38879,6 +43983,7 @@ typedef $$CashTransactionsTableCreateCompanionBuilder =
       Value<double> openingBalance,
       Value<double> closingBalance,
       required double amount,
+      Value<int?> vaultId,
       Value<String?> reference,
       Value<int?> employeeId,
       Value<int?> branchId,
@@ -38891,6 +43996,7 @@ typedef $$CashTransactionsTableUpdateCompanionBuilder =
       Value<double> openingBalance,
       Value<double> closingBalance,
       Value<double> amount,
+      Value<int?> vaultId,
       Value<String?> reference,
       Value<int?> employeeId,
       Value<int?> branchId,
@@ -38975,6 +44081,11 @@ class $$CashTransactionsTableFilterComposer
 
   ColumnFilters<double> get amount => $composableBuilder(
     column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get vaultId => $composableBuilder(
+    column: $table.vaultId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -39069,6 +44180,11 @@ class $$CashTransactionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get vaultId => $composableBuilder(
+    column: $table.vaultId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get reference => $composableBuilder(
     column: $table.reference,
     builder: (column) => ColumnOrderings(column),
@@ -39153,6 +44269,9 @@ class $$CashTransactionsTableAnnotationComposer
 
   GeneratedColumn<double> get amount =>
       $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<int> get vaultId =>
+      $composableBuilder(column: $table.vaultId, builder: (column) => column);
 
   GeneratedColumn<String> get reference =>
       $composableBuilder(column: $table.reference, builder: (column) => column);
@@ -39242,6 +44361,7 @@ class $$CashTransactionsTableTableManager
                 Value<double> openingBalance = const Value.absent(),
                 Value<double> closingBalance = const Value.absent(),
                 Value<double> amount = const Value.absent(),
+                Value<int?> vaultId = const Value.absent(),
                 Value<String?> reference = const Value.absent(),
                 Value<int?> employeeId = const Value.absent(),
                 Value<int?> branchId = const Value.absent(),
@@ -39252,6 +44372,7 @@ class $$CashTransactionsTableTableManager
                 openingBalance: openingBalance,
                 closingBalance: closingBalance,
                 amount: amount,
+                vaultId: vaultId,
                 reference: reference,
                 employeeId: employeeId,
                 branchId: branchId,
@@ -39264,6 +44385,7 @@ class $$CashTransactionsTableTableManager
                 Value<double> openingBalance = const Value.absent(),
                 Value<double> closingBalance = const Value.absent(),
                 required double amount,
+                Value<int?> vaultId = const Value.absent(),
                 Value<String?> reference = const Value.absent(),
                 Value<int?> employeeId = const Value.absent(),
                 Value<int?> branchId = const Value.absent(),
@@ -39274,6 +44396,7 @@ class $$CashTransactionsTableTableManager
                 openingBalance: openingBalance,
                 closingBalance: closingBalance,
                 amount: amount,
+                vaultId: vaultId,
                 reference: reference,
                 employeeId: employeeId,
                 branchId: branchId,
@@ -39362,6 +44485,1694 @@ typedef $$CashTransactionsTableProcessedTableManager =
       (CashTransaction, $$CashTransactionsTableReferences),
       CashTransaction,
       PrefetchHooks Function({bool employeeId, bool branchId})
+    >;
+typedef $$VaultsTableCreateCompanionBuilder =
+    VaultsCompanion Function({
+      Value<int> id,
+      required String name,
+      Value<String> type,
+      Value<String?> accountNumber,
+      Value<double> balance,
+      Value<bool> isDefault,
+      Value<int?> branchId,
+      Value<String> status,
+      Value<DateTime> createdAt,
+      Value<DateTime?> updatedAt,
+      Value<DateTime?> deletedAt,
+    });
+typedef $$VaultsTableUpdateCompanionBuilder =
+    VaultsCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<String> type,
+      Value<String?> accountNumber,
+      Value<double> balance,
+      Value<bool> isDefault,
+      Value<int?> branchId,
+      Value<String> status,
+      Value<DateTime> createdAt,
+      Value<DateTime?> updatedAt,
+      Value<DateTime?> deletedAt,
+    });
+
+final class $$VaultsTableReferences
+    extends BaseReferences<_$AppDatabase, $VaultsTable, Vault> {
+  $$VaultsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $BranchesTable _branchIdTable(_$AppDatabase db) => db.branches
+      .createAlias($_aliasNameGenerator(db.vaults.branchId, db.branches.id));
+
+  $$BranchesTableProcessedTableManager? get branchId {
+    final $_column = $_itemColumn<int>('branch_id');
+    if ($_column == null) return null;
+    final manager = $$BranchesTableTableManager(
+      $_db,
+      $_db.branches,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_branchIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$ShiftsTable, List<Shift>> _shiftsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.shifts,
+    aliasName: $_aliasNameGenerator(db.vaults.id, db.shifts.vaultId),
+  );
+
+  $$ShiftsTableProcessedTableManager get shiftsRefs {
+    final manager = $$ShiftsTableTableManager(
+      $_db,
+      $_db.shifts,
+    ).filter((f) => f.vaultId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_shiftsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$VaultsTableFilterComposer
+    extends Composer<_$AppDatabase, $VaultsTable> {
+  $$VaultsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get accountNumber => $composableBuilder(
+    column: $table.accountNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get balance => $composableBuilder(
+    column: $table.balance,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$BranchesTableFilterComposer get branchId {
+    final $$BranchesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableFilterComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> shiftsRefs(
+    Expression<bool> Function($$ShiftsTableFilterComposer f) f,
+  ) {
+    final $$ShiftsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.shifts,
+      getReferencedColumn: (t) => t.vaultId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ShiftsTableFilterComposer(
+            $db: $db,
+            $table: $db.shifts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$VaultsTableOrderingComposer
+    extends Composer<_$AppDatabase, $VaultsTable> {
+  $$VaultsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get accountNumber => $composableBuilder(
+    column: $table.accountNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get balance => $composableBuilder(
+    column: $table.balance,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDefault => $composableBuilder(
+    column: $table.isDefault,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$BranchesTableOrderingComposer get branchId {
+    final $$BranchesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableOrderingComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$VaultsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $VaultsTable> {
+  $$VaultsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get accountNumber => $composableBuilder(
+    column: $table.accountNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get balance =>
+      $composableBuilder(column: $table.balance, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDefault =>
+      $composableBuilder(column: $table.isDefault, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  $$BranchesTableAnnotationComposer get branchId {
+    final $$BranchesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.branchId,
+      referencedTable: $db.branches,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BranchesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.branches,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> shiftsRefs<T extends Object>(
+    Expression<T> Function($$ShiftsTableAnnotationComposer a) f,
+  ) {
+    final $$ShiftsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.shifts,
+      getReferencedColumn: (t) => t.vaultId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ShiftsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.shifts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$VaultsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $VaultsTable,
+          Vault,
+          $$VaultsTableFilterComposer,
+          $$VaultsTableOrderingComposer,
+          $$VaultsTableAnnotationComposer,
+          $$VaultsTableCreateCompanionBuilder,
+          $$VaultsTableUpdateCompanionBuilder,
+          (Vault, $$VaultsTableReferences),
+          Vault,
+          PrefetchHooks Function({bool branchId, bool shiftsRefs})
+        > {
+  $$VaultsTableTableManager(_$AppDatabase db, $VaultsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$VaultsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$VaultsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$VaultsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<String?> accountNumber = const Value.absent(),
+                Value<double> balance = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
+                Value<int?> branchId = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+              }) => VaultsCompanion(
+                id: id,
+                name: name,
+                type: type,
+                accountNumber: accountNumber,
+                balance: balance,
+                isDefault: isDefault,
+                branchId: branchId,
+                status: status,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                Value<String> type = const Value.absent(),
+                Value<String?> accountNumber = const Value.absent(),
+                Value<double> balance = const Value.absent(),
+                Value<bool> isDefault = const Value.absent(),
+                Value<int?> branchId = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> updatedAt = const Value.absent(),
+                Value<DateTime?> deletedAt = const Value.absent(),
+              }) => VaultsCompanion.insert(
+                id: id,
+                name: name,
+                type: type,
+                accountNumber: accountNumber,
+                balance: balance,
+                isDefault: isDefault,
+                branchId: branchId,
+                status: status,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) =>
+                    (e.readTable(table), $$VaultsTableReferences(db, table, e)),
+              )
+              .toList(),
+          prefetchHooksCallback: ({branchId = false, shiftsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (shiftsRefs) db.shifts],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (branchId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.branchId,
+                                referencedTable: $$VaultsTableReferences
+                                    ._branchIdTable(db),
+                                referencedColumn: $$VaultsTableReferences
+                                    ._branchIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (shiftsRefs)
+                    await $_getPrefetchedData<Vault, $VaultsTable, Shift>(
+                      currentTable: table,
+                      referencedTable: $$VaultsTableReferences._shiftsRefsTable(
+                        db,
+                      ),
+                      managerFromTypedResult: (p0) =>
+                          $$VaultsTableReferences(db, table, p0).shiftsRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where((e) => e.vaultId == item.id),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$VaultsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $VaultsTable,
+      Vault,
+      $$VaultsTableFilterComposer,
+      $$VaultsTableOrderingComposer,
+      $$VaultsTableAnnotationComposer,
+      $$VaultsTableCreateCompanionBuilder,
+      $$VaultsTableUpdateCompanionBuilder,
+      (Vault, $$VaultsTableReferences),
+      Vault,
+      PrefetchHooks Function({bool branchId, bool shiftsRefs})
+    >;
+typedef $$ShiftsTableCreateCompanionBuilder =
+    ShiftsCompanion Function({
+      Value<int> id,
+      required String shiftNumber,
+      Value<int?> userId,
+      Value<int?> vaultId,
+      Value<DateTime> startTime,
+      Value<DateTime?> endTime,
+      Value<double> startingCash,
+      Value<double> totalSalesCash,
+      Value<double> totalExpensesCash,
+      Value<double> expectedCash,
+      Value<double?> actualCash,
+      Value<double?> difference,
+      Value<String> status,
+      Value<String?> notes,
+      Value<DateTime> createdAt,
+    });
+typedef $$ShiftsTableUpdateCompanionBuilder =
+    ShiftsCompanion Function({
+      Value<int> id,
+      Value<String> shiftNumber,
+      Value<int?> userId,
+      Value<int?> vaultId,
+      Value<DateTime> startTime,
+      Value<DateTime?> endTime,
+      Value<double> startingCash,
+      Value<double> totalSalesCash,
+      Value<double> totalExpensesCash,
+      Value<double> expectedCash,
+      Value<double?> actualCash,
+      Value<double?> difference,
+      Value<String> status,
+      Value<String?> notes,
+      Value<DateTime> createdAt,
+    });
+
+final class $$ShiftsTableReferences
+    extends BaseReferences<_$AppDatabase, $ShiftsTable, Shift> {
+  $$ShiftsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $UsersTable _userIdTable(_$AppDatabase db) =>
+      db.users.createAlias($_aliasNameGenerator(db.shifts.userId, db.users.id));
+
+  $$UsersTableProcessedTableManager? get userId {
+    final $_column = $_itemColumn<int>('user_id');
+    if ($_column == null) return null;
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_userIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $VaultsTable _vaultIdTable(_$AppDatabase db) => db.vaults.createAlias(
+    $_aliasNameGenerator(db.shifts.vaultId, db.vaults.id),
+  );
+
+  $$VaultsTableProcessedTableManager? get vaultId {
+    final $_column = $_itemColumn<int>('vault_id');
+    if ($_column == null) return null;
+    final manager = $$VaultsTableTableManager(
+      $_db,
+      $_db.vaults,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_vaultIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ShiftsTableFilterComposer
+    extends Composer<_$AppDatabase, $ShiftsTable> {
+  $$ShiftsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get shiftNumber => $composableBuilder(
+    column: $table.shiftNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get startTime => $composableBuilder(
+    column: $table.startTime,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get endTime => $composableBuilder(
+    column: $table.endTime,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get startingCash => $composableBuilder(
+    column: $table.startingCash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get totalSalesCash => $composableBuilder(
+    column: $table.totalSalesCash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get totalExpensesCash => $composableBuilder(
+    column: $table.totalExpensesCash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get expectedCash => $composableBuilder(
+    column: $table.expectedCash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get actualCash => $composableBuilder(
+    column: $table.actualCash,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get difference => $composableBuilder(
+    column: $table.difference,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$UsersTableFilterComposer get userId {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$VaultsTableFilterComposer get vaultId {
+    final $$VaultsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.vaultId,
+      referencedTable: $db.vaults,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VaultsTableFilterComposer(
+            $db: $db,
+            $table: $db.vaults,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ShiftsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ShiftsTable> {
+  $$ShiftsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get shiftNumber => $composableBuilder(
+    column: $table.shiftNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get startTime => $composableBuilder(
+    column: $table.startTime,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get endTime => $composableBuilder(
+    column: $table.endTime,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get startingCash => $composableBuilder(
+    column: $table.startingCash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get totalSalesCash => $composableBuilder(
+    column: $table.totalSalesCash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get totalExpensesCash => $composableBuilder(
+    column: $table.totalExpensesCash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get expectedCash => $composableBuilder(
+    column: $table.expectedCash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get actualCash => $composableBuilder(
+    column: $table.actualCash,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get difference => $composableBuilder(
+    column: $table.difference,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$UsersTableOrderingComposer get userId {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$VaultsTableOrderingComposer get vaultId {
+    final $$VaultsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.vaultId,
+      referencedTable: $db.vaults,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VaultsTableOrderingComposer(
+            $db: $db,
+            $table: $db.vaults,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ShiftsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ShiftsTable> {
+  $$ShiftsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get shiftNumber => $composableBuilder(
+    column: $table.shiftNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get startTime =>
+      $composableBuilder(column: $table.startTime, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get endTime =>
+      $composableBuilder(column: $table.endTime, builder: (column) => column);
+
+  GeneratedColumn<double> get startingCash => $composableBuilder(
+    column: $table.startingCash,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get totalSalesCash => $composableBuilder(
+    column: $table.totalSalesCash,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get totalExpensesCash => $composableBuilder(
+    column: $table.totalExpensesCash,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get expectedCash => $composableBuilder(
+    column: $table.expectedCash,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get actualCash => $composableBuilder(
+    column: $table.actualCash,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get difference => $composableBuilder(
+    column: $table.difference,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$UsersTableAnnotationComposer get userId {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$VaultsTableAnnotationComposer get vaultId {
+    final $$VaultsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.vaultId,
+      referencedTable: $db.vaults,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VaultsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.vaults,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ShiftsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ShiftsTable,
+          Shift,
+          $$ShiftsTableFilterComposer,
+          $$ShiftsTableOrderingComposer,
+          $$ShiftsTableAnnotationComposer,
+          $$ShiftsTableCreateCompanionBuilder,
+          $$ShiftsTableUpdateCompanionBuilder,
+          (Shift, $$ShiftsTableReferences),
+          Shift,
+          PrefetchHooks Function({bool userId, bool vaultId})
+        > {
+  $$ShiftsTableTableManager(_$AppDatabase db, $ShiftsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ShiftsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ShiftsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ShiftsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> shiftNumber = const Value.absent(),
+                Value<int?> userId = const Value.absent(),
+                Value<int?> vaultId = const Value.absent(),
+                Value<DateTime> startTime = const Value.absent(),
+                Value<DateTime?> endTime = const Value.absent(),
+                Value<double> startingCash = const Value.absent(),
+                Value<double> totalSalesCash = const Value.absent(),
+                Value<double> totalExpensesCash = const Value.absent(),
+                Value<double> expectedCash = const Value.absent(),
+                Value<double?> actualCash = const Value.absent(),
+                Value<double?> difference = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => ShiftsCompanion(
+                id: id,
+                shiftNumber: shiftNumber,
+                userId: userId,
+                vaultId: vaultId,
+                startTime: startTime,
+                endTime: endTime,
+                startingCash: startingCash,
+                totalSalesCash: totalSalesCash,
+                totalExpensesCash: totalExpensesCash,
+                expectedCash: expectedCash,
+                actualCash: actualCash,
+                difference: difference,
+                status: status,
+                notes: notes,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String shiftNumber,
+                Value<int?> userId = const Value.absent(),
+                Value<int?> vaultId = const Value.absent(),
+                Value<DateTime> startTime = const Value.absent(),
+                Value<DateTime?> endTime = const Value.absent(),
+                Value<double> startingCash = const Value.absent(),
+                Value<double> totalSalesCash = const Value.absent(),
+                Value<double> totalExpensesCash = const Value.absent(),
+                Value<double> expectedCash = const Value.absent(),
+                Value<double?> actualCash = const Value.absent(),
+                Value<double?> difference = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => ShiftsCompanion.insert(
+                id: id,
+                shiftNumber: shiftNumber,
+                userId: userId,
+                vaultId: vaultId,
+                startTime: startTime,
+                endTime: endTime,
+                startingCash: startingCash,
+                totalSalesCash: totalSalesCash,
+                totalExpensesCash: totalExpensesCash,
+                expectedCash: expectedCash,
+                actualCash: actualCash,
+                difference: difference,
+                status: status,
+                notes: notes,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) =>
+                    (e.readTable(table), $$ShiftsTableReferences(db, table, e)),
+              )
+              .toList(),
+          prefetchHooksCallback: ({userId = false, vaultId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (userId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.userId,
+                                referencedTable: $$ShiftsTableReferences
+                                    ._userIdTable(db),
+                                referencedColumn: $$ShiftsTableReferences
+                                    ._userIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+                    if (vaultId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.vaultId,
+                                referencedTable: $$ShiftsTableReferences
+                                    ._vaultIdTable(db),
+                                referencedColumn: $$ShiftsTableReferences
+                                    ._vaultIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ShiftsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ShiftsTable,
+      Shift,
+      $$ShiftsTableFilterComposer,
+      $$ShiftsTableOrderingComposer,
+      $$ShiftsTableAnnotationComposer,
+      $$ShiftsTableCreateCompanionBuilder,
+      $$ShiftsTableUpdateCompanionBuilder,
+      (Shift, $$ShiftsTableReferences),
+      Shift,
+      PrefetchHooks Function({bool userId, bool vaultId})
+    >;
+typedef $$VaultTransfersTableCreateCompanionBuilder =
+    VaultTransfersCompanion Function({
+      Value<int> id,
+      required int fromVaultId,
+      required int toVaultId,
+      required double amount,
+      Value<DateTime> date,
+      Value<int?> userId,
+      Value<String?> notes,
+      Value<String> status,
+      Value<DateTime> createdAt,
+    });
+typedef $$VaultTransfersTableUpdateCompanionBuilder =
+    VaultTransfersCompanion Function({
+      Value<int> id,
+      Value<int> fromVaultId,
+      Value<int> toVaultId,
+      Value<double> amount,
+      Value<DateTime> date,
+      Value<int?> userId,
+      Value<String?> notes,
+      Value<String> status,
+      Value<DateTime> createdAt,
+    });
+
+final class $$VaultTransfersTableReferences
+    extends BaseReferences<_$AppDatabase, $VaultTransfersTable, VaultTransfer> {
+  $$VaultTransfersTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $VaultsTable _fromVaultIdTable(_$AppDatabase db) =>
+      db.vaults.createAlias(
+        $_aliasNameGenerator(db.vaultTransfers.fromVaultId, db.vaults.id),
+      );
+
+  $$VaultsTableProcessedTableManager get fromVaultId {
+    final $_column = $_itemColumn<int>('from_vault_id')!;
+
+    final manager = $$VaultsTableTableManager(
+      $_db,
+      $_db.vaults,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_fromVaultIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $VaultsTable _toVaultIdTable(_$AppDatabase db) =>
+      db.vaults.createAlias(
+        $_aliasNameGenerator(db.vaultTransfers.toVaultId, db.vaults.id),
+      );
+
+  $$VaultsTableProcessedTableManager get toVaultId {
+    final $_column = $_itemColumn<int>('to_vault_id')!;
+
+    final manager = $$VaultsTableTableManager(
+      $_db,
+      $_db.vaults,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_toVaultIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $UsersTable _userIdTable(_$AppDatabase db) => db.users.createAlias(
+    $_aliasNameGenerator(db.vaultTransfers.userId, db.users.id),
+  );
+
+  $$UsersTableProcessedTableManager? get userId {
+    final $_column = $_itemColumn<int>('user_id');
+    if ($_column == null) return null;
+    final manager = $$UsersTableTableManager(
+      $_db,
+      $_db.users,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_userIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$VaultTransfersTableFilterComposer
+    extends Composer<_$AppDatabase, $VaultTransfersTable> {
+  $$VaultTransfersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$VaultsTableFilterComposer get fromVaultId {
+    final $$VaultsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.fromVaultId,
+      referencedTable: $db.vaults,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VaultsTableFilterComposer(
+            $db: $db,
+            $table: $db.vaults,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$VaultsTableFilterComposer get toVaultId {
+    final $$VaultsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.toVaultId,
+      referencedTable: $db.vaults,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VaultsTableFilterComposer(
+            $db: $db,
+            $table: $db.vaults,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableFilterComposer get userId {
+    final $$UsersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableFilterComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$VaultTransfersTableOrderingComposer
+    extends Composer<_$AppDatabase, $VaultTransfersTable> {
+  $$VaultTransfersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get date => $composableBuilder(
+    column: $table.date,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get notes => $composableBuilder(
+    column: $table.notes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get status => $composableBuilder(
+    column: $table.status,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$VaultsTableOrderingComposer get fromVaultId {
+    final $$VaultsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.fromVaultId,
+      referencedTable: $db.vaults,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VaultsTableOrderingComposer(
+            $db: $db,
+            $table: $db.vaults,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$VaultsTableOrderingComposer get toVaultId {
+    final $$VaultsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.toVaultId,
+      referencedTable: $db.vaults,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VaultsTableOrderingComposer(
+            $db: $db,
+            $table: $db.vaults,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableOrderingComposer get userId {
+    final $$UsersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableOrderingComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$VaultTransfersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $VaultTransfersTable> {
+  $$VaultTransfersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<double> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get date =>
+      $composableBuilder(column: $table.date, builder: (column) => column);
+
+  GeneratedColumn<String> get notes =>
+      $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get status =>
+      $composableBuilder(column: $table.status, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$VaultsTableAnnotationComposer get fromVaultId {
+    final $$VaultsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.fromVaultId,
+      referencedTable: $db.vaults,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VaultsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.vaults,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$VaultsTableAnnotationComposer get toVaultId {
+    final $$VaultsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.toVaultId,
+      referencedTable: $db.vaults,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$VaultsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.vaults,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$UsersTableAnnotationComposer get userId {
+    final $$UsersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.userId,
+      referencedTable: $db.users,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$UsersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.users,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$VaultTransfersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $VaultTransfersTable,
+          VaultTransfer,
+          $$VaultTransfersTableFilterComposer,
+          $$VaultTransfersTableOrderingComposer,
+          $$VaultTransfersTableAnnotationComposer,
+          $$VaultTransfersTableCreateCompanionBuilder,
+          $$VaultTransfersTableUpdateCompanionBuilder,
+          (VaultTransfer, $$VaultTransfersTableReferences),
+          VaultTransfer,
+          PrefetchHooks Function({
+            bool fromVaultId,
+            bool toVaultId,
+            bool userId,
+          })
+        > {
+  $$VaultTransfersTableTableManager(
+    _$AppDatabase db,
+    $VaultTransfersTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$VaultTransfersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$VaultTransfersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$VaultTransfersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> fromVaultId = const Value.absent(),
+                Value<int> toVaultId = const Value.absent(),
+                Value<double> amount = const Value.absent(),
+                Value<DateTime> date = const Value.absent(),
+                Value<int?> userId = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => VaultTransfersCompanion(
+                id: id,
+                fromVaultId: fromVaultId,
+                toVaultId: toVaultId,
+                amount: amount,
+                date: date,
+                userId: userId,
+                notes: notes,
+                status: status,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int fromVaultId,
+                required int toVaultId,
+                required double amount,
+                Value<DateTime> date = const Value.absent(),
+                Value<int?> userId = const Value.absent(),
+                Value<String?> notes = const Value.absent(),
+                Value<String> status = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => VaultTransfersCompanion.insert(
+                id: id,
+                fromVaultId: fromVaultId,
+                toVaultId: toVaultId,
+                amount: amount,
+                date: date,
+                userId: userId,
+                notes: notes,
+                status: status,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$VaultTransfersTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback:
+              ({fromVaultId = false, toVaultId = false, userId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (fromVaultId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.fromVaultId,
+                                    referencedTable:
+                                        $$VaultTransfersTableReferences
+                                            ._fromVaultIdTable(db),
+                                    referencedColumn:
+                                        $$VaultTransfersTableReferences
+                                            ._fromVaultIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (toVaultId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.toVaultId,
+                                    referencedTable:
+                                        $$VaultTransfersTableReferences
+                                            ._toVaultIdTable(db),
+                                    referencedColumn:
+                                        $$VaultTransfersTableReferences
+                                            ._toVaultIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (userId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.userId,
+                                    referencedTable:
+                                        $$VaultTransfersTableReferences
+                                            ._userIdTable(db),
+                                    referencedColumn:
+                                        $$VaultTransfersTableReferences
+                                            ._userIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
+                  },
+                );
+              },
+        ),
+      );
+}
+
+typedef $$VaultTransfersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $VaultTransfersTable,
+      VaultTransfer,
+      $$VaultTransfersTableFilterComposer,
+      $$VaultTransfersTableOrderingComposer,
+      $$VaultTransfersTableAnnotationComposer,
+      $$VaultTransfersTableCreateCompanionBuilder,
+      $$VaultTransfersTableUpdateCompanionBuilder,
+      (VaultTransfer, $$VaultTransfersTableReferences),
+      VaultTransfer,
+      PrefetchHooks Function({bool fromVaultId, bool toVaultId, bool userId})
     >;
 typedef $$NotificationsTableCreateCompanionBuilder =
     NotificationsCompanion Function({
@@ -43668,6 +50479,10 @@ class $AppDatabaseManager {
       $$StockMovementsTableTableManager(_db, _db.stockMovements);
   $$InventoryCountsTableTableManager get inventoryCounts =>
       $$InventoryCountsTableTableManager(_db, _db.inventoryCounts);
+  $$StocktakesTableTableManager get stocktakes =>
+      $$StocktakesTableTableManager(_db, _db.stocktakes);
+  $$StocktakeItemsTableTableManager get stocktakeItems =>
+      $$StocktakeItemsTableTableManager(_db, _db.stocktakeItems);
   $$InvoicesTableTableManager get invoices =>
       $$InvoicesTableTableManager(_db, _db.invoices);
   $$InvoiceItemsTableTableManager get invoiceItems =>
@@ -43692,6 +50507,12 @@ class $AppDatabaseManager {
       $$ExpensesTableTableManager(_db, _db.expenses);
   $$CashTransactionsTableTableManager get cashTransactions =>
       $$CashTransactionsTableTableManager(_db, _db.cashTransactions);
+  $$VaultsTableTableManager get vaults =>
+      $$VaultsTableTableManager(_db, _db.vaults);
+  $$ShiftsTableTableManager get shifts =>
+      $$ShiftsTableTableManager(_db, _db.shifts);
+  $$VaultTransfersTableTableManager get vaultTransfers =>
+      $$VaultTransfersTableTableManager(_db, _db.vaultTransfers);
   $$NotificationsTableTableManager get notifications =>
       $$NotificationsTableTableManager(_db, _db.notifications);
   $$AuditLogsTableTableManager get auditLogs =>

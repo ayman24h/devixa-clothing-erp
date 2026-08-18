@@ -1,6 +1,8 @@
-import 'dart:io';
+import 'dart:convert';
+import 'dart:io' as io;
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as path;
@@ -8,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
+import '../../../../shared/widgets/safe_image.dart';
 import '../../domain/entities/settings_entities.dart';
 import '../providers/settings_providers.dart';
 import 'settings_common.dart';
@@ -67,20 +70,38 @@ class _CompanyTabState extends ConsumerState<CompanyTab> {
       final result = await FilePicker.pickFiles(
         type: FileType.image,
         allowMultiple: false,
+        withData: kIsWeb,
       );
       if (result == null || result.files.isEmpty) return;
 
-      final pickedPath = result.files.single.path;
-      if (pickedPath == null || pickedPath.isEmpty) return;
+      if (kIsWeb) {
+        final fileBytes = result.files.single.bytes;
+        if (fileBytes != null) {
+          final ext = result.files.single.extension ?? 'png';
+          final base64String = base64Encode(fileBytes);
+          setState(() {
+            _logoPath = 'data:image/$ext;base64,$base64String';
+          });
+        }
+      } else {
+        final pickedPath = result.files.single.path;
+        if (pickedPath == null || pickedPath.isEmpty) return;
 
-      final appDir = await getApplicationDocumentsDirectory();
-      final ext = path.extension(pickedPath);
-      final fileName = 'company_logo_${DateTime.now().millisecondsSinceEpoch}$ext';
-      final savedFile = await File(pickedPath).copy('${appDir.path}/$fileName');
-
-      setState(() {
-        _logoPath = savedFile.path;
-      });
+        try {
+          final appDir = await getApplicationDocumentsDirectory();
+          final ext = path.extension(pickedPath);
+          final fileName = 'company_logo_${DateTime.now().millisecondsSinceEpoch}$ext';
+          final targetPath = path.join(appDir.path, fileName);
+          final savedFile = await io.File(pickedPath).copy(targetPath);
+          setState(() {
+            _logoPath = savedFile.path;
+          });
+        } catch (_) {
+          setState(() {
+            _logoPath = pickedPath;
+          });
+        }
+      }
     } catch (e) {
       _snack('تعذر اختيار الصورة: $e', AppColors.danger);
     }
@@ -93,22 +114,13 @@ class _CompanyTabState extends ConsumerState<CompanyTab> {
   }
 
   Widget _buildLogoPreview() {
-    if (_logoPath != null && _logoPath!.trim().isNotEmpty) {
-      final file = File(_logoPath!);
-      if (file.existsSync()) {
-        return Image.file(
-          file,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => Image.asset(
-            'assets/images/app_icon.png',
-            fit: BoxFit.cover,
-          ),
-        );
-      }
-    }
-    return Image.asset(
-      'assets/images/app_icon.png',
+    return SafeImage(
+      path: _logoPath ?? '',
       fit: BoxFit.cover,
+      fallbackWidget: Image.asset(
+        'assets/images/app_icon.png',
+        fit: BoxFit.cover,
+      ),
     );
   }
 

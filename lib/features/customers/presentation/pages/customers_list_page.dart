@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
+import '../../../../shared/responsive_utils.dart';
 import '../../../../shared/widgets/app_scaffold.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../domain/entities/customer.dart';
@@ -36,64 +37,71 @@ class CustomersListPage extends ConsumerWidget {
         ),
         const SizedBox(width: 8),
       ],
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // شريط البحث و الفلاتر
-            Row(
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final isMobileLayout = constraints.maxWidth < Breakpoints.mobileMaxWidth;
+
+          return Padding(
+            padding: EdgeInsets.all(isMobileLayout ? 12 : 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: TextField(
-                    decoration: const InputDecoration(
-                      hintText: 'بحث بالاسم، الهاتف، الرقم القومي، الكود...',
-                      prefixIcon: Icon(Icons.search),
-                      isDense: true,
+                // شريط البحث و الفلاتر
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        decoration: const InputDecoration(
+                          hintText: 'بحث بالاسم، الهاتف، الرقم القومي، الكود...',
+                          prefixIcon: Icon(Icons.search),
+                          isDense: true,
+                        ),
+                        onChanged: notifier.setSearch,
+                      ),
                     ),
-                    onChanged: notifier.setSearch,
+                    const SizedBox(width: 12),
+                    IconButton.filledTonal(
+                      tooltip: 'تحديث',
+                      onPressed: () => ref.invalidate(customersListProvider),
+                      icon: const Icon(Icons.refresh),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _statusChip(notifier, filter.status, null, 'الكل'),
+                    _statusChip(notifier, filter.status, 'active', 'نشط'),
+                    _statusChip(notifier, filter.status, 'inactive', 'غير نشط'),
+                    _statusChip(notifier, filter.status, 'archived', 'مؤرشف'),
+                    FilterChip(
+                      label: const Text('عليه متأخرات'),
+                      selected: filter.onlyOverdue,
+                      onSelected: (_) => notifier.toggleOverdue(),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Expanded(
+                  child: asyncList.when(
+                    loading: () =>
+                        const Center(child: CircularProgressIndicator()),
+                    error: (e, _) => Center(child: Text('خطأ: $e')),
+                    data: (list) => list.isEmpty
+                        ? const EmptyState(
+                            message: 'لا يوجد عملاء',
+                            icon: Icons.people_outline)
+                        : isMobileLayout
+                            ? _CustomersMobileCards(list: list)
+                            : Card(child: _CustomersTable(list: list)),
                   ),
                 ),
-                const SizedBox(width: 12),
-                IconButton.filledTonal(
-                  tooltip: 'تحديث',
-                  onPressed: () => ref.invalidate(customersListProvider),
-                  icon: const Icon(Icons.refresh),
-                ),
               ],
             ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              children: [
-                _statusChip(notifier, filter.status, null, 'الكل'),
-                _statusChip(notifier, filter.status, 'active', 'نشط'),
-                _statusChip(notifier, filter.status, 'inactive', 'غير نشط'),
-                _statusChip(notifier, filter.status, 'archived', 'مؤرشف'),
-                FilterChip(
-                  label: const Text('عليه متأخرات'),
-                  selected: filter.onlyOverdue,
-                  onSelected: (_) => notifier.toggleOverdue(),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Expanded(
-              child: Card(
-                child: asyncList.when(
-                  loading: () =>
-                      const Center(child: CircularProgressIndicator()),
-                  error: (e, _) => Center(child: Text('خطأ: $e')),
-                  data: (list) => list.isEmpty
-                      ? const EmptyState(
-                          message: 'لا يوجد عملاء',
-                          icon: Icons.people_outline)
-                      : _CustomersTable(list: list),
-                ),
-              ),
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
@@ -104,6 +112,116 @@ class CustomersListPage extends ConsumerWidget {
       label: Text(label),
       selected: current == value,
       onSelected: (_) => notifier.setStatus(value),
+    );
+  }
+}
+
+class _CustomersMobileCards extends ConsumerWidget {
+  const _CustomersMobileCards({required this.list});
+  final List<CustomerListEntry> list;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return ListView.builder(
+      itemCount: list.length,
+      itemBuilder: (context, index) {
+        final c = list[index];
+        final badge = customerStatusBadge(c.status);
+
+        return Card(
+          margin: const EdgeInsets.only(bottom: 12),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        c.fullName,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: badge.color.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        badge.label,
+                        style: TextStyle(color: badge.color, fontSize: 11, fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'كود: ${c.code} • هاتف: ${c.phone}',
+                  style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+                ),
+                if (c.nationalId != null && c.nationalId!.isNotEmpty)
+                  Text(
+                    'الرقم القومي: ${c.nationalId}',
+                    style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                  ),
+                const Divider(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'عقود نشطة: ${c.activeContracts}',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                        Text(
+                          'المتبقي: ${Formatters.currency(c.remaining)}',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: c.remaining > 0 ? AppColors.danger : AppColors.textSecondary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: () => context.push('/customers/${c.id}'),
+                          icon: const Icon(Icons.visibility_outlined, size: 16),
+                          label: const Text('الملف'),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        IconButton(
+                          tooltip: 'تعديل',
+                          icon: const Icon(Icons.edit_outlined, size: 18),
+                          onPressed: () async {
+                            await context.push('/customers/${c.id}/edit');
+                            ref.invalidate(customersListProvider);
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

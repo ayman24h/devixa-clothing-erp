@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/app_initializer.dart';
 import '../../../../database/app_database.dart';
+import '../../../../database/daos/reports_dao.dart';
+export '../../../../database/daos/reports_dao.dart';
 import '../../data/repository_impl/reports_repository_impl.dart';
 import '../../domain/entities/report_entities.dart';
 import '../../domain/repositories/reports_repository.dart';
@@ -131,4 +133,27 @@ final bestEmployeesProvider =
     success: (d) => d,
     failure: (f) => throw Exception(f.message),
   );
+});
+
+final topProfitableProductsProvider =
+    FutureProvider.autoDispose<List<TopProfitableProductRow>>((ref) async {
+  final db = sl<AppDatabase>();
+  final filter = ref.watch(reportsFilterProvider);
+  return db.reportsDao.topProfitableProducts(
+    dateFrom: filter.dateFrom,
+    dateTo: filter.dateTo,
+    limit: 15,
+  );
+});
+
+final deadStockProductsProvider =
+    FutureProvider.autoDispose<List<DeadStockProductRow>>((ref) async {
+  final db = sl<AppDatabase>();
+  return db.reportsDao.deadStockProducts(daysThreshold: 60);
+});
+
+final lowStockProductsProvider =
+    FutureProvider.autoDispose<List<LowStockProductRow>>((ref) async {
+  final db = sl<AppDatabase>();
+  return db.reportsDao.lowStockProducts();
 });

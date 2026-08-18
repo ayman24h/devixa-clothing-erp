@@ -1,6 +1,5 @@
-import 'dart:io';
-
 import 'package:device_info_plus/device_info_plus.dart';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Unique hardware device identifier service for binding software license to physical machine.
@@ -14,19 +13,24 @@ class DeviceIdService {
   static Future<String> getDeviceId() async {
     final deviceInfo = DeviceInfoPlugin();
 
-    if (Platform.isAndroid) {
+    if (kIsWeb) {
+      final webInfo = await deviceInfo.webBrowserInfo;
+      return 'web_${webInfo.userAgent?.hashCode ?? 'browser'}';
+    }
+
+    if (defaultTargetPlatform == TargetPlatform.android) {
       final androidInfo = await deviceInfo.androidInfo;
       return 'android_${androidInfo.id}_${androidInfo.model}';
-    } else if (Platform.isIOS) {
+    } else if (defaultTargetPlatform == TargetPlatform.iOS) {
       final iosInfo = await deviceInfo.iosInfo;
       return 'ios_${iosInfo.identifierForVendor ?? 'unknown'}';
-    } else if (Platform.isWindows) {
+    } else if (defaultTargetPlatform == TargetPlatform.windows) {
       final windowsInfo = await deviceInfo.windowsInfo;
       return 'windows_${windowsInfo.deviceId}';
-    } else if (Platform.isMacOS) {
+    } else if (defaultTargetPlatform == TargetPlatform.macOS) {
       final macInfo = await deviceInfo.macOsInfo;
       return 'mac_${macInfo.systemGUID}';
-    } else if (Platform.isLinux) {
+    } else if (defaultTargetPlatform == TargetPlatform.linux) {
       final linuxInfo = await deviceInfo.linuxInfo;
       return 'linux_${linuxInfo.machineId ?? 'unknown'}';
     }
@@ -66,4 +70,3 @@ class DeviceIdService {
     await prefs.remove(_deviceIdKey);
   }
 }
-

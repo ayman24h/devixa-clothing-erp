@@ -11,35 +11,43 @@ class ManageLookupsDialog extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 640, maxHeight: 560),
-        child: DefaultTabController(
-          length: 2,
-          child: Column(
-            children: [
-              const TabBar(tabs: [
-                Tab(text: 'التصنيفات'),
-                Tab(text: 'الماركات'),
-              ]),
-              Expanded(
-                child: TabBarView(children: [
-                  _LookupTab(isCategory: true),
-                  _LookupTab(isCategory: false),
-                ]),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(8),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('إغلاق'),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isMobile = constraints.maxWidth < 600;
+          return ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: isMobile ? constraints.maxWidth * 0.94 : 640,
+              maxHeight: 560,
+            ),
+            child: DefaultTabController(
+              length: 2,
+              child: Column(
+                children: [
+                  const TabBar(tabs: [
+                    Tab(text: 'التصنيفات'),
+                    Tab(text: 'الماركات'),
+                  ]),
+                  Expanded(
+                    child: TabBarView(children: [
+                      _LookupTab(isCategory: true),
+                      _LookupTab(isCategory: false),
+                    ]),
                   ),
-                ),
+                  Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: TextButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: const Text('إغلاق'),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
   }

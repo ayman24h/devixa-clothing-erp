@@ -19,8 +19,8 @@ class PosState {
     this.isInstallment = false,
     this.discount = 0,
     this.downPayment = 0,
-    this.installmentCount = 6,
-    this.installmentPercentage = 15,
+    this.installmentCount = 1,
+    this.installmentPercentage = 0,
   });
 
   final List<CartLine> lines;
@@ -38,6 +38,22 @@ class PosState {
     final t = subtotal - discount;
     return t < 0 ? 0 : t;
   }
+
+  /// إجمالي سعر الشراء لكافة الأصناف في السلة
+  double get totalPurchasePrice =>
+      lines.fold(0.0, (a, b) => a + b.purchasePrice);
+
+  /// الحد الأدنى لسعر البيع بعد الخصم (سعر الشراء + 10% هامش ربح كحد أدنى)
+  double get minSellingPrice =>
+      totalPurchasePrice > 0 ? (totalPurchasePrice * 1.10) : 0.0;
+
+  /// أقصى خصم مسموح به بحيث لا يقل إجمالي البيع عن الحد الأدنى
+  double get maxAllowedDiscount =>
+      (subtotal - minSellingPrice).clamp(0.0, subtotal);
+
+  /// هل الخصم المدخل يتجاوز الحد المسموح به؟
+  bool get isDiscountExceeded =>
+      totalPurchasePrice > 0 && discount > (maxAllowedDiscount + 0.001);
 
   double get remaining => isInstallment ? (total - downPayment) : 0;
   double get monthly =>

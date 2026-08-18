@@ -132,6 +132,7 @@ class ContractEntry extends Equatable {
 
 class InvoiceEntry extends Equatable {
   const InvoiceEntry({
+    required this.id,
     required this.invoiceNumber,
     required this.date,
     required this.type,
@@ -140,6 +141,7 @@ class InvoiceEntry extends Equatable {
     required this.status,
     required this.employee,
   });
+  final int id;
   final String invoiceNumber;
   final DateTime date;
   final String type;
@@ -148,7 +150,7 @@ class InvoiceEntry extends Equatable {
   final String status;
   final String employee;
   @override
-  List<Object?> get props => [invoiceNumber];
+  List<Object?> get props => [id, invoiceNumber];
 }
 
 class PaymentEntry extends Equatable {

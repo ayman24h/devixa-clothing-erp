@@ -1,11 +1,10 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/permissions/app_permissions.dart';
+import '../../../../shared/widgets/safe_image.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
 
 /// الشريط الجانبي الأيمن (قائمة الوحدات) — أبيض مع نص أسود، مع تصفية حسب الصلاحيات.
@@ -27,13 +26,14 @@ class AppSidebar extends ConsumerWidget {
     (Icons.point_of_sale_outlined, 'المبيعات', AppPermissions.salesView),
     (Icons.receipt_long_outlined, 'الفواتير', AppPermissions.invoicesView),
     (Icons.assignment_return_outlined, 'المرتجعات', AppPermissions.returnsView),
-    (Icons.calendar_month_outlined, 'الأقساط', AppPermissions.installmentsView),
+    (Icons.account_balance_wallet_outlined, 'المديونيات والآجل', AppPermissions.installmentsView),
     (Icons.people_outline, 'العملاء', AppPermissions.customersView),
     (Icons.inventory_2_outlined, 'المنتجات', AppPermissions.productsView),
     (Icons.warehouse_outlined, 'المخزون', AppPermissions.inventoryView),
     (Icons.local_shipping_outlined, 'الموردون', AppPermissions.suppliersView),
     (Icons.shopping_bag_outlined, 'المشتريات', AppPermissions.purchasesView),
     (Icons.money_off_outlined, 'المصروفات', AppPermissions.expensesView),
+    (Icons.account_balance_outlined, 'الخزائن والورديات', AppPermissions.vaultsView),
     (Icons.bar_chart_outlined, 'التقارير', AppPermissions.reportsView),
     (Icons.settings_outlined, 'الإعدادات', AppPermissions.settingsView),
   ];
@@ -42,13 +42,15 @@ class AppSidebar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final settingsAsync = ref.watch(appSettingsProvider);
+    final isAdmin = AppPermissions.isAdmin(permissions);
+
     // تصفية العناصر حسب الصلاحيات
     final visibleItems = <int>[];
     for (var i = 0; i < items.length; i++) {
       final hasPermission =
           permissions.isEmpty ||
-          permissions.contains(items[i].$3) ||
-          AppPermissions.isAdmin(permissions);
+          isAdmin ||
+          permissions.contains(items[i].$3);
       final shouldAlwaysShow = i == 2 || i == 9; // الفواتير والمشتريات
       if (hasPermission || shouldAlwaysShow) {
         visibleItems.add(i);
@@ -105,27 +107,13 @@ class AppSidebar extends ConsumerWidget {
                       color: Colors.white,
                     ),
                     child: ClipOval(
-                      child: Builder(
-                        builder: (context) {
-                          final logoPath = settingsAsync.value?.logo;
-                          if (logoPath != null && logoPath.trim().isNotEmpty) {
-                            final logoFile = File(logoPath);
-                            if (logoFile.existsSync()) {
-                              return Image.file(
-                                logoFile,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, _, _) => Image.asset(
-                                  'assets/images/app_icon.png',
-                                  fit: BoxFit.cover,
-                                ),
-                              );
-                            }
-                          }
-                          return Image.asset(
-                            'assets/images/app_icon.png',
-                            fit: BoxFit.cover,
-                          );
-                        },
+                      child: SafeImage(
+                        path: settingsAsync.value?.logo ?? '',
+                        fit: BoxFit.cover,
+                        fallbackWidget: Image.asset(
+                          'assets/images/app_icon.png',
+                          fit: BoxFit.cover,
+                        ),
                       ),
                     ),
                   ),
@@ -271,7 +259,8 @@ class AppSidebar extends ConsumerWidget {
                                 ),
                               ),
                             ),
-                            if (selected)
+                            if (selected) ...[
+                              const SizedBox(width: 8),
                               Container(
                                 width: 6,
                                 height: 6,
@@ -280,6 +269,7 @@ class AppSidebar extends ConsumerWidget {
                                   color: AppColors.primary,
                                 ),
                               ),
+                            ],
                           ],
                         ),
                       ),

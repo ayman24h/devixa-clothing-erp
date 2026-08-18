@@ -241,6 +241,7 @@ class _PurchaseInvoicePageState extends ConsumerState<PurchaseInvoicePage> {
                                       width: 380,
                                       child: DropdownButtonFormField<String>(
                                         value: _paymentMethod,
+                                        isExpanded: true,
                                         decoration: const InputDecoration(
                                           labelText: 'طريقة الدفع',
                                           isDense: true,
@@ -262,6 +263,7 @@ class _PurchaseInvoicePageState extends ConsumerState<PurchaseInvoicePage> {
                                       child: suppliers.maybeWhen(
                                         data: (sups) => DropdownButtonFormField<int?>(
                                           value: _selectedSupplierId,
+                                          isExpanded: true,
                                           decoration: const InputDecoration(
                                             labelText: 'المورد',
                                             isDense: true,
@@ -271,7 +273,7 @@ class _PurchaseInvoicePageState extends ConsumerState<PurchaseInvoicePage> {
                                             const DropdownMenuItem<int?>(value: null, child: Text('اختر المورد...')),
                                             ...sups.map((s) => DropdownMenuItem<int?>(
                                                   value: s.id,
-                                                  child: Text(s.name),
+                                                  child: Text(s.name, overflow: TextOverflow.ellipsis),
                                                 )),
                                           ],
                                           onChanged: widget.isCreate
@@ -318,6 +320,7 @@ class _PurchaseInvoicePageState extends ConsumerState<PurchaseInvoicePage> {
                                           width: 320,
                                           child: DropdownButtonFormField<int?>(
                                             value: _selectedProductId,
+                                            isExpanded: true,
                                             decoration: const InputDecoration(
                                               labelText: 'اختر المنتج لإضافته',
                                               isDense: true,
@@ -325,7 +328,7 @@ class _PurchaseInvoicePageState extends ConsumerState<PurchaseInvoicePage> {
                                             items: prods.map((p) {
                                               return DropdownMenuItem<int?>(
                                                 value: p.id,
-                                                child: Text('${p.name} (${p.code})'),
+                                                child: Text('${p.name} (${p.code})', overflow: TextOverflow.ellipsis),
                                               );
                                             }).toList(),
                                             onChanged: (v) {

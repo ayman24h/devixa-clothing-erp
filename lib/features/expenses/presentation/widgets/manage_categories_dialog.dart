@@ -11,31 +11,39 @@ class ManageCategoriesDialog extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480, maxHeight: 480),
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  const Icon(Icons.category_outlined, color: AppColors.primary),
-                  const SizedBox(width: 8),
-                  const Text('تصنيفات المصروفات',
-                      style: TextStyle(
-                          fontSize: 18, fontWeight: FontWeight.bold)),
-                  const Spacer(),
-                  IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                ],
-              ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isMobile = constraints.maxWidth < 600;
+          return ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: isMobile ? constraints.maxWidth * 0.92 : 480,
+              maxHeight: 480,
             ),
-            const Divider(height: 1),
-            Expanded(child: _CategoriesTab(ref: ref)),
-          ],
-        ),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.category_outlined, color: AppColors.primary),
+                      const SizedBox(width: 8),
+                      const Text('تصنيفات المصروفات',
+                          style: TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.bold)),
+                      const Spacer(),
+                      IconButton(
+                        icon: const Icon(Icons.close),
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ],
+                  ),
+                ),
+                const Divider(height: 1),
+                Expanded(child: _CategoriesTab(ref: ref)),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

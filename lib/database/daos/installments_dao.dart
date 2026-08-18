@@ -227,14 +227,36 @@ class InstallmentsDao extends DatabaseAccessor<AppDatabase>
       final remainingBalance = all.fold<double>(
           0, (a, i) => a + (i.amount - i.paidAmount));
       final anyUnpaid = all.any((i) => i.status != 'paid');
+      final newRemaining = (remainingBalance < 0 ? 0 : remainingBalance).toDouble();
+
       await (db.update(db.installmentContracts)
             ..where((c) => c.id.equals(contractId)))
           .write(InstallmentContractsCompanion(
-        remainingAmount: Value(remainingBalance < 0 ? 0 : remainingBalance),
+        remainingAmount: Value(newRemaining),
         status: Value(anyUnpaid
             ? ContractStatus.active.value
             : ContractStatus.completed.value),
       ));
+
+      // تحديث الفاتورة المرتبطة إن وجدت
+      final contractRow = await (select(db.installmentContracts)
+            ..where((c) => c.id.equals(contractId)))
+          .getSingleOrNull();
+      if (contractRow != null && contractRow.invoiceId != null) {
+        final inv = await (select(db.invoices)
+              ..where((i) => i.id.equals(contractRow.invoiceId!)))
+            .getSingleOrNull();
+        if (inv != null) {
+          final newPaid = inv.paid + amount;
+          await (db.update(db.invoices)
+                ..where((i) => i.id.equals(inv.id)))
+              .write(InvoicesCompanion(
+            paid: Value(newPaid),
+            remaining: Value(newRemaining),
+            updatedAt: Value(now),
+          ));
+        }
+      }
 
       // الخزينة.
       await db.into(db.cashTransactions).insert(

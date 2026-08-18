@@ -27,6 +27,13 @@ class CustomerProfilePage extends ConsumerWidget {
     return AppScaffold(
       selectedIndex: 5,
       title: 'ملف العميل',
+      actions: [
+        IconButton(
+          tooltip: 'تحديث',
+          icon: const Icon(Icons.refresh),
+          onPressed: () => ref.invalidate(customerProfileProvider(customerId)),
+        ),
+      ],
       body: asyncProfile.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text('خطأ: $e')),
@@ -59,7 +66,11 @@ class _Profile extends ConsumerWidget {
               (i) => StatementInvoiceRow(
                 invoiceNumber: i.invoiceNumber,
                 date: Formatters.date(i.date),
-                type: i.type == 'installment' ? 'تقسيط' : 'كاش',
+                type: (i.type == 'installment' ||
+                        i.type == 'credit' ||
+                        i.type == 'deferred')
+                    ? 'آجل'
+                    : 'نقدي',
                 total: Formatters.currency(i.total),
                 remaining: Formatters.currency(i.remaining),
               ),
@@ -78,7 +89,7 @@ class _Profile extends ConsumerWidget {
       ),
       context: context,
       appSettings: settings,
-      destination: PrintDestination.directPrint,
+      destination: PrintDestination.preview,
     );
     if (context.mounted && !result.success) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -212,20 +223,14 @@ class _Profile extends ConsumerWidget {
                   AppColors.success,
                 ),
                 _sumCard(
-                  'المتبقي',
+                  'المتبقي على العميل',
                   Formatters.currency(s.remaining),
-                  AppColors.danger,
-                ),
-                _sumCard('عقود نشطة', '${s.activeContracts}', AppColors.info),
-                _sumCard(
-                  'عقود مكتملة',
-                  '${s.completedContracts}',
-                  AppColors.accent,
+                  s.remaining > 0 ? AppColors.danger : AppColors.textSecondary,
                 ),
                 _sumCard(
-                  'أقساط متأخرة',
-                  '${s.overdueInstallments}',
-                  AppColors.warning,
+                  'حسابات آجلة نشطة',
+                  '${s.activeContracts}',
+                  AppColors.info,
                 ),
                 _sumCard(
                   'آخر دفعة',
@@ -241,7 +246,7 @@ class _Profile extends ConsumerWidget {
               tabAlignment: TabAlignment.start,
               labelColor: AppColors.primary,
               tabs: [
-                Tab(text: 'عقود التقسيط'),
+                Tab(text: 'حسابات الآجل'),
                 Tab(text: 'الفواتير'),
                 Tab(text: 'سجل الدفعات'),
               ],
@@ -249,7 +254,11 @@ class _Profile extends ConsumerWidget {
             SizedBox(
               height: 360,
               child: TabBarView(
-                children: [_contractsTab(), _invoicesTab(), _paymentsTab()],
+                children: [
+                  _contractsTab(),
+                  _invoicesTab(context),
+                  _paymentsTab(),
+                ],
               ),
             ),
           ],
@@ -300,21 +309,20 @@ class _Profile extends ConsumerWidget {
   Widget _contractsTab() {
     if (profile.contracts.isEmpty) {
       return const EmptyState(
-        message: 'لا توجد عقود تقسيط',
-        icon: Icons.description_outlined,
+        message: 'لا توجد حسابات آجل',
+        icon: Icons.account_balance_wallet_outlined,
       );
     }
     return ListView(
       children: [
         SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
           child: DataTable(
             columns: const [
-              DataColumn(label: Text('رقم العقد')),
+              DataColumn(label: Text('رقم الحساب/العقد')),
               DataColumn(label: Text('الفاتورة')),
-              DataColumn(label: Text('القسط الشهري')),
+              DataColumn(label: Text('المدفوع مقدماً')),
               DataColumn(label: Text('المتبقي')),
-              DataColumn(label: Text('أقساط متبقية')),
-              DataColumn(label: Text('الاستحقاق القادم')),
               DataColumn(label: Text('الحالة')),
             ],
             rows: profile.contracts
@@ -323,17 +331,23 @@ class _Profile extends ConsumerWidget {
                     cells: [
                       DataCell(Text(ct.contractNumber)),
                       DataCell(Text(ct.invoiceNumber ?? '-')),
-                      DataCell(Text(Formatters.currency(ct.monthlyAmount))),
-                      DataCell(Text(Formatters.currency(ct.remainingAmount))),
-                      DataCell(Text('${ct.remainingInstallments}')),
+                      DataCell(Text(Formatters.currency(ct.downPayment))),
                       DataCell(
                         Text(
-                          ct.nextDueDate == null
-                              ? '-'
-                              : Formatters.date(ct.nextDueDate!),
+                          Formatters.currency(ct.remainingAmount),
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: ct.remainingAmount > 0
+                                ? AppColors.danger
+                                : AppColors.success,
+                          ),
                         ),
                       ),
-                      DataCell(Text(ct.status)),
+                      DataCell(
+                        Text(ct.status == 'completed'
+                            ? 'مسدد بالكامل'
+                            : (ct.status == 'active' ? 'نشط' : ct.status)),
+                      ),
                     ],
                   ),
                 )
@@ -344,7 +358,7 @@ class _Profile extends ConsumerWidget {
     );
   }
 
-  Widget _invoicesTab() {
+  Widget _invoicesTab(BuildContext context) {
     if (profile.invoices.isEmpty) {
       return const EmptyState(
         message: 'لا توجد فواتير',
@@ -354,6 +368,7 @@ class _Profile extends ConsumerWidget {
     return ListView(
       children: [
         SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
           child: DataTable(
             columns: const [
               DataColumn(label: Text('رقم الفاتورة')),
@@ -362,6 +377,7 @@ class _Profile extends ConsumerWidget {
               DataColumn(label: Text('الإجمالي')),
               DataColumn(label: Text('المتبقي')),
               DataColumn(label: Text('الموظف')),
+              DataColumn(label: Text('عرض')),
             ],
             rows: profile.invoices
                 .map(
@@ -369,10 +385,33 @@ class _Profile extends ConsumerWidget {
                     cells: [
                       DataCell(Text(i.invoiceNumber)),
                       DataCell(Text(Formatters.date(i.date))),
-                      DataCell(Text(i.type == 'installment' ? 'تقسيط' : 'كاش')),
+                      DataCell(Text(
+                        (i.type == 'installment' ||
+                                i.type == 'credit' ||
+                                i.type == 'deferred')
+                            ? 'آجل'
+                            : 'نقدي',
+                      )),
                       DataCell(Text(Formatters.currency(i.total))),
-                      DataCell(Text(Formatters.currency(i.remaining))),
+                      DataCell(
+                        Text(
+                          Formatters.currency(i.remaining),
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: i.remaining > 0
+                                ? AppColors.danger
+                                : AppColors.success,
+                          ),
+                        ),
+                      ),
                       DataCell(Text(i.employee)),
+                      DataCell(
+                        IconButton(
+                          icon: const Icon(Icons.open_in_new, size: 18),
+                          tooltip: 'عرض الفاتورة',
+                          onPressed: () => context.push('/invoices/${i.id}'),
+                        ),
+                      ),
                     ],
                   ),
                 )
@@ -393,6 +432,7 @@ class _Profile extends ConsumerWidget {
     return ListView(
       children: [
         SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
           child: DataTable(
             columns: const [
               DataColumn(label: Text('الإيصال')),

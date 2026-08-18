@@ -107,3 +107,33 @@ class InventoryCounts extends Table {
   IntColumn get branchId => integer().nullable().references(Branches, #id)();
 }
 
+/// Stocktake sessions header table schema.
+class Stocktakes extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get code => text().withLength(min: 1, max: 40)();
+  DateTimeColumn get date => dateTime().withDefault(currentDateAndTime)();
+  IntColumn get branchId => integer().nullable().references(Branches, #id)();
+  // Status: draft | completed | cancelled
+  TextColumn get status => text().withDefault(const Constant('draft'))();
+  IntColumn get totalExpectedQty => integer().withDefault(const Constant(0))();
+  IntColumn get totalActualQty => integer().withDefault(const Constant(0))();
+  IntColumn get totalDifferenceQty => integer().withDefault(const Constant(0))();
+  RealColumn get totalDifferenceValue => real().withDefault(const Constant(0))();
+  IntColumn get createdById => integer().nullable().references(Users, #id)();
+  TextColumn get notes => text().nullable()();
+  DateTimeColumn get completedAt => dateTime().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+}
+
+/// Stocktake detailed items table schema.
+class StocktakeItems extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get stocktakeId => integer().references(Stocktakes, #id)();
+  IntColumn get productId => integer().references(Products, #id)();
+  IntColumn get expectedQty => integer().withDefault(const Constant(0))();
+  IntColumn get actualQty => integer().withDefault(const Constant(0))();
+  IntColumn get differenceQty => integer().withDefault(const Constant(0))();
+  RealColumn get costPrice => real().withDefault(const Constant(0))();
+  RealColumn get differenceValue => real().withDefault(const Constant(0))();
+}
+

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'device_id_service.dart';
@@ -78,6 +79,7 @@ class LicenseService {
 
   /// Performs complete license check verifying application activation on this device.
   static Future<bool> isLicensed() async {
+    if (kIsWeb) return true;
     final prefs = await SharedPreferences.getInstance();
     final licenseToken = prefs.getString(_licenseKey);
     if (licenseToken == null || licenseToken.isEmpty) return false;

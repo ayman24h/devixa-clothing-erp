@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/app_initializer.dart';
+import '../../../../core/services/audit_service.dart';
 import '../../../../core/services/first_run_service.dart';
 import '../../../../database/app_database.dart';
 import '../../data/repository_impl/auth_repository_impl.dart';
@@ -68,16 +69,41 @@ class AuthController extends Notifier<AuthState> {
     return result.when(
       success: (user) {
         state = state.copyWith(user: user, isLoading: false);
+        AuditService.log(
+          action: 'تسجيل دخول للنظام',
+          module: 'المستخدمون',
+          userId: user.id,
+          branchId: user.branchId,
+          affectedRecord: 'User #${user.id} (${user.username})',
+          newValue: 'تسجيل دخول ناجح',
+        );
         return true;
       },
       failure: (failure) {
         state = state.copyWith(isLoading: false, error: failure.message);
+        AuditService.log(
+          action: 'محاولة تسجيل دخول فاشلة',
+          module: 'المستخدمون',
+          affectedRecord: 'Username: $username',
+          newValue: failure.message,
+        );
         return false;
       },
     );
   }
 
   void logout() {
+    final u = state.user;
+    if (u != null) {
+      AuditService.log(
+        action: 'تسجيل خروج من النظام',
+        module: 'المستخدمون',
+        userId: u.id,
+        branchId: u.branchId,
+        affectedRecord: 'User #${u.id} (${u.username})',
+        newValue: 'تسجيل خروج',
+      );
+    }
     state = const AuthState();
   }
 }

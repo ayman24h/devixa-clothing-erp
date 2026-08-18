@@ -69,7 +69,9 @@ class SettingsRepositoryImpl implements SettingsRepository {
       }
       return const Success(true);
     } catch (e) {
-      return Error(DatabaseFailure('Failed to update application settings: $e'));
+      return Error(
+        DatabaseFailure('Failed to update application settings: $e'),
+      );
     }
   }
 
@@ -79,7 +81,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
   Future<Result<List<PrintTemplateEntity>>> getPrintTemplates() async {
     try {
       final rows = await _dao.allPrintTemplates();
-      return Success(rows.map((row) => _toPrintTemplateEntity(row)).toList());
+      return Success(rows.map(_toPrintTemplateEntity).toList());
     } catch (e) {
       return Error(DatabaseFailure('Failed to load print templates: $e'));
     }
@@ -125,7 +127,9 @@ class SettingsRepositoryImpl implements SettingsRepository {
   Future<Result<bool>> updatePrintTemplate(PrintTemplateEntity template) async {
     try {
       if (template.id == null) {
-        return const Error(ValidationFailure('Template ID is required for update'));
+        return const Error(
+          ValidationFailure('Template ID is required for update'),
+        );
       }
       await _dao.updatePrintTemplate(
         template.id!,
@@ -179,7 +183,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
   Future<Result<List<BarcodeTemplateEntity>>> getBarcodeTemplates() async {
     try {
       final rows = await _dao.allBarcodeTemplates();
-      return Success(rows.map((row) => _toBarcodeTemplateEntity(row)).toList());
+      return Success(rows.map(_toBarcodeTemplateEntity).toList());
     } catch (e) {
       return Error(DatabaseFailure('Failed to load barcode templates: $e'));
     }
@@ -191,7 +195,7 @@ class SettingsRepositoryImpl implements SettingsRepository {
   ) async {
     try {
       final rows = await _dao.barcodeTemplatesForPrint(printTemplateId);
-      return Success(rows.map((row) => _toBarcodeTemplateEntity(row)).toList());
+      return Success(rows.map(_toBarcodeTemplateEntity).toList());
     } catch (e) {
       return Error(DatabaseFailure('Failed to load barcode template: $e'));
     }
@@ -228,7 +232,9 @@ class SettingsRepositoryImpl implements SettingsRepository {
   ) async {
     try {
       if (template.id == null) {
-        return const Error(ValidationFailure('Barcode template ID required for update'));
+        return const Error(
+          ValidationFailure('Barcode template ID required for update'),
+        );
       }
       await _dao.updateBarcodeTemplate(
         template.id!,
@@ -362,8 +368,6 @@ class SettingsRepositoryImpl implements SettingsRepository {
     );
   }
 
-
-
   BackupEntity _toBackupEntity(db.Backup row) {
     return BackupEntity(
       id: row.id,
@@ -375,4 +379,75 @@ class SettingsRepositoryImpl implements SettingsRepository {
       status: row.status,
     );
   }
+}
+
+// ---- Mappers ----
+
+AppSettingsEntity _toSettingsEntity(db.AppSetting row) {
+  return AppSettingsEntity(
+    id: row.id,
+    companyName: AppConstants.companyDisplayName(row.companyName),
+    logo: row.logo,
+    phone: row.phone,
+    address: row.address,
+    commercialRegister: row.commercialRegister,
+    currency: row.currency,
+    theme: row.theme,
+    backupPath: row.backupPath,
+    autoBackup: row.autoBackup,
+    language: row.language,
+  );
+}
+
+PrintTemplateEntity _toPrintTemplateEntity(db.PrintTemplate row) {
+  return PrintTemplateEntity(
+    id: row.id,
+    name: row.name,
+    templateKey: row.templateKey,
+    documentType: row.documentType,
+    paperSize: row.paperSize,
+    customWidth: row.customWidth,
+    customHeight: row.customHeight,
+    margin: row.margin,
+    isActive: row.isActive,
+    isDefault: row.isDefault,
+    settings: row.settings,
+    createdBy: row.createdBy,
+    updatedBy: row.updatedBy,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  );
+}
+
+BarcodeTemplateEntity _toBarcodeTemplateEntity(db.BarcodeTemplate row) {
+  return BarcodeTemplateEntity(
+    id: row.id,
+    printTemplateId: row.printTemplateId,
+    name: row.name,
+    width: row.width,
+    height: row.height,
+    barcodeType: row.barcodeType,
+    fontSize: row.fontSize,
+    margin: row.margin,
+    showProductName: row.showProductName,
+    showBarcodeNumber: row.showBarcodeNumber,
+    showPrice: row.showPrice,
+    isActive: row.isActive,
+    createdBy: row.createdBy,
+    updatedBy: row.updatedBy,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  );
+}
+
+BackupEntity _toBackupEntity(db.Backup row) {
+  return BackupEntity(
+    id: row.id,
+    name: row.name,
+    path: row.path,
+    size: row.size,
+    createdBy: row.createdBy,
+    createdAt: row.createdAt,
+    status: row.status,
+  );
 }

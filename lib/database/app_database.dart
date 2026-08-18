@@ -1,9 +1,9 @@
-import 'dart:io';
-
 import 'package:drift/drift.dart';
-import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+
+import 'connection/connection.dart';
 
 import '../core/services/first_run_service.dart';
 import '../core/constants/db_constants.dart';
@@ -25,6 +25,9 @@ import 'daos/products_dao.dart';
 import 'daos/serials_dao.dart';
 import 'daos/settings_dao.dart';
 import 'daos/users_dao.dart';
+import 'daos/vaults_dao.dart';
+import 'daos/stocktakes_dao.dart';
+import 'daos/audit_dao.dart';
 import 'tables/auth_tables.dart';
 import 'tables/crm_tables.dart';
 import 'tables/finance_tables.dart';
@@ -51,7 +54,7 @@ part 'app_database.g.dart';
     Customers, Suppliers,
     // Inventory
     Categories, Brands, Products, ProductSerials, StockMovements,
-    InventoryCounts,
+    InventoryCounts, Stocktakes, StocktakeItems,
     // Sales
     Invoices, InvoiceItems, Returns, ReturnItems,
     // Purchases
@@ -59,7 +62,7 @@ part 'app_database.g.dart';
     // Installments
     InstallmentContracts, Installments, InstallmentPayments,
     // Finance
-    ExpenseCategories, Expenses, CashTransactions,
+    ExpenseCategories, Expenses, CashTransactions, Vaults, Shifts, VaultTransfers,
     // System
     Notifications, AuditLogs, AppSettings, Backups, SystemLogs,
     // Settings
@@ -67,13 +70,16 @@ part 'app_database.g.dart';
     // Printing
     PrinterProfiles, PrintAssignments,
   ],
-  daos: [UsersDao, CustomersDao, ProductsDao, SerialsDao, DashboardDao,
-        InventoryDao, SalesDao, InstallmentsDao, InvoicesDao, SettingsDao,
-        PrinterProfilesDao, PrintTemplatesDao, PrintAssignmentsDao,
-        ReturnsDao, SuppliersDao, ExpensesDao, ReportsDao, PurchasesDao],
+  daos: [
+    UsersDao, CustomersDao, ProductsDao, SerialsDao, DashboardDao,
+    InventoryDao, SalesDao, InstallmentsDao, InvoicesDao, SettingsDao,
+    PrinterProfilesDao, PrintTemplatesDao, PrintAssignmentsDao,
+    ReturnsDao, SuppliersDao, ExpensesDao, ReportsDao, PurchasesDao,
+    VaultsDao, StocktakesDao, AuditDao,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(_openConnection());
+  AppDatabase() : super(openConnection());
 
   /// Constructor for testing (in-memory SQLite database executor).
   AppDatabase.forTesting(super.executor);
@@ -172,6 +178,18 @@ class AppDatabase extends _$AppDatabase {
             await m.createTable(purchaseItems);
             await m.addColumn(products, products.supplierId);
           }
+          if (from < 10) {
+            await _ensurePurchasesSchema();
+          }
+          if (from < 11) {
+            await m.createTable(vaults);
+            await m.createTable(shifts);
+            await m.createTable(vaultTransfers);
+            await m.createTable(stocktakes);
+            await m.createTable(stocktakeItems);
+            await m.addColumn(cashTransactions, cashTransactions.vaultId);
+            await _ensureNewTablesSchema();
+          }
         },
         beforeOpen: (details) async {
           // Enable foreign keys, WAL journal mode, and performance pragmas in SQLite
@@ -179,10 +197,188 @@ class AppDatabase extends _$AppDatabase {
           await customStatement('PRAGMA journal_mode = WAL');
           await customStatement('PRAGMA synchronous = NORMAL');
           await customStatement('PRAGMA cache_size = -64000');
+          await _ensurePurchasesSchema();
+          await _ensureNewTablesSchema();
           await _createIndexes();
           await _createPrintAssignmentIndexes();
         },
       );
+
+  /// Ensures vaults, shifts, transfers, stocktakes, and audit tables exist across versions
+  Future<void> _ensureNewTablesSchema() async {
+    await customStatement('''
+      CREATE TABLE IF NOT EXISTS vaults (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        type TEXT NOT NULL DEFAULT 'cash_drawer',
+        account_number TEXT,
+        balance REAL NOT NULL DEFAULT 0,
+        is_default INTEGER NOT NULL DEFAULT 0,
+        branch_id INTEGER REFERENCES branches (id),
+        status TEXT NOT NULL DEFAULT 'active',
+        created_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now')),
+        updated_at INTEGER,
+        deleted_at INTEGER
+      )
+    ''');
+
+    await customStatement('''
+      CREATE TABLE IF NOT EXISTS shifts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        shift_number TEXT NOT NULL,
+        user_id INTEGER REFERENCES users (id),
+        vault_id INTEGER REFERENCES vaults (id),
+        start_time INTEGER NOT NULL DEFAULT (strftime('%s', 'now')),
+        end_time INTEGER,
+        starting_cash REAL NOT NULL DEFAULT 0,
+        total_sales_cash REAL NOT NULL DEFAULT 0,
+        total_expenses_cash REAL NOT NULL DEFAULT 0,
+        expected_cash REAL NOT NULL DEFAULT 0,
+        actual_cash REAL,
+        difference REAL,
+        status TEXT NOT NULL DEFAULT 'open',
+        notes TEXT,
+        created_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now'))
+      )
+    ''');
+
+    await customStatement('''
+      CREATE TABLE IF NOT EXISTS vault_transfers (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        from_vault_id INTEGER NOT NULL REFERENCES vaults (id),
+        to_vault_id INTEGER NOT NULL REFERENCES vaults (id),
+        amount REAL NOT NULL,
+        date INTEGER NOT NULL DEFAULT (strftime('%s', 'now')),
+        user_id INTEGER REFERENCES users (id),
+        notes TEXT,
+        status TEXT NOT NULL DEFAULT 'completed',
+        created_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now'))
+      )
+    ''');
+
+    await customStatement('''
+      CREATE TABLE IF NOT EXISTS stocktakes (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        code TEXT NOT NULL,
+        date INTEGER NOT NULL DEFAULT (strftime('%s', 'now')),
+        branch_id INTEGER REFERENCES branches (id),
+        status TEXT NOT NULL DEFAULT 'draft',
+        total_expected_qty INTEGER NOT NULL DEFAULT 0,
+        total_actual_qty INTEGER NOT NULL DEFAULT 0,
+        total_difference_qty INTEGER NOT NULL DEFAULT 0,
+        total_difference_value REAL NOT NULL DEFAULT 0,
+        created_by_id INTEGER REFERENCES users (id),
+        notes TEXT,
+        completed_at INTEGER,
+        created_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now'))
+      )
+    ''');
+
+    await customStatement('''
+      CREATE TABLE IF NOT EXISTS stocktake_items (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        stocktake_id INTEGER NOT NULL REFERENCES stocktakes (id),
+        product_id INTEGER NOT NULL REFERENCES products (id),
+        expected_qty INTEGER NOT NULL DEFAULT 0,
+        actual_qty INTEGER NOT NULL DEFAULT 0,
+        difference_qty INTEGER NOT NULL DEFAULT 0,
+        cost_price REAL NOT NULL DEFAULT 0,
+        difference_value REAL NOT NULL DEFAULT 0
+      )
+    ''');
+
+    // Ensure default vault exists
+    final vaultRows = await customSelect(
+      "SELECT id FROM vaults WHERE deleted_at IS NULL LIMIT 1",
+    ).get();
+
+    if (vaultRows.isEmpty) {
+      await customStatement('''
+        INSERT INTO vaults (name, type, balance, is_default, status, created_at)
+        VALUES ('درج الكاشير الرئيسي', 'cash_drawer', 0, 1, 'active', strftime('%s', 'now'))
+      ''');
+    }
+  }
+
+  /// Ensures purchase tables and any missing columns exist across versions
+  Future<void> _ensurePurchasesSchema() async {
+    final tables = await customSelect(
+      "SELECT name FROM sqlite_master WHERE type='table' AND name='purchase_invoices'",
+    ).get();
+
+    if (tables.isEmpty) {
+      await customStatement('''
+        CREATE TABLE IF NOT EXISTS purchase_invoices (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          invoice_number TEXT NOT NULL UNIQUE,
+          invoice_date INTEGER NOT NULL DEFAULT (strftime('%s', 'now')),
+          supplier_id INTEGER REFERENCES suppliers (id),
+          branch_id INTEGER REFERENCES branches (id),
+          employee_id INTEGER REFERENCES users (id),
+          payment_method TEXT NOT NULL DEFAULT 'cash',
+          subtotal REAL NOT NULL DEFAULT 0,
+          discount REAL NOT NULL DEFAULT 0,
+          total REAL NOT NULL DEFAULT 0,
+          paid REAL NOT NULL DEFAULT 0,
+          remaining REAL NOT NULL DEFAULT 0,
+          notes TEXT,
+          status TEXT NOT NULL DEFAULT 'active',
+          created_by INTEGER REFERENCES users (id),
+          updated_by INTEGER REFERENCES users (id),
+          created_at INTEGER NOT NULL DEFAULT (strftime('%s', 'now')),
+          updated_at INTEGER,
+          deleted_at INTEGER
+        )
+      ''');
+    } else {
+      await _ensureColumnExists('purchase_invoices', 'payment_method', "TEXT NOT NULL DEFAULT 'cash'");
+      await _ensureColumnExists('purchase_invoices', 'branch_id', 'INTEGER');
+      await _ensureColumnExists('purchase_invoices', 'employee_id', 'INTEGER');
+      await _ensureColumnExists('purchase_invoices', 'subtotal', 'REAL NOT NULL DEFAULT 0');
+      await _ensureColumnExists('purchase_invoices', 'discount', 'REAL NOT NULL DEFAULT 0');
+      await _ensureColumnExists('purchase_invoices', 'total', 'REAL NOT NULL DEFAULT 0');
+      await _ensureColumnExists('purchase_invoices', 'paid', 'REAL NOT NULL DEFAULT 0');
+      await _ensureColumnExists('purchase_invoices', 'remaining', 'REAL NOT NULL DEFAULT 0');
+      await _ensureColumnExists('purchase_invoices', 'notes', 'TEXT');
+      await _ensureColumnExists('purchase_invoices', 'status', "TEXT NOT NULL DEFAULT 'active'");
+      await _ensureColumnExists('purchase_invoices', 'created_by', 'INTEGER');
+      await _ensureColumnExists('purchase_invoices', 'updated_by', 'INTEGER');
+      await _ensureColumnExists('purchase_invoices', 'created_at', "INTEGER NOT NULL DEFAULT (strftime('%s', 'now'))");
+      await _ensureColumnExists('purchase_invoices', 'updated_at', 'INTEGER');
+      await _ensureColumnExists('purchase_invoices', 'deleted_at', 'INTEGER');
+    }
+
+    final itemTables = await customSelect(
+      "SELECT name FROM sqlite_master WHERE type='table' AND name='purchase_items'",
+    ).get();
+    if (itemTables.isEmpty) {
+      await customStatement('''
+        CREATE TABLE IF NOT EXISTS purchase_items (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          purchase_id INTEGER NOT NULL REFERENCES purchase_invoices (id),
+          product_id INTEGER NOT NULL REFERENCES products (id),
+          quantity INTEGER NOT NULL DEFAULT 1,
+          purchase_price REAL NOT NULL DEFAULT 0,
+          total REAL NOT NULL DEFAULT 0
+        )
+      ''');
+    }
+
+    await _ensureColumnExists('products', 'supplier_id', 'INTEGER');
+  }
+
+  /// Helper to safely add column if it does not already exist
+  Future<void> _ensureColumnExists(String tableName, String columnName, String columnDefinition) async {
+    try {
+      final info = await customSelect('PRAGMA table_info("$tableName")').get();
+      final hasColumn = info.any((row) => row.read<String>('name') == columnName);
+      if (!hasColumn) {
+        await customStatement('ALTER TABLE "$tableName" ADD COLUMN $columnName $columnDefinition;');
+      }
+    } catch (_) {
+      // Ignored if table doesn't exist yet or column addition is unsupported
+    }
+  }
 
   /// Creates indexes on frequently queried, filtered, and sorted table columns for query optimization.
   Future<void> _createIndexes() async {
@@ -212,6 +408,18 @@ class AppDatabase extends _$AppDatabase {
         'CREATE INDEX IF NOT EXISTS idx_invoice_items_invoice ON invoice_items(invoice_id)');
     await customStatement(
         'CREATE INDEX IF NOT EXISTS idx_invoice_items_product ON invoice_items(product_id)');
+    await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_purchases_number ON purchase_invoices(invoice_number)');
+    await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_purchases_supplier ON purchase_invoices(supplier_id)');
+    await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_purchases_date ON purchase_invoices(invoice_date)');
+    await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_purchases_status ON purchase_invoices(status)');
+    await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_purchase_items_purchase ON purchase_items(purchase_id)');
+    await customStatement(
+        'CREATE INDEX IF NOT EXISTS idx_purchase_items_product ON purchase_items(product_id)');
     await customStatement(
         'CREATE INDEX IF NOT EXISTS idx_installments_due ON installments(due_date)');
     await customStatement(
@@ -243,6 +451,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// Resolves the absolute file path for the SQLite database file.
   Future<String> get databaseFilePath async {
+    if (kIsWeb) return DbConstants.databaseName;
     final dir = await getApplicationDocumentsDirectory();
     return p.join(dir.path, DbConstants.databaseName);
   }
@@ -261,11 +470,5 @@ class AppDatabase extends _$AppDatabase {
   }
 }
 
-LazyDatabase _openConnection() {
-  return LazyDatabase(() async {
-    final dir = await getApplicationDocumentsDirectory();
-    final file = File(p.join(dir.path, DbConstants.databaseName));
-    return NativeDatabase.createInBackground(file);
-  });
-}
+
 

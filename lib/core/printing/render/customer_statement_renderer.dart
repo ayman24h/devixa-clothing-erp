@@ -7,9 +7,7 @@
 // Full support for all 4 visibility toggles (Header Logo, QR Code, Timestamp, Page Numbers).
 // ===========================================================================
 
-import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-
 import '../engine/dynamic_layout_engine.dart';
 import '../print_data_models.dart';
 import 'document_renderer.dart';
@@ -17,7 +15,8 @@ import 'pdf_widgets.dart';
 import 'receipt_metrics.dart';
 import 'render_spec.dart';
 
-class CustomerStatementRenderer extends DocumentRenderer<CustomerStatementPrintData> {
+class CustomerStatementRenderer
+    extends DocumentRenderer<CustomerStatementPrintData> {
   const CustomerStatementRenderer({
     DynamicLayoutEngine layoutEngine = const DynamicLayoutEngine(),
   }) : _layoutEngine = layoutEngine;
@@ -25,11 +24,16 @@ class CustomerStatementRenderer extends DocumentRenderer<CustomerStatementPrintD
   final DynamicLayoutEngine _layoutEngine;
 
   @override
-  Future<pw.Document> render(CustomerStatementPrintData data, RenderSpec spec) async {
+  Future<pw.Document> render(
+    CustomerStatementPrintData data,
+    RenderSpec spec,
+  ) async {
     final doc = pw.Document();
     final pf = spec.paperFormat;
     final mode = _layoutEngine.resolveLayoutMode(
-      data.isSupplier ? PrintDocumentType.supplierStatement : PrintDocumentType.customerStatement,
+      data.isSupplier
+          ? PrintDocumentType.supplierStatement
+          : PrintDocumentType.customerStatement,
       pf,
     );
 
@@ -37,7 +41,9 @@ class CustomerStatementRenderer extends DocumentRenderer<CustomerStatementPrintD
       final contentMm = ReceiptMetrics.statementContentMm(data);
       doc.addPage(
         pw.Page(
-          pageFormat: pf.toPdfPageFormat(contentHeightMm: contentMm + pf.margins.vertical + 40.0),
+          pageFormat: pf.toPdfPageFormat(
+            contentHeightMm: contentMm + pf.margins.vertical + 40.0,
+          ),
           theme: spec.theme,
           textDirection: pw.TextDirection.rtl,
           build: (context) => pw.Column(
@@ -74,7 +80,11 @@ class CustomerStatementRenderer extends DocumentRenderer<CustomerStatementPrintD
     return data.isSupplier ? 'كشف حساب مورد' : 'كشف حساب عميل';
   }
 
-  pw.Widget _buildHeader(CustomerStatementPrintData data, RenderSpec spec, {required bool isCompact}) {
+  pw.Widget _buildHeader(
+    CustomerStatementPrintData data,
+    RenderSpec spec, {
+    required bool isCompact,
+  }) {
     return pw.Column(
       children: [
         ERPPrintComponents.companyHeader(
@@ -132,11 +142,32 @@ class CustomerStatementRenderer extends DocumentRenderer<CustomerStatementPrintD
         ),
         child: pw.Column(
           children: [
-            ERPPrintComponents.kvRow(data.isSupplier ? 'اسم المورد:' : 'اسم العميل:', data.customerName, bold, theme: theme, isHighlight: true),
+            ERPPrintComponents.kvRow(
+              data.isSupplier ? 'اسم المورد:' : 'اسم العميل:',
+              data.customerName,
+              bold,
+              theme: theme,
+              isHighlight: true,
+            ),
             if (data.phone.isNotEmpty)
-              ERPPrintComponents.kvRow('الهاتف:', data.phone, bold, theme: theme),
-            ERPPrintComponents.kvRow('الفترة من:', data.dateFrom ?? '-', bold, theme: theme),
-            ERPPrintComponents.kvRow('إلى:', data.dateTo ?? '-', bold, theme: theme),
+              ERPPrintComponents.kvRow(
+                'الهاتف:',
+                data.phone,
+                bold,
+                theme: theme,
+              ),
+            ERPPrintComponents.kvRow(
+              'الفترة من:',
+              data.dateFrom ?? '-',
+              bold,
+              theme: theme,
+            ),
+            ERPPrintComponents.kvRow(
+              'إلى:',
+              data.dateTo ?? '-',
+              bold,
+              theme: theme,
+            ),
           ],
         ),
       ),
@@ -167,7 +198,11 @@ class CustomerStatementRenderer extends DocumentRenderer<CustomerStatementPrintD
         widgets.add(
           pw.Text(
             'سجل الفواتير والمعاملات:',
-            style: ERPPrintComponents.boldText(bold, fontSize: PdfTypography.section, color: theme.primaryColor),
+            style: ERPPrintComponents.boldText(
+              bold,
+              fontSize: PdfTypography.section,
+              color: theme.primaryColor,
+            ),
           ),
         );
         widgets.add(pw.SizedBox(height: 3));
@@ -195,7 +230,11 @@ class CustomerStatementRenderer extends DocumentRenderer<CustomerStatementPrintD
         widgets.add(
           pw.Text(
             'سجل الدفعات المقبوضة:',
-            style: ERPPrintComponents.boldText(bold, fontSize: PdfTypography.section, color: theme.primaryColor),
+            style: ERPPrintComponents.boldText(
+              bold,
+              fontSize: PdfTypography.section,
+              color: theme.primaryColor,
+            ),
           ),
         );
         widgets.add(pw.SizedBox(height: 3));
@@ -233,7 +272,8 @@ class CustomerStatementRenderer extends DocumentRenderer<CustomerStatementPrintD
         pw.Center(
           child: pw.BarcodeWidget(
             barcode: pw.Barcode.qrCode(),
-            data: '${data.companyName} | ${_docTitle(data)} | ${data.customerName} | ${data.remaining}',
+            data:
+                '${data.companyName} | ${_docTitle(data)} | ${data.customerName} | ${data.remaining}',
             width: isRoll ? 55 : 70,
             height: isRoll ? 55 : 70,
           ),
@@ -248,8 +288,22 @@ class CustomerStatementRenderer extends DocumentRenderer<CustomerStatementPrintD
         pw.Row(
           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
           children: [
-            pw.Text('توقيع المستلم: ________________', style: ERPPrintComponents.boldText(bold, fontSize: PdfTypography.small, color: theme.textColor)),
-            pw.Text('توقيع المحاسب: ________________', style: ERPPrintComponents.boldText(bold, fontSize: PdfTypography.small, color: theme.textColor)),
+            pw.Text(
+              'توقيع المستلم: ________________',
+              style: ERPPrintComponents.boldText(
+                bold,
+                fontSize: PdfTypography.small,
+                color: theme.textColor,
+              ),
+            ),
+            pw.Text(
+              'توقيع المحاسب: ________________',
+              style: ERPPrintComponents.boldText(
+                bold,
+                fontSize: PdfTypography.small,
+                color: theme.textColor,
+              ),
+            ),
           ],
         ),
       );
@@ -270,10 +324,20 @@ class CustomerStatementRenderer extends DocumentRenderer<CustomerStatementPrintD
     return widgets;
   }
 
-  pw.Widget _buildInvoicesTable(CustomerStatementPrintData data, RenderSpec spec) {
+  pw.Widget _buildInvoicesTable(
+    CustomerStatementPrintData data,
+    RenderSpec spec,
+  ) {
     final bold = spec.boldFont;
     final theme = spec.printTheme;
-    final headers = ['#', 'رقم الفاتورة', 'التاريخ', 'النوع', 'الإجمالي', 'المتبقي'];
+    final headers = [
+      '#',
+      'رقم الفاتورة',
+      'التاريخ',
+      'النوع',
+      'الإجمالي',
+      'المتبقي',
+    ];
 
     return pw.Table(
       border: pw.TableBorder.all(color: theme.borderColor, width: 0.5),
@@ -288,28 +352,101 @@ class CustomerStatementRenderer extends DocumentRenderer<CustomerStatementPrintD
       children: [
         pw.TableRow(
           decoration: pw.BoxDecoration(color: theme.headerFillColor),
-          children: headers.map((h) => pw.Padding(
-            padding: const pw.EdgeInsets.all(4),
-            child: pw.Text(
-              ERPPrintComponents.clean(h),
-              textAlign: pw.TextAlign.center,
-              textDirection: pw.TextDirection.rtl,
-              style: ERPPrintComponents.boldText(bold, fontSize: PdfTypography.tableHeader, color: theme.headerTextColor, extraBold: true),
-            ),
-          )).toList(),
+          children: headers
+              .map(
+                (h) => pw.Padding(
+                  padding: const pw.EdgeInsets.all(4),
+                  child: pw.Text(
+                    ERPPrintComponents.clean(h),
+                    textAlign: pw.TextAlign.center,
+                    textDirection: pw.TextDirection.rtl,
+                    style: ERPPrintComponents.boldText(
+                      bold,
+                      fontSize: PdfTypography.tableHeader,
+                      color: theme.headerTextColor,
+                      extraBold: true,
+                    ),
+                  ),
+                ),
+              )
+              .toList(),
         ),
         ...data.invoiceRows.asMap().entries.map((entry) {
           final idx = entry.key + 1;
           final row = entry.value;
           return pw.TableRow(
-            decoration: idx % 2 == 0 ? pw.BoxDecoration(color: theme.highlightFillColor) : null,
+            decoration: idx % 2 == 0
+                ? pw.BoxDecoration(color: theme.highlightFillColor)
+                : null,
             children: [
-              pw.Padding(padding: const pw.EdgeInsets.all(4), child: pw.Text('$idx', textAlign: pw.TextAlign.center, style: ERPPrintComponents.boldText(bold, fontSize: PdfTypography.small))),
-              pw.Padding(padding: const pw.EdgeInsets.all(4), child: pw.Text(ERPPrintComponents.clean(row.invoiceNumber), textAlign: pw.TextAlign.center, style: ERPPrintComponents.boldText(bold, fontSize: PdfTypography.small))),
-              pw.Padding(padding: const pw.EdgeInsets.all(4), child: pw.Text(ERPPrintComponents.clean(row.date), textAlign: pw.TextAlign.center, style: ERPPrintComponents.boldText(bold, fontSize: PdfTypography.small))),
-              pw.Padding(padding: const pw.EdgeInsets.all(4), child: pw.Text(ERPPrintComponents.clean(row.type), textAlign: pw.TextAlign.center, style: ERPPrintComponents.boldText(bold, fontSize: PdfTypography.small))),
-              pw.Padding(padding: const pw.EdgeInsets.all(4), child: pw.Text(ERPPrintComponents.clean(row.total), textAlign: pw.TextAlign.center, style: ERPPrintComponents.boldText(bold, fontSize: PdfTypography.small))),
-              pw.Padding(padding: const pw.EdgeInsets.all(4), child: pw.Text(ERPPrintComponents.clean(row.remaining), textAlign: pw.TextAlign.center, style: ERPPrintComponents.boldText(bold, fontSize: PdfTypography.small, color: theme.primaryColor, extraBold: true))),
+              pw.Padding(
+                padding: const pw.EdgeInsets.all(4),
+                child: pw.Text(
+                  '$idx',
+                  textAlign: pw.TextAlign.center,
+                  style: ERPPrintComponents.boldText(
+                    bold,
+                    fontSize: PdfTypography.small,
+                  ),
+                ),
+              ),
+              pw.Padding(
+                padding: const pw.EdgeInsets.all(4),
+                child: pw.Text(
+                  ERPPrintComponents.clean(row.invoiceNumber),
+                  textAlign: pw.TextAlign.center,
+                  style: ERPPrintComponents.boldText(
+                    bold,
+                    fontSize: PdfTypography.small,
+                  ),
+                ),
+              ),
+              pw.Padding(
+                padding: const pw.EdgeInsets.all(4),
+                child: pw.Text(
+                  ERPPrintComponents.clean(row.date),
+                  textAlign: pw.TextAlign.center,
+                  style: ERPPrintComponents.boldText(
+                    bold,
+                    fontSize: PdfTypography.small,
+                  ),
+                ),
+              ),
+              pw.Padding(
+                padding: const pw.EdgeInsets.all(4),
+                child: pw.Text(
+                  ERPPrintComponents.clean(row.type),
+                  textAlign: pw.TextAlign.center,
+                  style: ERPPrintComponents.boldText(
+                    bold,
+                    fontSize: PdfTypography.small,
+                  ),
+                ),
+              ),
+              pw.Padding(
+                padding: const pw.EdgeInsets.all(4),
+                child: pw.Text(
+                  ERPPrintComponents.clean(row.total),
+                  textAlign: pw.TextAlign.center,
+                  style: ERPPrintComponents.boldText(
+                    bold,
+                    fontSize: PdfTypography.small,
+                  ),
+                ),
+              ),
+              pw.Padding(
+                padding: const pw.EdgeInsets.all(4),
+                child: pw.Text(
+                  ERPPrintComponents.clean(row.remaining),
+                  textAlign: pw.TextAlign.center,
+                  style: ERPPrintComponents.boldText(
+                    bold,
+                    fontSize: PdfTypography.small,
+                    color: theme.primaryColor,
+                    extraBold: true,
+                  ),
+                ),
+              ),
             ],
           );
         }),
@@ -317,7 +454,10 @@ class CustomerStatementRenderer extends DocumentRenderer<CustomerStatementPrintD
     );
   }
 
-  pw.Widget _buildPaymentsTable(CustomerStatementPrintData data, RenderSpec spec) {
+  pw.Widget _buildPaymentsTable(
+    CustomerStatementPrintData data,
+    RenderSpec spec,
+  ) {
     final bold = spec.boldFont;
     final theme = spec.printTheme;
     final headers = ['#', 'رقم الإيصال', 'التاريخ', 'المبلغ', 'المستلم'];
@@ -334,27 +474,90 @@ class CustomerStatementRenderer extends DocumentRenderer<CustomerStatementPrintD
       children: [
         pw.TableRow(
           decoration: pw.BoxDecoration(color: theme.headerFillColor),
-          children: headers.map((h) => pw.Padding(
-            padding: const pw.EdgeInsets.all(4),
-            child: pw.Text(
-              ERPPrintComponents.clean(h),
-              textAlign: pw.TextAlign.center,
-              textDirection: pw.TextDirection.rtl,
-              style: ERPPrintComponents.boldText(bold, fontSize: PdfTypography.tableHeader, color: theme.headerTextColor, extraBold: true),
-            ),
-          )).toList(),
+          children: headers
+              .map(
+                (h) => pw.Padding(
+                  padding: const pw.EdgeInsets.all(4),
+                  child: pw.Text(
+                    ERPPrintComponents.clean(h),
+                    textAlign: pw.TextAlign.center,
+                    textDirection: pw.TextDirection.rtl,
+                    style: ERPPrintComponents.boldText(
+                      bold,
+                      fontSize: PdfTypography.tableHeader,
+                      color: theme.headerTextColor,
+                      extraBold: true,
+                    ),
+                  ),
+                ),
+              )
+              .toList(),
         ),
         ...data.paymentRows.asMap().entries.map((entry) {
           final idx = entry.key + 1;
           final row = entry.value;
           return pw.TableRow(
-            decoration: idx % 2 == 0 ? pw.BoxDecoration(color: theme.highlightFillColor) : null,
+            decoration: idx % 2 == 0
+                ? pw.BoxDecoration(color: theme.highlightFillColor)
+                : null,
             children: [
-              pw.Padding(padding: const pw.EdgeInsets.all(4), child: pw.Text('$idx', textAlign: pw.TextAlign.center, style: ERPPrintComponents.boldText(bold, fontSize: PdfTypography.small))),
-              pw.Padding(padding: const pw.EdgeInsets.all(4), child: pw.Text(ERPPrintComponents.clean(row.receiptNumber), textAlign: pw.TextAlign.center, style: ERPPrintComponents.boldText(bold, fontSize: PdfTypography.small))),
-              pw.Padding(padding: const pw.EdgeInsets.all(4), child: pw.Text(ERPPrintComponents.clean(row.date), textAlign: pw.TextAlign.center, style: ERPPrintComponents.boldText(bold, fontSize: PdfTypography.small))),
-              pw.Padding(padding: const pw.EdgeInsets.all(4), child: pw.Text(ERPPrintComponents.clean(row.amount), textAlign: pw.TextAlign.center, style: ERPPrintComponents.boldText(bold, fontSize: PdfTypography.small, color: theme.primaryColor, extraBold: true))),
-              pw.Padding(padding: const pw.EdgeInsets.all(4), child: pw.Text(ERPPrintComponents.clean(row.employee), textAlign: pw.TextAlign.center, style: ERPPrintComponents.boldText(bold, fontSize: PdfTypography.small))),
+              pw.Padding(
+                padding: const pw.EdgeInsets.all(4),
+                child: pw.Text(
+                  '$idx',
+                  textAlign: pw.TextAlign.center,
+                  style: ERPPrintComponents.boldText(
+                    bold,
+                    fontSize: PdfTypography.small,
+                  ),
+                ),
+              ),
+              pw.Padding(
+                padding: const pw.EdgeInsets.all(4),
+                child: pw.Text(
+                  ERPPrintComponents.clean(row.receiptNumber),
+                  textAlign: pw.TextAlign.center,
+                  style: ERPPrintComponents.boldText(
+                    bold,
+                    fontSize: PdfTypography.small,
+                  ),
+                ),
+              ),
+              pw.Padding(
+                padding: const pw.EdgeInsets.all(4),
+                child: pw.Text(
+                  ERPPrintComponents.clean(row.date),
+                  textAlign: pw.TextAlign.center,
+                  style: ERPPrintComponents.boldText(
+                    bold,
+                    fontSize: PdfTypography.small,
+                  ),
+                ),
+              ),
+              pw.Padding(
+                padding: const pw.EdgeInsets.all(4),
+                child: pw.Text(
+                  ERPPrintComponents.clean(row.amount),
+                  textAlign: pw.TextAlign.center,
+                  style: ERPPrintComponents.boldText(
+                    bold,
+                    fontSize: PdfTypography.small,
+                    color: theme.primaryColor,
+                    extraBold: true,
+                  ),
+                ),
+              ),
+              pw.Padding(
+                padding: const pw.EdgeInsets.all(4),
+                child: pw.Text(
+                  ERPPrintComponents.clean(row.employee),
+                  textAlign: pw.TextAlign.center,
+                  style: ERPPrintComponents.boldText(
+                    bold,
+                    fontSize: PdfTypography.small,
+                  ),
+                ),
+              ),
             ],
           );
         }),

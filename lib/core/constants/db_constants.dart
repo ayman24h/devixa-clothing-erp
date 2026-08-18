@@ -3,6 +3,6 @@ class DbConstants {
   DbConstants._();
 
   static const String databaseName = 'devixa_erp_system.sqlite';
-  static const int schemaVersion = 9;
+  static const int schemaVersion = 11;
 }
 

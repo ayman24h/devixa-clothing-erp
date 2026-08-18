@@ -10,13 +10,16 @@ import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/app_scaffold.dart';
 import '../../../../shared/widgets/empty_state.dart';
 import '../../../authentication/presentation/providers/auth_providers.dart';
+import '../../../customers/presentation/providers/customers_providers.dart';
+import '../../../dashboard/presentation/providers/dashboard_providers.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
+import '../../../../shared/responsive_utils.dart';
 import '../../domain/entities/installment.dart';
 import '../providers/installments_providers.dart';
 
 class InstallmentsUnlockedNotifier extends Notifier<bool> {
   @override
-  bool build() => false;
+  bool build() => true;
 
   void unlock() => state = true;
   void lock() => state = false;
@@ -69,7 +72,7 @@ class _InstallmentsPageState extends ConsumerState<InstallmentsPage> {
     if (!isUnlocked) {
       return AppScaffold(
         selectedIndex: 4,
-        title: 'الأقساط — محمي',
+        title: 'المديونيات والآجل — محمي',
         body: Center(
           child: Card(
             elevation: 4,
@@ -96,7 +99,7 @@ class _InstallmentsPageState extends ConsumerState<InstallmentsPage> {
                   ),
                   const SizedBox(height: 16),
                   const Text(
-                    'قسم الأقساط محمي بكلمة سر',
+                    'قسم المديونيات والآجل محمي بكلمة سر',
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -104,7 +107,7 @@ class _InstallmentsPageState extends ConsumerState<InstallmentsPage> {
                   ),
                   const SizedBox(height: 8),
                   const Text(
-                    'يتطلب عرض بيانات الأقساط وعقود العملاء إدخال كلمة سر الحماية.',
+                    'يتطلب عرض بيانات المديونيات وحسابات العملاء إدخال كلمة سر الحماية.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: AppColors.textSecondary,
@@ -134,7 +137,7 @@ class _InstallmentsPageState extends ConsumerState<InstallmentsPage> {
                         backgroundColor: AppColors.primary,
                       ),
                       icon: const Icon(Icons.lock_open),
-                      label: const Text('فتح قفل الأقساط'),
+                      label: const Text('فتح القفل'),
                     ),
                   ),
                 ],
@@ -151,7 +154,7 @@ class _InstallmentsPageState extends ConsumerState<InstallmentsPage> {
 
     return AppScaffold(
       selectedIndex: 4,
-      title: 'الأقساط',
+      title: 'المديونيات وحسابات الآجل',
       actions: [
         OutlinedButton.icon(
           onPressed: () {
@@ -166,56 +169,161 @@ class _InstallmentsPageState extends ConsumerState<InstallmentsPage> {
         ),
         const SizedBox(width: 8),
       ],
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final isMobileLayout = constraints.maxWidth < Breakpoints.mobileMaxWidth;
+
+          return Padding(
+            padding: EdgeInsets.all(isMobileLayout ? 12 : 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: TextField(
-                    decoration: const InputDecoration(
-                      hintText: 'بحث بالعميل، الهاتف، الكود، الرقم القومي...',
-                      prefixIcon: Icon(Icons.search),
-                      isDense: true,
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        decoration: const InputDecoration(
+                          hintText: 'بحث بالعميل، الهاتف، الكود، الرقم القومي...',
+                          prefixIcon: Icon(Icons.search),
+                          isDense: true,
+                        ),
+                        onChanged: notifier.setSearch,
+                      ),
                     ),
-                    onChanged: notifier.setSearch,
+                    const SizedBox(width: 12),
+                    FilterChip(
+                      label: const Text('المتأخرات فقط'),
+                      selected: filter.overdueOnly,
+                      onSelected: (_) => notifier.toggleOverdue(),
+                    ),
+                    const SizedBox(width: 8),
+                    IconButton.filledTonal(
+                      tooltip: 'تحديث',
+                      onPressed: () => ref.invalidate(dueInstallmentsProvider),
+                      icon: const Icon(Icons.refresh),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Expanded(
+                  child: async.when(
+                    loading: () =>
+                        const Center(child: CircularProgressIndicator()),
+                    error: (e, _) => Center(child: Text('خطأ: $e')),
+                    data: (list) => list.isEmpty
+                        ? const EmptyState(
+                            message: 'لا توجد مديونيات آجلة مستحقة',
+                            icon: Icons.check_circle_outline,
+                          )
+                        : isMobileLayout
+                            ? _InstallmentsMobileCards(list: list)
+                            : Card(child: _InstallmentsTable(list: list)),
                   ),
-                ),
-                const SizedBox(width: 12),
-                FilterChip(
-                  label: const Text('المتأخرات فقط'),
-                  selected: filter.overdueOnly,
-                  onSelected: (_) => notifier.toggleOverdue(),
-                ),
-                const SizedBox(width: 8),
-                IconButton.filledTonal(
-                  tooltip: 'تحديث',
-                  onPressed: () => ref.invalidate(dueInstallmentsProvider),
-                  icon: const Icon(Icons.refresh),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            Expanded(
-              child: Card(
-                child: async.when(
-                  loading: () =>
-                      const Center(child: CircularProgressIndicator()),
-                  error: (e, _) => Center(child: Text('خطأ: $e')),
-                  data: (list) => list.isEmpty
-                      ? const EmptyState(
-                          message: 'لا توجد أقساط مستحقة',
-                          icon: Icons.check_circle_outline,
-                        )
-                      : _InstallmentsTable(list: list),
-                ),
-              ),
-            ),
-          ],
-        ),
+          );
+        },
       ),
+    );
+  }
+}
+
+class _InstallmentsMobileCards extends ConsumerWidget {
+  const _InstallmentsMobileCards({required this.list});
+  final List<DueInstallmentEntry> list;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return ListView.builder(
+      itemCount: list.length,
+      itemBuilder: (context, index) {
+        final i = list[index];
+        final overdue = i.isOverdue;
+
+        return Card(
+          margin: const EdgeInsets.only(bottom: 12),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        i.customerName,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: (overdue ? AppColors.danger : AppColors.warning)
+                            .withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        overdue ? 'متأخر' : 'مستحق اليوم',
+                        style: TextStyle(
+                          color: overdue ? AppColors.danger : AppColors.warning,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'هاتف: ${i.phone} • عقد: ${i.contractNumber} (قسط #${i.installmentNumber})',
+                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                ),
+                Text(
+                  'تاريخ الاستحقاق: ${Formatters.date(i.dueDate)}',
+                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                ),
+                const Divider(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'المبلغ: ${Formatters.currency(i.amount)}',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: overdue ? AppColors.danger : AppColors.primary,
+                          ),
+                        ),
+                        Text(
+                          'المتبقي: ${Formatters.currency(i.remaining)}',
+                          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                        ),
+                      ],
+                    ),
+                    FilledButton.icon(
+                      onPressed: () => _receive(context, ref, i),
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      ),
+                      icon: const Icon(Icons.payments, size: 16),
+                      label: const Text('تحصيل'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
@@ -291,8 +399,9 @@ class _InstallmentsTable extends ConsumerWidget {
       ),
     );
   }
+}
 
-  Future<void> _showSchedule(
+Future<void> _showSchedule(
     BuildContext context,
     WidgetRef ref,
     DueInstallmentEntry it,
@@ -454,6 +563,8 @@ class _InstallmentsTable extends ConsumerWidget {
     await res.when(
       success: (receipt) async {
         ref.invalidate(dueInstallmentsProvider);
+        ref.invalidate(customerProfileProvider(it.customerId));
+        ref.invalidate(dashboardDataProvider);
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text('تم التحصيل — إيصال $receipt')));
@@ -485,4 +596,3 @@ class _InstallmentsTable extends ConsumerWidget {
       ),
     );
   }
-}

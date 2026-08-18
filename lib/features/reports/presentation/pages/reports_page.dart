@@ -10,6 +10,7 @@ import '../providers/reports_providers.dart';
 import '../widgets/report_charts.dart';
 
 import '../../../purchases/presentation/providers/purchases_providers.dart';
+import '../../../../shared/widgets/responsive_table_container.dart';
 
 class ReportsPage extends ConsumerWidget {
   const ReportsPage({super.key});
@@ -18,7 +19,7 @@ class ReportsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return AppScaffold(
-      selectedIndex: 11,
+      selectedIndex: 12,
       title: 'التقارير',
       actions: [
         IconButton(
@@ -28,7 +29,7 @@ class ReportsPage extends ConsumerWidget {
         ),
       ],
       body: DefaultTabController(
-        length: 9,
+        length: 12,
         child: Column(
           children: [
             Material(
@@ -43,11 +44,14 @@ class ReportsPage extends ConsumerWidget {
                   Tab(text: 'المبيعات'),
                   Tab(text: 'الأرباح'),
                   Tab(text: 'المصروفات'),
-                  Tab(text: 'الأقساط'),
+                  Tab(text: 'الآجل والمديونيات'),
                   Tab(text: 'العملاء'),
                   Tab(text: 'المخزون'),
                   Tab(text: 'حركة المشتريات'),
                   Tab(text: 'الأكثر مبيعاً'),
+                  Tab(text: 'الأكثر ربحية'),
+                  Tab(text: 'نواقص المخزون'),
+                  Tab(text: 'الأصناف الراكدة'),
                   Tab(text: 'الموظفون'),
                 ],
               ),
@@ -65,6 +69,9 @@ class ReportsPage extends ConsumerWidget {
                   _InventoryTab(),
                   _PurchasesMovementTab(),
                   _BestSellingTab(),
+                  _TopProfitableTab(),
+                  _LowStockTab(),
+                  _DeadStockTab(),
                   _BestEmployeesTab(),
                 ],
               ),
@@ -429,7 +436,7 @@ class _InstallmentsTab extends ConsumerWidget {
             ),
             const SizedBox(height: 16),
             ReportDonutChart(
-              title: 'توزيع الأقساط',
+              title: 'توزيع مديونيات الآجل',
               segments: [
                 (
                   label: 'محصل (${d.collectedCount})',
@@ -591,27 +598,30 @@ class _BestSellingTab extends ConsumerWidget {
                   Card(
                     child: Padding(
                       padding: const EdgeInsets.all(16),
-                      child: DataTable(
-                        columns: const [
-                          DataColumn(label: Text('المنتج')),
-                          DataColumn(label: Text('الكود')),
-                          DataColumn(label: Text('الكمية')),
-                          DataColumn(label: Text('الإيراد')),
-                        ],
-                        rows: list
-                            .map(
-                              (p) => DataRow(
-                                cells: [
-                                  DataCell(Text(p.productName)),
-                                  DataCell(Text(p.code)),
-                                  DataCell(Text('${p.quantitySold}')),
-                                  DataCell(
-                                    Text(Formatters.currency(p.totalRevenue)),
-                                  ),
-                                ],
-                              ),
-                            )
-                            .toList(),
+                      child: ResponsiveTableContainer(
+                        minWidth: 500,
+                        child: DataTable(
+                          columns: const [
+                            DataColumn(label: Text('المنتج')),
+                            DataColumn(label: Text('الكود')),
+                            DataColumn(label: Text('الكمية')),
+                            DataColumn(label: Text('الإيراد')),
+                          ],
+                          rows: list
+                              .map(
+                                (p) => DataRow(
+                                  cells: [
+                                    DataCell(Text(p.productName)),
+                                    DataCell(Text(p.code)),
+                                    DataCell(Text('${p.quantitySold}')),
+                                    DataCell(
+                                      Text(Formatters.currency(p.totalRevenue)),
+                                    ),
+                                  ],
+                                ),
+                              )
+                              .toList(),
+                        ),
                       ),
                     ),
                   ),
@@ -640,23 +650,26 @@ class _BestEmployeesTab extends ConsumerWidget {
             : Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
-                  child: DataTable(
-                    columns: const [
-                      DataColumn(label: Text('الموظف')),
-                      DataColumn(label: Text('عدد المبيعات')),
-                      DataColumn(label: Text('إجمالي المبيعات')),
-                    ],
-                    rows: list
-                        .map(
-                          (e) => DataRow(
-                            cells: [
-                              DataCell(Text(e.employeeName)),
-                              DataCell(Text('${e.salesCount}')),
-                              DataCell(Text(Formatters.currency(e.totalSales))),
-                            ],
-                          ),
-                        )
-                        .toList(),
+                  child: ResponsiveTableContainer(
+                    minWidth: 450,
+                    child: DataTable(
+                      columns: const [
+                        DataColumn(label: Text('الموظف')),
+                        DataColumn(label: Text('عدد المبيعات')),
+                        DataColumn(label: Text('إجمالي المبيعات')),
+                      ],
+                      rows: list
+                          .map(
+                            (e) => DataRow(
+                              cells: [
+                                DataCell(Text(e.employeeName)),
+                                DataCell(Text('${e.salesCount}')),
+                                DataCell(Text(Formatters.currency(e.totalSales))),
+                              ],
+                            ),
+                          )
+                          .toList(),
+                    ),
                   ),
                 ),
               ),
@@ -831,8 +844,8 @@ class _PurchasesMovementTab extends ConsumerWidget {
                     ),
                   );
                 }
-                return SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
+                return ResponsiveTableContainer(
+                  minWidth: 700,
                   child: DataTable(
                     columns: const [
                       DataColumn(label: Text('رقم الفاتورة', style: TextStyle(fontWeight: FontWeight.bold))),
@@ -852,6 +865,233 @@ class _PurchasesMovementTab extends ConsumerWidget {
                         DataCell(Text(Formatters.currency(inv.total))),
                         DataCell(Text(Formatters.currency(inv.paid))),
                         DataCell(Text(Formatters.currency(inv.remaining))),
+                      ]);
+                    }).toList(),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---- Top Profitable Tab ----
+
+class _TopProfitableTab extends ConsumerWidget {
+  const _TopProfitableTab();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final asyncData = ref.watch(topProfitableProductsProvider);
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('المنتجات الأكثر تحقيقاً للأرباح الصافية',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 4),
+          const Text('تحليل المنتجات التي تدر أعلى هامش وصافي ربح مالي',
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          const SizedBox(height: 16),
+          Card(
+            child: asyncData.when(
+              loading: () => const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator())),
+              error: (e, _) => Center(child: Padding(padding: EdgeInsets.all(24), child: Text('خطأ: $e'))),
+              data: (items) {
+                if (items.isEmpty) {
+                  return const Padding(
+                    padding: EdgeInsets.all(32),
+                    child: Center(
+                      child: Text('لا توجد مبيعات مسجلة في هذه الفترة لحساب الأرباح',
+                          style: TextStyle(color: AppColors.textSecondary)),
+                    ),
+                  );
+                }
+
+                return ResponsiveTableContainer(
+                  minWidth: 700,
+                  child: DataTable(
+                    columns: const [
+                      DataColumn(label: Text('اسم المنتج', style: TextStyle(fontWeight: FontWeight.bold))),
+                      DataColumn(label: Text('الكود', style: TextStyle(fontWeight: FontWeight.bold))),
+                      DataColumn(label: Text('الكمية المباعة', style: TextStyle(fontWeight: FontWeight.bold))),
+                      DataColumn(label: Text('إجمالي الإيراد', style: TextStyle(fontWeight: FontWeight.bold))),
+                      DataColumn(label: Text('إجمالي التكلفة', style: TextStyle(fontWeight: FontWeight.bold))),
+                      DataColumn(label: Text('صافي الربح', style: TextStyle(fontWeight: FontWeight.bold))),
+                      DataColumn(label: Text('نسبة الربح', style: TextStyle(fontWeight: FontWeight.bold))),
+                    ],
+                    rows: items.map((p) {
+                      return DataRow(cells: [
+                        DataCell(Text(p.productName, style: const TextStyle(fontWeight: FontWeight.bold))),
+                        DataCell(Text(p.code)),
+                        DataCell(Text('${p.quantitySold}')),
+                        DataCell(Text(Formatters.currency(p.totalRevenue))),
+                        DataCell(Text(Formatters.currency(p.totalCost))),
+                        DataCell(Text(Formatters.currency(p.totalProfit),
+                            style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.success))),
+                        DataCell(Text('${p.profitMargin.toStringAsFixed(1)}%')),
+                      ]);
+                    }).toList(),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---- Low Stock Tab ----
+
+class _LowStockTab extends ConsumerWidget {
+  const _LowStockTab();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final asyncData = ref.watch(lowStockProductsProvider);
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('تنبيهات نواقص المخزون وحد الطلب',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 4),
+          const Text('الأصناف التي وصل رصيدها الفعلي إلى أو أقل من الحد الأدنى للطلب',
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          const SizedBox(height: 16),
+          Card(
+            child: asyncData.when(
+              loading: () => const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator())),
+              error: (e, _) => Center(child: Padding(padding: EdgeInsets.all(24), child: Text('خطأ: $e'))),
+              data: (items) {
+                if (items.isEmpty) {
+                  return const Padding(
+                    padding: EdgeInsets.all(32),
+                    child: Center(
+                      child: Text('المخزون ممتاز! لا توجد نواقص تحت حد الطلب حالياً',
+                          style: TextStyle(color: AppColors.success, fontWeight: FontWeight.bold)),
+                    ),
+                  );
+                }
+
+                return ResponsiveTableContainer(
+                  minWidth: 700,
+                  child: DataTable(
+                    columns: const [
+                      DataColumn(label: Text('اسم المنتج', style: TextStyle(fontWeight: FontWeight.bold))),
+                      DataColumn(label: Text('الكود', style: TextStyle(fontWeight: FontWeight.bold))),
+                      DataColumn(label: Text('الرصيد المتبقي', style: TextStyle(fontWeight: FontWeight.bold))),
+                      DataColumn(label: Text('حد الأمان', style: TextStyle(fontWeight: FontWeight.bold))),
+                      DataColumn(label: Text('سعر الشراء', style: TextStyle(fontWeight: FontWeight.bold))),
+                      DataColumn(label: Text('سعر البيع', style: TextStyle(fontWeight: FontWeight.bold))),
+                      DataColumn(label: Text('الحالة', style: TextStyle(fontWeight: FontWeight.bold))),
+                    ],
+                    rows: items.map((p) {
+                      final isOut = p.currentStock == 0;
+                      return DataRow(cells: [
+                        DataCell(Text(p.productName, style: const TextStyle(fontWeight: FontWeight.bold))),
+                        DataCell(Text(p.code)),
+                        DataCell(Text('${p.currentStock}',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: isOut ? AppColors.danger : AppColors.warning,
+                            ))),
+                        DataCell(Text('${p.minStock}')),
+                        DataCell(Text(Formatters.currency(p.costPrice))),
+                        DataCell(Text(Formatters.currency(p.sellingPrice))),
+                        DataCell(Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: (isOut ? AppColors.danger : AppColors.warning).withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                          child: Text(
+                            isOut ? 'نفذ من المخزن' : 'أوشك على النفاد',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: isOut ? AppColors.danger : AppColors.warning,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        )),
+                      ]);
+                    }).toList(),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---- Dead Stock Tab ----
+
+class _DeadStockTab extends ConsumerWidget {
+  const _DeadStockTab();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final asyncData = ref.watch(deadStockProductsProvider);
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('تقرير الأصناف الراكدة والبطيئة الحركة',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 4),
+          const Text('الأصناف الموجودة في المخزن ولم تُباع منذ أكثر من 60 يوماً وتجمد رأس المال',
+              style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+          const SizedBox(height: 16),
+          Card(
+            child: asyncData.when(
+              loading: () => const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator())),
+              error: (e, _) => Center(child: Padding(padding: EdgeInsets.all(24), child: Text('خطأ: $e'))),
+              data: (items) {
+                if (items.isEmpty) {
+                  return const Padding(
+                    padding: EdgeInsets.all(32),
+                    child: Center(
+                      child: Text('ممتاز! لا توجد بضاعة راكدة في المخزون',
+                          style: TextStyle(color: AppColors.success, fontWeight: FontWeight.bold)),
+                    ),
+                  );
+                }
+
+                return ResponsiveTableContainer(
+                  minWidth: 700,
+                  child: DataTable(
+                    columns: const [
+                      DataColumn(label: Text('اسم المنتج', style: TextStyle(fontWeight: FontWeight.bold))),
+                      DataColumn(label: Text('الكود', style: TextStyle(fontWeight: FontWeight.bold))),
+                      DataColumn(label: Text('الكمية الراكدة', style: TextStyle(fontWeight: FontWeight.bold))),
+                      DataColumn(label: Text('قيمة رأس المال المجمد', style: TextStyle(fontWeight: FontWeight.bold))),
+                      DataColumn(label: Text('آخر تاريخ بيع', style: TextStyle(fontWeight: FontWeight.bold))),
+                      DataColumn(label: Text('أيام الركود', style: TextStyle(fontWeight: FontWeight.bold))),
+                    ],
+                    rows: items.map((p) {
+                      return DataRow(cells: [
+                        DataCell(Text(p.productName, style: const TextStyle(fontWeight: FontWeight.bold))),
+                        DataCell(Text(p.code)),
+                        DataCell(Text('${p.currentStock}')),
+                        DataCell(Text(Formatters.currency(p.totalValue),
+                            style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.danger))),
+                        DataCell(Text(p.lastSaleDate != null ? Formatters.date(p.lastSaleDate!) : 'لم يباع أبداً')),
+                        DataCell(Text('${p.daysInactive} يوم',
+                            style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.warning))),
                       ]);
                     }).toList(),
                   ),

@@ -1,11 +1,5 @@
-import 'dart:io';
-
 import 'package:get_it/get_it.dart';
 import 'package:logger/logger.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
-
-import '../core/constants/db_constants.dart';
 import '../core/services/backup_service.dart';
 import '../core/services/barcode_service.dart';
 import '../core/services/first_run_service.dart';
@@ -44,15 +38,10 @@ class AppInitializer {
     final logger = Logger();
     sl.registerSingleton<Logger>(logger);
 
-    // 1) Validate first-run completion state — purge stale database file on uninitialized first run
+    // 1) Validate first-run completion state
     final isFirstRunCompleted = await FirstRunService.isFirstRunCompleted();
     if (!isFirstRunCompleted) {
-      final dir = await getApplicationDocumentsDirectory();
-      final dbFile = File(p.join(dir.path, DbConstants.databaseName));
-      if (await dbFile.exists()) {
-        await dbFile.delete();
-        logger.i('Old database deleted — starting fresh setup.');
-      }
+      logger.i('First-run setup pending.');
     }
 
     // 2) Initialize Drift / SQLite database engine
@@ -104,7 +93,10 @@ class AppInitializer {
     );
 
     // 6) Administrative & Background system services
-    sl.registerLazySingleton<BackupService>(() => BackupService(db));
+    final backupService = BackupService(db);
+    sl.registerSingleton<BackupService>(backupService);
+    backupService.startScheduler();
+
     sl.registerLazySingleton<NotificationService>(
       () => NotificationService(db),
     );
@@ -112,4 +104,3 @@ class AppInitializer {
     logger.i('Devixa ERP initialized successfully.');
   }
 }
-

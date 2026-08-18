@@ -6,10 +6,7 @@
 //   • Full support for visibility toggles (Header Logo, QR Code, Timestamp, Page Numbers).
 //   • Dynamic Footer strictly at the bottom.
 // ===========================================================================
-
-import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
-
 import '../engine/dynamic_layout_engine.dart';
 import '../print_data_models.dart';
 import 'document_renderer.dart';
@@ -17,7 +14,8 @@ import 'pdf_widgets.dart';
 import 'receipt_metrics.dart';
 import 'render_spec.dart';
 
-class InstallmentReceiptRenderer extends DocumentRenderer<InstallmentReceiptPrintData> {
+class InstallmentReceiptRenderer
+    extends DocumentRenderer<InstallmentReceiptPrintData> {
   const InstallmentReceiptRenderer({
     DynamicLayoutEngine layoutEngine = const DynamicLayoutEngine(),
   }) : _layoutEngine = layoutEngine;
@@ -25,10 +23,16 @@ class InstallmentReceiptRenderer extends DocumentRenderer<InstallmentReceiptPrin
   final DynamicLayoutEngine _layoutEngine;
 
   @override
-  Future<pw.Document> render(InstallmentReceiptPrintData data, RenderSpec spec) async {
+  Future<pw.Document> render(
+    InstallmentReceiptPrintData data,
+    RenderSpec spec,
+  ) async {
     final doc = pw.Document();
     final pf = spec.paperFormat;
-    final mode = _layoutEngine.resolveLayoutMode(PrintDocumentType.installmentReceipt, pf);
+    final mode = _layoutEngine.resolveLayoutMode(
+      PrintDocumentType.installmentReceipt,
+      pf,
+    );
 
     final isRollMedia = pf.continuousRoll;
 
@@ -36,7 +40,9 @@ class InstallmentReceiptRenderer extends DocumentRenderer<InstallmentReceiptPrin
       final contentMm = ReceiptMetrics.installmentReceiptContentMm(data);
       doc.addPage(
         pw.Page(
-          pageFormat: pf.toPdfPageFormat(contentHeightMm: contentMm + pf.margins.vertical + 40.0),
+          pageFormat: pf.toPdfPageFormat(
+            contentHeightMm: contentMm + pf.margins.vertical + 40.0,
+          ),
           theme: spec.theme,
           textDirection: pw.TextDirection.rtl,
           build: (context) => pw.Column(
@@ -70,7 +76,11 @@ class InstallmentReceiptRenderer extends DocumentRenderer<InstallmentReceiptPrin
     return doc;
   }
 
-  pw.Widget _buildHeader(InstallmentReceiptPrintData data, RenderSpec spec, {required bool isCompact}) {
+  pw.Widget _buildHeader(
+    InstallmentReceiptPrintData data,
+    RenderSpec spec, {
+    required bool isCompact,
+  }) {
     final String receiptTitle = data.isVoucher
         ? 'سند ${data.voucherType}'
         : 'إيصال استلام نقدية';
@@ -133,14 +143,39 @@ class InstallmentReceiptRenderer extends DocumentRenderer<InstallmentReceiptPrin
         ),
         child: pw.Column(
           children: [
-            ERPPrintComponents.kvRow('رقم الإيصال:', data.receiptNumber, bold, theme: theme),
+            ERPPrintComponents.kvRow(
+              'رقم الإيصال:',
+              data.receiptNumber,
+              bold,
+              theme: theme,
+            ),
             ERPPrintComponents.kvRow('التاريخ:', data.date, bold, theme: theme),
-            ERPPrintComponents.kvRow('اسم الطرف:', data.customer, bold, theme: theme),
+            ERPPrintComponents.kvRow(
+              'اسم الطرف:',
+              data.customer,
+              bold,
+              theme: theme,
+            ),
             if (data.contract.isNotEmpty && data.contract != '-')
-              ERPPrintComponents.kvRow('العقد / المرجع:', data.contract, bold, theme: theme),
-            ERPPrintComponents.kvRow('طريقة الدفع:', data.paymentMethod, bold, theme: theme),
+              ERPPrintComponents.kvRow(
+                'العقد / المرجع:',
+                data.contract,
+                bold,
+                theme: theme,
+              ),
+            ERPPrintComponents.kvRow(
+              'طريقة الدفع:',
+              data.paymentMethod,
+              bold,
+              theme: theme,
+            ),
             if (data.cashierName != null && data.cashierName!.isNotEmpty)
-              ERPPrintComponents.kvRow('الموظف المستلم:', data.cashierName!, bold, theme: theme),
+              ERPPrintComponents.kvRow(
+                'الموظف المستلم:',
+                data.cashierName!,
+                bold,
+                theme: theme,
+              ),
           ],
         ),
       ),
@@ -158,8 +193,19 @@ class InstallmentReceiptRenderer extends DocumentRenderer<InstallmentReceiptPrin
       ),
     );
 
-    if (data.remainingBalance != null && data.remainingBalance!.isNotEmpty && data.remainingBalance != '0.00 ج.م' && data.remainingBalance != '0 ج.م') {
-      widgets.add(ERPPrintComponents.kvRow('الرصيد المتبقي بالعقد:', data.remainingBalance!, bold, theme: theme, isTotal: true));
+    if (data.remainingBalance != null &&
+        data.remainingBalance!.isNotEmpty &&
+        data.remainingBalance != '0.00 ج.م' &&
+        data.remainingBalance != '0 ج.م') {
+      widgets.add(
+        ERPPrintComponents.kvRow(
+          'الرصيد المتبقي بالعقد:',
+          data.remainingBalance!,
+          bold,
+          theme: theme,
+          isTotal: true,
+        ),
+      );
     }
 
     if (data.notes != null && data.notes!.isNotEmpty) {
@@ -167,7 +213,11 @@ class InstallmentReceiptRenderer extends DocumentRenderer<InstallmentReceiptPrin
       widgets.add(
         pw.Text(
           'ملاحظات: ${data.notes!}',
-          style: ERPPrintComponents.boldText(bold, fontSize: PdfTypography.small, color: theme.textColor),
+          style: ERPPrintComponents.boldText(
+            bold,
+            fontSize: PdfTypography.small,
+            color: theme.textColor,
+          ),
         ),
       );
     }
@@ -199,8 +249,22 @@ class InstallmentReceiptRenderer extends DocumentRenderer<InstallmentReceiptPrin
         pw.Row(
           mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
           children: [
-            pw.Text('توقيع المستلم: ________________', style: ERPPrintComponents.boldText(bold, fontSize: PdfTypography.small, color: theme.textColor)),
-            pw.Text('توقيع الموظف: ________________', style: ERPPrintComponents.boldText(bold, fontSize: PdfTypography.small, color: theme.textColor)),
+            pw.Text(
+              'توقيع المستلم: ________________',
+              style: ERPPrintComponents.boldText(
+                bold,
+                fontSize: PdfTypography.small,
+                color: theme.textColor,
+              ),
+            ),
+            pw.Text(
+              'توقيع الموظف: ________________',
+              style: ERPPrintComponents.boldText(
+                bold,
+                fontSize: PdfTypography.small,
+                color: theme.textColor,
+              ),
+            ),
           ],
         ),
       );

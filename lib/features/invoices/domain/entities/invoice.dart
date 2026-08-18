@@ -85,3 +85,24 @@ class InvoiceDetails extends Equatable {
   @override
   List<Object?> get props => [id, status, total, items];
 }
+
+class InvoicePaymentEntry extends Equatable {
+  const InvoicePaymentEntry({
+    required this.id,
+    required this.receiptNumber,
+    required this.date,
+    required this.amount,
+    required this.employee,
+    required this.notes,
+  });
+
+  final int id;
+  final String? receiptNumber;
+  final DateTime date;
+  final double amount;
+  final String employee;
+  final String? notes;
+
+  @override
+  List<Object?> get props => [id, receiptNumber, amount, date];
+}

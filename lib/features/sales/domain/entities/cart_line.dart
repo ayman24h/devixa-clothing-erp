@@ -9,6 +9,7 @@ class CartLine extends Equatable {
     required this.productName,
     required this.cashPrice,
     required this.warrantyMonths,
+    this.purchasePrice = 0.0,
   });
   final int serialId;
   final String serialNumber;
@@ -16,6 +17,7 @@ class CartLine extends Equatable {
   final String productName;
   final double cashPrice;
   final int warrantyMonths;
+  final double purchasePrice;
 
   /// Returns calculated installment unit price given installment markup percentage.
   double installmentPrice(double percentage) =>

@@ -22,6 +22,16 @@ class SaleInput {
   final int installmentCount;
   final double installmentPercentage;
   final List<CartLine> lines;
+
+  double get subtotal => lines.fold(
+        0.0,
+        (sum, l) => sum + l.priceFor(isInstallment, installmentPercentage),
+      );
+
+  double get total {
+    final t = subtotal - discount;
+    return t < 0 ? 0 : t;
+  }
 }
 
 abstract class SalesRepository {

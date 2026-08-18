@@ -35,7 +35,53 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
     super.dispose();
   }
 
-  void _refresh() => ref.invalidate(dashboardDataProvider);
+  bool _isRefreshing = false;
+
+  Future<void> _refresh() async {
+    if (_isRefreshing) return;
+    setState(() => _isRefreshing = true);
+    try {
+      ref.invalidate(dashboardDataProvider);
+      await ref.read(dashboardDataProvider.future);
+      if (mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Row(
+              children: [
+                Icon(Icons.check_circle_outline, color: Colors.white, size: 20),
+                SizedBox(width: 8),
+                Text('تم تحديث بيانات لوحة التحكم بنجاح'),
+              ],
+            ),
+            backgroundColor: AppColors.success,
+            duration: const Duration(seconds: 2),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+            margin: const EdgeInsets.all(16),
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('فشل تحديث البيانات: $e'),
+            backgroundColor: AppColors.danger,
+            duration: const Duration(seconds: 3),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isRefreshing = false);
+      }
+    }
+  }
 
   void _notImplemented(String label) {
     ScaffoldMessenger.of(
@@ -124,10 +170,16 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
   }
 
   Future<void> _handleQuickAction(String label) async {
-    if (label == 'فاتورة جديدة') {
+    if (label == 'تحديث البيانات') {
+      await _refresh();
+    } else if (label == 'فاتورة جديدة') {
       context.go(AppRoutes.sales);
-    } else if (label == 'تحصيل قسط') {
+    } else if (label == 'الخزائن والورديات') {
+      context.go(AppRoutes.vaults);
+    } else if (label == 'تحصيل دفعة آجل' || label == 'تحصيل قسط') {
       context.go(AppRoutes.installments);
+    } else if (label == 'جرد المخزون') {
+      context.go(AppRoutes.stocktaking);
     } else if (label == 'عميل جديد') {
       await context.push(AppRoutes.customerNew);
       _refresh();
@@ -155,6 +207,7 @@ class _DashboardPageState extends ConsumerState<DashboardPage> {
         child: AppScaffold(
           selectedIndex: 0,
           title: 'لوحة التحكم',
+          onRefresh: _refresh,
           body: _DashboardBody(
             asyncData: asyncData,
             onQuickAction: _handleQuickAction,
@@ -175,68 +228,95 @@ class _DashboardBody extends StatelessWidget {
 
   final AsyncValue<DashboardData> asyncData;
   final void Function(String) onQuickAction;
-  final VoidCallback onRefresh;
+  final Future<void> Function() onRefresh;
 
   @override
   Widget build(BuildContext context) {
     return asyncData.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (e, _) => _ErrorState(message: '$e', onRetry: onRefresh),
-      data: (data) => _MainContent(data: data, onQuickAction: onQuickAction),
+      data: (data) => _MainContent(
+        data: data,
+        onQuickAction: onQuickAction,
+        onRefresh: onRefresh,
+      ),
     );
   }
 }
 
 /// المحتوى الرئيسي للوحة التحكم مع معالجة المساحات المتجاوبة.
 class _MainContent extends StatelessWidget {
-  const _MainContent({required this.data, required this.onQuickAction});
+  const _MainContent({
+    required this.data,
+    required this.onQuickAction,
+    required this.onRefresh,
+  });
   final DashboardData data;
   final void Function(String) onQuickAction;
+  final Future<void> Function() onRefresh;
 
   @override
   Widget build(BuildContext context) {
     final s = data.stats;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // الإجراءات السريعة
-          QuickActionsBar(
-            actions: [
-              QuickAction(
-                Icons.add_shopping_cart,
-                'فاتورة جديدة',
-                () => onQuickAction('فاتورة جديدة'),
-              ),
-              QuickAction(
-                Icons.payments,
-                'تحصيل قسط',
-                () => onQuickAction('تحصيل قسط'),
-              ),
-              QuickAction(
-                Icons.person_add_alt,
-                'عميل جديد',
-                () => onQuickAction('عميل جديد'),
-              ),
-              QuickAction(
-                Icons.add_box_outlined,
-                'إضافة منتج',
-                () => onQuickAction('إضافة منتج'),
-              ),
-              QuickAction(
-                Icons.money_off,
-                'تسجيل مصروف',
-                () => onQuickAction('تسجيل مصروف'),
-              ),
-              QuickAction(
-                Icons.backup_outlined,
-                'نسخة احتياطية',
-                () => onQuickAction('نسخة احتياطية'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // الإجراءات السريعة
+            QuickActionsBar(
+              actions: [
+                QuickAction(
+                  Icons.refresh_rounded,
+                  'تحديث البيانات',
+                  () => onQuickAction('تحديث البيانات'),
+                ),
+                QuickAction(
+                  Icons.add_shopping_cart,
+                  'فاتورة جديدة',
+                  () => onQuickAction('فاتورة جديدة'),
+                ),
+                QuickAction(
+                  Icons.account_balance_outlined,
+                  'الخزائن والورديات',
+                  () => onQuickAction('الخزائن والورديات'),
+                ),
+                QuickAction(
+                  Icons.payments,
+                  'تحصيل دفعة آجل',
+                  () => onQuickAction('تحصيل دفعة آجل'),
+                ),
+                QuickAction(
+                  Icons.fact_check_outlined,
+                  'جرد المخزون',
+                  () => onQuickAction('جرد المخزون'),
+                ),
+                QuickAction(
+                  Icons.person_add_alt,
+                  'عميل جديد',
+                  () => onQuickAction('عميل جديد'),
+                ),
+                QuickAction(
+                  Icons.add_box_outlined,
+                  'إضافة منتج',
+                  () => onQuickAction('إضافة منتج'),
+                ),
+                QuickAction(
+                  Icons.money_off,
+                  'تسجيل مصروف',
+                  () => onQuickAction('تسجيل مصروف'),
+                ),
+                QuickAction(
+                  Icons.backup_outlined,
+                  'نسخة احتياطية',
+                  () => onQuickAction('نسخة احتياطية'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
           // بطاقات الإحصائيات - تم تعديل الحسابات لمنع الـ Overflow تماماً
           LayoutBuilder(
             builder: (context, c) {
@@ -249,13 +329,12 @@ class _MainContent extends StatelessWidget {
               } else if (c.maxWidth > 850) {
                 crossCount = 3;
                 aspectRatio = 2.5;
-              } else if (c.maxWidth > 550) {
+              } else if (c.maxWidth >= 600) {
                 crossCount = 2;
                 aspectRatio = 2.2;
               } else {
-                crossCount = 2;
-                aspectRatio =
-                    1.6; // الشاشات الصغيرة تزيد المساحة الرأسية للبطاقة
+                crossCount = 1;
+                aspectRatio = 2.7;
               }
 
               return GridView.count(
@@ -280,20 +359,20 @@ class _MainContent extends StatelessWidget {
                     color: AppColors.warning,
                   ),
                   StatCard(
-                    title: 'محصّل اليوم',
+                    title: 'تحصيلات اليوم',
                     value: Formatters.currency(s.todayCollected),
                     icon: Icons.payments_outlined,
                     color: AppColors.accent,
                   ),
                   StatCard(
-                    title: 'أقساط مستحقة اليوم',
+                    title: 'مديونيات مستحقة',
                     value: '${s.dueTodayCount}',
                     subtitle: Formatters.currency(s.dueTodayAmount),
                     icon: Icons.event_available,
                     color: AppColors.warning,
                   ),
                   StatCard(
-                    title: 'أقساط متأخرة',
+                    title: 'مديونيات متأخرة',
                     value: '${s.overdueCount}',
                     subtitle: Formatters.currency(s.overdueAmount),
                     icon: Icons.warning_amber,
@@ -350,20 +429,20 @@ class _MainContent extends StatelessWidget {
             },
           ),
           const SizedBox(height: 16),
-          // الأقساط
+          // المديونيات وحسابات الآجل
           LayoutBuilder(
             builder: (context, c) {
               final wide = c.maxWidth > 950;
               final today = DueInstallmentsList(
-                title: 'أقساط اليوم',
+                title: 'مديونيات وحسابات الآجل',
                 items: data.todayInstallments,
-                onReceive: (_) => onQuickAction('تحصيل قسط'),
+                onReceive: (_) => onQuickAction('تحصيل دفعة آجل'),
               );
               final overdue = DueInstallmentsList(
-                title: 'أقساط متأخرة',
+                title: 'مديونيات متأخرة',
                 items: data.overdueInstallments,
                 overdue: true,
-                onReceive: (_) => onQuickAction('تحصيل قسط'),
+                onReceive: (_) => onQuickAction('تحصيل دفعة آجل'),
               );
               return wide
                   ? Row(
@@ -400,8 +479,9 @@ class _MainContent extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
+}
 }
 
 class _ErrorState extends StatelessWidget {

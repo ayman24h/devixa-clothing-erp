@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../../core/errors/failures.dart';
+import '../../../../core/services/audit_service.dart';
 import '../../../../core/utils/result.dart';
 import '../../../../database/app_database.dart' as db;
 import '../../domain/entities/product.dart';
@@ -102,6 +103,14 @@ class ProductsRepositoryImpl implements ProductsRepository {
           status: Value(d.status),
         ),
       );
+
+      AuditService.log(
+        action: 'إضافة منتج جديد (${d.name.trim()})',
+        module: 'المنتجات',
+        affectedRecord: 'Product #$id ($code)',
+        newValue: 'سعر البيع: ${d.cashPrice} ج.م | سعر الشراء: ${d.purchasePrice} ج.م',
+      );
+
       return Success(id);
     } catch (e) {
       return Error(DatabaseFailure('فشل حفظ المنتج: $e'));
@@ -130,6 +139,14 @@ class ProductsRepositoryImpl implements ProductsRepository {
           updatedAt: Value(DateTime.now()),
         ),
       );
+
+      AuditService.log(
+        action: 'تعديل بيانات المنتج (${d.name.trim()})',
+        module: 'المنتجات',
+        affectedRecord: 'Product #${d.id}',
+        newValue: 'سعر البيع: ${d.cashPrice} ج.م | الحالة: ${d.status}',
+      );
+
       return const Success(true);
     } catch (e) {
       return Error(DatabaseFailure('فشل تعديل المنتج: $e'));
@@ -140,6 +157,14 @@ class ProductsRepositoryImpl implements ProductsRepository {
   Future<Result<bool>> archiveProduct(int id) async {
     try {
       await _dao.archive(id);
+
+      AuditService.log(
+        action: 'أرشفة منتج #$id',
+        module: 'المنتجات',
+        affectedRecord: 'Product #$id',
+        newValue: 'تمت الأرشفة',
+      );
+
       return const Success(true);
     } catch (e) {
       return Error(DatabaseFailure('فشل أرشفة المنتج: $e'));
@@ -150,6 +175,14 @@ class ProductsRepositoryImpl implements ProductsRepository {
   Future<Result<bool>> deleteProductWithSerials(int id) async {
     try {
       await _dao.deleteProductWithSerials(id);
+
+      AuditService.log(
+        action: 'حذف منتج بالسيريالات #$id',
+        module: 'المنتجات',
+        affectedRecord: 'Product #$id',
+        newValue: 'تم الحذف النهائي',
+      );
+
       return const Success(true);
     } catch (e) {
       return Error(DatabaseFailure('فشل حذف المنتج بالسيريالات: $e'));

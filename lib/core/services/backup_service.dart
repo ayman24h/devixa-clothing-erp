@@ -1,5 +1,8 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
 import '../../database/app_database.dart';
@@ -20,6 +23,8 @@ class BackupService {
       throw ArgumentError('Backup name or path is required');
     }
 
+    if (kIsWeb) return value;
+
     if (p.isAbsolute(value)) {
       return value;
     }
@@ -35,10 +40,17 @@ class BackupService {
   }
 
   /// Creates a complete copy of the active SQLite database file.
-  Future<File> createBackup(
+  Future<dynamic> createBackup(
     String backupNameOrPath, {
     String? backupBasePath,
+    int? userId,
   }) async {
+    if (kIsWeb) {
+      throw UnsupportedError(
+        'Database backup file creation is not supported on Web.',
+      );
+    }
+
     final source = File(await _db.databaseFilePath);
     if (!await source.exists()) {
       throw FileSystemException('Database file does not exist', source.path);
@@ -50,11 +62,52 @@ class BackupService {
     );
     final target = File(targetPath);
     await target.parent.create(recursive: true);
-    return source.copy(target.path);
+    final result = await source.copy(target.path);
+
+    try {
+      final size = await target.length();
+      final backupName = p.basename(targetPath);
+      await _db.settingsDao.addBackup(
+        BackupsCompanion(
+          name: Value(backupName),
+          path: Value(target.path),
+          size: Value(size),
+          createdBy: Value(userId),
+          createdAt: Value(DateTime.now()),
+          status: const Value('completed'),
+        ),
+      );
+    } catch (_) {}
+
+    return result;
+  }
+
+  /// Automatically performs a backup if enabled in system settings.
+  Future<void> performAutoBackup({int? userId}) async {
+    try {
+      final settings = await _db.settingsDao.getSettings();
+      if (settings != null && settings.autoBackup) {
+        final now = DateTime.now();
+        final timestamp =
+            '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}_${now.hour.toString().padLeft(2, '0')}-${now.minute.toString().padLeft(2, '0')}';
+        final backupName = 'auto_backup_$timestamp.sqlite';
+        await createBackup(
+          backupName,
+          backupBasePath: settings.backupPath,
+          userId: userId,
+        );
+      }
+    } catch (_) {}
   }
 
   /// Restores a backup file over the active database file.
   Future<void> restoreBackup(String backupPath) async {
+    if (kIsWeb) {
+      throw UnsupportedError(
+        'Database restoration from file is not supported on Web.',
+      );
+    }
+
     final source = File(backupPath);
     if (!await source.exists()) {
       throw FileSystemException('Backup file does not exist', source.path);
@@ -76,5 +129,22 @@ class BackupService {
 
     await source.copy(target.path);
   }
-}
 
+  Timer? _schedulerTimer;
+
+  /// Starts a periodic background scheduler that checks and triggers automatic backups.
+  void startScheduler({Duration interval = const Duration(hours: 4)}) {
+    _schedulerTimer?.cancel();
+    // Run an initial check shortly after startup
+    Future.delayed(const Duration(seconds: 15), () => performAutoBackup());
+    _schedulerTimer = Timer.periodic(interval, (_) {
+      performAutoBackup();
+    });
+  }
+
+  /// Stops the active backup scheduler timer.
+  void stopScheduler() {
+    _schedulerTimer?.cancel();
+    _schedulerTimer = null;
+  }
+}

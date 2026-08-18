@@ -1,7 +1,4 @@
-import 'dart:io';
-
 import 'package:drift/drift.dart' hide Column;
-import 'package:drift/native.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +14,7 @@ import '../../../../core/services/first_run_service.dart';
 import '../../../../core/validators/validators.dart';
 import '../../../../database/app_database.dart';
 import '../../../authentication/presentation/providers/auth_providers.dart';
+import '../../helpers/backup_validator.dart';
 
 /// First run setup screen modes.
 enum _SetupMode { welcome, setup, restore }
@@ -165,34 +163,7 @@ class _FirstRunSetupPageState extends ConsumerState<FirstRunSetupPage> {
 
   /// Validates selected database backup file by verifying tables and settings DAO query capability.
   Future<bool> _validateBackup(String path) async {
-    try {
-      final file = File(path);
-      if (!await file.exists()) return false;
-
-      // Check file size minimum
-      final size = await file.length();
-      if (size < 100) return false;
-
-      // Open file as test SQLite database connection and verify core schema tables
-      final executor = NativeDatabase(file);
-      final db = AppDatabase.forTesting(executor);
-      try {
-        final result = await db
-            .customSelect(
-              "SELECT name FROM sqlite_master WHERE type='table' AND name IN ('invoices', 'products', 'users')",
-            )
-            .get();
-        if (result.isEmpty) return false;
-
-        // Verify settings query execution
-        await db.settingsDao.getSettings();
-        return true;
-      } finally {
-        await db.close();
-      }
-    } catch (e) {
-      return false;
-    }
+    return validateBackupFile(path);
   }
 
   /// Opens file picker to select database backup file.
@@ -377,11 +348,11 @@ class _FirstRunSetupPageState extends ConsumerState<FirstRunSetupPage> {
             // Setup Card
             Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24),
+                padding: EdgeInsets.all(MediaQuery.of(context).size.width <= 600 ? 12 : 24),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 540),
                   child: Container(
-                    padding: const EdgeInsets.all(36),
+                    padding: EdgeInsets.all(MediaQuery.of(context).size.width <= 600 ? 20 : 36),
                     decoration: BoxDecoration(
                       color: isDark
                           ? const Color(0xFF1E293B).withValues(alpha: 0.95)

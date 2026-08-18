@@ -19,7 +19,7 @@ class SupplierDetailsPage extends ConsumerWidget {
 
     return AppScaffold(
       selectedIndex: 8,
-      title: 'ملف المورد',
+      title: 'بيانات المورد',
       actions: [
         IconButton(
           tooltip: 'تعديل',

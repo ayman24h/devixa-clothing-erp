@@ -285,13 +285,34 @@ class _CustomerFormPageState extends ConsumerState<CustomerFormPage> {
   }
 
   Widget _grid(List<Widget> children) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Wrap(
-        spacing: 16,
-        runSpacing: 16,
-        children: children.map((w) => SizedBox(width: 340, child: w)).toList(),
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isMobile = constraints.maxWidth < 600;
+        if (isMobile) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children
+                .map(
+                  (w) => Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: w,
+                  ),
+                )
+                .toList(),
+          );
+        }
+        final fieldWidth = (constraints.maxWidth - 16) / 2;
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Wrap(
+            spacing: 16,
+            runSpacing: 16,
+            children: children
+                .map((w) => SizedBox(width: fieldWidth > 260 ? fieldWidth : 280, child: w))
+                .toList(),
+          ),
+        );
+      },
     );
   }
 

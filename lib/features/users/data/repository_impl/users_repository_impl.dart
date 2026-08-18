@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import '../../../../core/errors/failures.dart';
 import '../../../../core/helpers/password_hasher.dart';
+import '../../../../core/services/audit_service.dart';
 import '../../../../core/utils/result.dart';
 import '../../../../database/app_database.dart' as db;
 import '../../domain/entities/user_entity.dart';
@@ -56,6 +57,15 @@ class UsersRepositoryImpl implements UsersRepository {
         fullName: fullName.trim(), phone: phone, email: email,
         branchId: branchId, roleId: roleId,
       );
+
+      AuditService.log(
+        action: 'إنشاء مستخدم جديد (${username.trim()})',
+        module: 'المستخدمون',
+        branchId: branchId,
+        affectedRecord: 'User #$id (${username.trim()})',
+        newValue: 'الاسم: ${fullName.trim()} | الدور: $roleId',
+      );
+
       return Success(id);
     } catch (e) {
       return Error(DatabaseFailure('Failed to create user: $e'));
@@ -76,6 +86,15 @@ class UsersRepositoryImpl implements UsersRepository {
       if (password != null && password.isNotEmpty && password.length >= 4) {
         await _db.usersDao.changePassword(id, PasswordHasher.hash(password));
       }
+
+      AuditService.log(
+        action: 'تعديل بيانات المستخدم #$id',
+        module: 'المستخدمون',
+        branchId: branchId,
+        affectedRecord: 'User #$id',
+        newValue: 'الاسم: ${fullName.trim()} | الدور: $roleId',
+      );
+
       return const Success(true);
     } catch (e) {
       return Error(DatabaseFailure('Failed to update user: $e'));
@@ -86,6 +105,14 @@ class UsersRepositoryImpl implements UsersRepository {
   Future<Result<bool>> archiveUser(int id) async {
     try {
       await _db.usersDao.archiveUser(id);
+
+      AuditService.log(
+        action: 'تعطيل / أرشفة مستخدم #$id',
+        module: 'المستخدمون',
+        affectedRecord: 'User #$id',
+        newValue: 'تم التعطيل والأرشفة',
+      );
+
       return const Success(true);
     } catch (e) {
       return Error(DatabaseFailure('Failed to archive user: $e'));

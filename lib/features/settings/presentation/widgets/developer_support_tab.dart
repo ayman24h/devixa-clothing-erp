@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -22,15 +20,7 @@ class DeveloperSupportTab extends StatelessWidget {
   }
 
   void _openUrl(BuildContext context, String url, String label) {
-    try {
-      if (Platform.isWindows) {
-        Process.run('cmd', ['/c', 'start', '', url]);
-      } else {
-        _copyToClipboard(context, url, label);
-      }
-    } catch (_) {
-      _copyToClipboard(context, url, label);
-    }
+    _copyToClipboard(context, url, label);
   }
 
   @override

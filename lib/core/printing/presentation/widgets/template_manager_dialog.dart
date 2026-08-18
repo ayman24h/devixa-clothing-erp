@@ -12,8 +12,6 @@ import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-
-import '../../model/paper_formats_catalog.dart';
 import '../../model/print_template_config.dart';
 
 class TemplateManagerDialog extends StatefulWidget {
@@ -66,7 +64,11 @@ class _TemplateManagerDialogState extends State<TemplateManagerDialog> {
     await Clipboard.setData(ClipboardData(text: raw));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('تم نسخ بيانات القالب "${template.name}" إلى الحافظة (JSON)')),
+      SnackBar(
+        content: Text(
+          'تم نسخ بيانات القالب "${template.name}" إلى الحافظة (JSON)',
+        ),
+      ),
     );
   }
 
@@ -86,12 +88,17 @@ class _TemplateManagerDialogState extends State<TemplateManagerDialog> {
         });
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('تم استيراد القالب "${template.name}" بنجاح!')),
+          SnackBar(
+            content: Text('تم استيراد القالب "${template.name}" بنجاح!'),
+          ),
         );
       } catch (e) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('فشل استيراد الملف: $e'), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text('فشل استيراد الملف: $e'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     }
@@ -120,7 +127,10 @@ class _TemplateManagerDialogState extends State<TemplateManagerDialog> {
           decoration: const InputDecoration(labelText: 'اسم القالب الجديد'),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('إلغاء'),
+          ),
           ElevatedButton(
             onPressed: () {
               if (controller.text.trim().isNotEmpty) {
@@ -146,7 +156,10 @@ class _TemplateManagerDialogState extends State<TemplateManagerDialog> {
       title: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Text('إدارة قوالب الطباعة (Template Manager)', style: TextStyle(fontWeight: FontWeight.bold)),
+          const Text(
+            'إدارة قوالب الطباعة (Template Manager)',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
           ElevatedButton.icon(
             onPressed: _importJson,
             icon: const Icon(Icons.file_upload_outlined, size: 18),
@@ -166,16 +179,29 @@ class _TemplateManagerDialogState extends State<TemplateManagerDialog> {
                   final t = _list[index];
                   return ListTile(
                     leading: CircleAvatar(
-                      backgroundColor: Theme.of(context).primaryColor.withAlpha(30),
-                      child: Icon(Icons.description_outlined, color: Theme.of(context).primaryColor),
+                      backgroundColor: Theme.of(
+                        context,
+                      ).primaryColor.withAlpha(30),
+                      child: Icon(
+                        Icons.description_outlined,
+                        color: Theme.of(context).primaryColor,
+                      ),
                     ),
-                    title: Text(t.name, style: const TextStyle(fontWeight: FontWeight.bold)),
-                    subtitle: Text('الورق: ${t.paperFormat.name} | الثيم: ${t.resolvedTheme.name}'),
+                    title: Text(
+                      t.name,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                    subtitle: Text(
+                      'الورق: ${t.paperFormat.name} | الثيم: ${t.resolvedTheme.name}',
+                    ),
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         IconButton(
-                          icon: const Icon(Icons.check_circle_outline, color: Colors.green),
+                          icon: const Icon(
+                            Icons.check_circle_outline,
+                            color: Colors.green,
+                          ),
                           tooltip: 'تطبيق القالب',
                           onPressed: () {
                             widget.onSelectTemplate(t);

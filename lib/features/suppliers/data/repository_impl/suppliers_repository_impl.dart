@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../../core/errors/failures.dart';
+import '../../../../core/services/audit_service.dart';
 import '../../../../core/utils/result.dart';
 import '../../../../database/app_database.dart' as db;
 import '../../domain/entities/supplier.dart';
@@ -107,6 +108,15 @@ class SuppliersRepositoryImpl implements SuppliersRepository {
           branchId: Value(draft.branchId),
         ),
       );
+
+      AuditService.log(
+        action: 'إضافة مورد جديد (${draft.name.trim()})',
+        module: 'الموردون',
+        branchId: draft.branchId,
+        affectedRecord: 'Supplier #$id ($code)',
+        newValue: 'الهاتف: ${draft.phone ?? "-"}',
+      );
+
       return Success(id);
     } catch (e) {
       return Error(DatabaseFailure('Failed to save supplier: $e'));
@@ -130,6 +140,14 @@ class SuppliersRepositoryImpl implements SuppliersRepository {
           updatedAt: Value(DateTime.now()),
         ),
       );
+
+      AuditService.log(
+        action: 'تعديل بيانات المورد (${supplier.name.trim()})',
+        module: 'الموردون',
+        affectedRecord: 'Supplier #${supplier.id}',
+        newValue: 'الهاتف: ${supplier.phone ?? "-"} | الحالة: ${supplier.status}',
+      );
+
       return const Success(true);
     } catch (e) {
       return Error(DatabaseFailure('Failed to update supplier: $e'));
@@ -140,6 +158,14 @@ class SuppliersRepositoryImpl implements SuppliersRepository {
   Future<Result<bool>> archiveSupplier(int id) async {
     try {
       await _db.suppliersDao.archive(id);
+
+      AuditService.log(
+        action: 'أرشفة / حذف مورد #$id',
+        module: 'الموردون',
+        affectedRecord: 'Supplier #$id',
+        newValue: 'تمت الأرشفة',
+      );
+
       return const Success(true);
     } catch (e) {
       return Error(DatabaseFailure('Failed to archive supplier: $e'));

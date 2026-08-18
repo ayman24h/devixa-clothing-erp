@@ -117,6 +117,51 @@ class InvoicesRepositoryImpl implements InvoicesRepository {
   }
 
   @override
+  Future<Result<String>> addPayment({
+    required int invoiceId,
+    required double amount,
+    int? employeeId,
+    int? branchId,
+    String? notes,
+  }) async {
+    try {
+      final receipt = await _dao.addPayment(
+        invoiceId: invoiceId,
+        amount: amount,
+        employeeId: employeeId,
+        branchId: branchId,
+        notes: notes,
+      );
+      return Success(receipt);
+    } catch (e) {
+      return Error(BusinessRuleFailure('$e'.replaceAll('Exception: ', '')));
+    }
+  }
+
+  @override
+  Future<Result<List<InvoicePaymentEntry>>> getPayments(int invoiceId) async {
+    try {
+      final rows = await _dao.invoicePayments(invoiceId);
+      return Success(
+        rows
+            .map(
+              (r) => InvoicePaymentEntry(
+                id: r.id,
+                receiptNumber: r.receiptNumber,
+                date: r.date,
+                amount: r.amount,
+                employee: r.employee,
+                notes: r.notes,
+              ),
+            )
+            .toList(),
+      );
+    } catch (e) {
+      return Error(DatabaseFailure('فشل تحميل سجل دفعات الفاتورة: $e'));
+    }
+  }
+
+  @override
   Future<Map<String, dynamic>> invoiceForPrint(int id) =>
       _db.salesDao.invoiceForPrint(id);
 }

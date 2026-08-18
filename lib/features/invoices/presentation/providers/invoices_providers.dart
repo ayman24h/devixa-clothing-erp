@@ -57,3 +57,10 @@ final invoiceDetailsProvider =
   final res = await repo.getDetails(id);
   return res.when(success: (d) => d, failure: (e) => throw Exception(e.message));
 });
+
+final invoicePaymentsProvider =
+    FutureProvider.autoDispose.family<List<InvoicePaymentEntry>, int>((ref, id) async {
+  final repo = ref.watch(invoicesRepositoryProvider);
+  final res = await repo.getPayments(id);
+  return res.when(success: (d) => d, failure: (e) => throw Exception(e.message));
+});

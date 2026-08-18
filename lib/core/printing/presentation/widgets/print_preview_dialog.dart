@@ -11,9 +11,11 @@
 //   5. Guarantees PDF bytes are written to file on PDF Export.
 // ===========================================================================
 
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -142,13 +144,24 @@ class _PrintPreviewDialogState extends State<PrintPreviewDialog> {
     }
     if (logoPath != null && logoPath.trim().isNotEmpty) {
       try {
-        final file = File(logoPath.trim());
-        if (await file.exists()) {
-          final bytes = await file.readAsBytes();
+        final pathStr = logoPath.trim();
+        if (pathStr.startsWith('data:image')) {
+          final base64Data = pathStr.split(',').last;
+          final bytes = base64Decode(base64Data);
           if (mounted) {
             setState(() {
               _logoImage = pw.MemoryImage(bytes);
             });
+          }
+        } else if (!kIsWeb) {
+          final file = File(pathStr);
+          if (await file.exists()) {
+            final bytes = await file.readAsBytes();
+            if (mounted) {
+              setState(() {
+                _logoImage = pw.MemoryImage(bytes);
+              });
+            }
           }
         }
       } catch (_) {}
@@ -284,20 +297,31 @@ class _PrintPreviewDialogState extends State<PrintPreviewDialog> {
 
   Future<void> _exportPdf() async {
     final pdfBytes = await _buildPdfBytes(_selectedPaper.toPdfPageFormat());
-    final result = await FilePicker.saveFile(
-      dialogTitle: 'حفظ ملف PDF',
-      fileName: 'ERP_Document_${DateTime.now().millisecondsSinceEpoch}.pdf',
-      type: FileType.custom,
-      allowedExtensions: ['pdf'],
-    );
-
-    if (result != null) {
-      final file = File(result);
-      await file.writeAsBytes(pdfBytes);
+    if (kIsWeb) {
+      await Printing.sharePdf(
+        bytes: pdfBytes,
+        filename: 'ERP_Document_${DateTime.now().millisecondsSinceEpoch}.pdf',
+      );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('تم حفظ ملف PDF بنجاح: $result')),
+        const SnackBar(content: Text('تم تنزيل ملف PDF بنجاح')),
       );
+    } else {
+      final result = await FilePicker.saveFile(
+        dialogTitle: 'حفظ ملف PDF',
+        fileName: 'ERP_Document_${DateTime.now().millisecondsSinceEpoch}.pdf',
+        type: FileType.custom,
+        allowedExtensions: ['pdf'],
+      );
+
+      if (result != null) {
+        final file = File(result);
+        await file.writeAsBytes(pdfBytes);
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تم حفظ ملف PDF بنجاح: $result')),
+        );
+      }
     }
   }
 

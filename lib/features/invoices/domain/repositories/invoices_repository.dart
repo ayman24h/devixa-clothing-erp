@@ -8,5 +8,13 @@ abstract class InvoicesRepository {
   Future<Result<bool>> updateHeader(
       {required int id, int? customerId, required double discount, String? notes});
   Future<Result<bool>> cancelInvoice(int id, {int? userId, int? branchId});
+  Future<Result<String>> addPayment({
+    required int invoiceId,
+    required double amount,
+    int? employeeId,
+    int? branchId,
+    String? notes,
+  });
+  Future<Result<List<InvoicePaymentEntry>>> getPayments(int invoiceId);
   Future<Map<String, dynamic>> invoiceForPrint(int id);
 }

@@ -1,4 +1,5 @@
 import '../../../../core/errors/failures.dart';
+import '../../../../core/services/audit_service.dart';
 import '../../../../core/utils/result.dart';
 import '../../../../database/app_database.dart' as db;
 import '../../../../database/daos/sales_dao.dart' as db show SaleLine;
@@ -23,6 +24,7 @@ class SalesRepositoryImpl implements SalesRepository {
           productId: r.productId,
           productName: r.productName,
           cashPrice: r.cashPrice,
+          purchasePrice: r.purchasePrice,
           warrantyMonths: r.warrantyMonths,
           status: r.status,
         ),
@@ -54,6 +56,16 @@ class SalesRepositoryImpl implements SalesRepository {
             )
             .toList(),
       );
+
+      AuditService.log(
+        action: 'إنشاء فاتورة مبيعات #$id',
+        module: 'المبيعات',
+        userId: input.employeeId,
+        branchId: input.branchId,
+        affectedRecord: 'Invoice #$id',
+        newValue: 'الإجمالي: ${input.total} ج.م | عدد الأصناف: ${input.lines.length}',
+      );
+
       return Success(id);
     } catch (e) {
       return Error(BusinessRuleFailure('$e'.replaceAll('Exception: ', '')));

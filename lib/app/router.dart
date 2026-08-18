@@ -31,6 +31,9 @@ import '../features/reports/presentation/pages/reports_page.dart';
 import '../features/users/presentation/pages/users_list_page.dart';
 import '../features/users/presentation/pages/user_form_page.dart';
 import '../features/settings/presentation/pages/settings_page.dart';
+import '../features/vaults/presentation/pages/vaults_page.dart';
+import '../features/audit/presentation/pages/audit_page.dart';
+import '../features/stocktaking/presentation/pages/stocktaking_page.dart';
 
 /// Route path constants for application navigation.
 class AppRoutes {
@@ -45,6 +48,7 @@ class AppRoutes {
   static const String productNew = '/products/new';
   static const String serials = '/serials';
   static const String inventory = '/inventory';
+  static const String stocktaking = '/stocktaking';
   static const String sales = '/sales';
   static const String installments = '/installments';
   static const String invoices = '/invoices';
@@ -52,6 +56,8 @@ class AppRoutes {
   static const String suppliers = '/suppliers';
   static const String purchases = '/purchases';
   static const String expenses = '/expenses';
+  static const String vaults = '/vaults';
+  static const String audit = '/audit';
   static const String reports = '/reports';
   static const String users = '/users';
   static const String settings = '/settings';
@@ -71,8 +77,9 @@ String? sidebarRouteForIndex(int index) {
     8 => AppRoutes.suppliers,
     9 => AppRoutes.purchases,
     10 => AppRoutes.expenses,
-    11 => AppRoutes.reports,
-    12 => AppRoutes.settings,
+    11 => AppRoutes.vaults,
+    12 => AppRoutes.reports,
+    13 => AppRoutes.settings,
     _ => null,
   };
 }
@@ -286,6 +293,21 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/users/:id/edit',
         builder: (context, state) =>
             UserFormPage(userId: int.parse(state.pathParameters['id']!)),
+      ),
+      // ----- Vaults & Cash -----
+      GoRoute(
+        path: AppRoutes.vaults,
+        builder: (context, state) => const VaultsPage(),
+      ),
+      // ----- Stocktaking -----
+      GoRoute(
+        path: AppRoutes.stocktaking,
+        builder: (context, state) => const StocktakingPage(),
+      ),
+      // ----- Audit Trail -----
+      GoRoute(
+        path: AppRoutes.audit,
+        builder: (context, state) => const AuditPage(),
       ),
       GoRoute(
         path: AppRoutes.settings,

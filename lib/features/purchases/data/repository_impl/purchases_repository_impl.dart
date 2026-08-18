@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../../core/errors/failures.dart';
+import '../../../../core/services/audit_service.dart';
 import '../../../../core/utils/result.dart';
 import '../../../../database/app_database.dart' hide PurchaseInvoice;
 import '../../../../database/daos/purchases_dao.dart';
@@ -136,6 +137,13 @@ class PurchasesRepositoryImpl implements PurchasesRepository {
       final id = await _dao.addInvoice(
         invoice: invoiceCompanion,
         items: itemsCompanions,
+      );
+
+      AuditService.log(
+        action: 'إنشاء فاتورة مشتريات #${invoice.invoiceNumber}',
+        module: 'المشتريات',
+        affectedRecord: 'Purchase Invoice #$id',
+        newValue: 'المورد: ${invoice.supplierName ?? "-"} | الإجمالي: ${invoice.total} ج.م | المدفوع: ${invoice.paid} ج.م',
       );
 
       return Success(id);

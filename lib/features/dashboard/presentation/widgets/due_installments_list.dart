@@ -63,7 +63,8 @@ class DueInstallmentsList extends StatelessWidget {
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 24),
                 child: EmptyState(
-                    message: 'لا توجد أقساط', icon: Icons.check_circle_outline),
+                    message: 'لا توجد مديونيات مستحقة',
+                    icon: Icons.check_circle_outline),
               )
             else
               ...items.take(6).map((it) => _row(context, it)),
@@ -95,7 +96,7 @@ class DueInstallmentsList extends StatelessWidget {
                     maxLines: 1, overflow: TextOverflow.ellipsis),
                 Text(
                   overdue
-                      ? 'متأخر ${it.daysLate} يوم • ${it.phone}'
+                      ? 'مستحق منذ ${it.daysLate} يوم • ${it.phone}'
                       : '${it.customerCode} • ${it.phone}',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: overdue
@@ -116,7 +117,7 @@ class DueInstallmentsList extends StatelessWidget {
                     padding: EdgeInsets.zero,
                     minimumSize: const Size(0, 0),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-                child: const Text('تحصيل', style: TextStyle(fontSize: 12)),
+                child: const Text('تحصيل دفعة', style: TextStyle(fontSize: 12)),
               ),
             ],
           ),

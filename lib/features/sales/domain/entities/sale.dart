@@ -12,6 +12,7 @@ class SaleScan extends Equatable {
     required this.cashPrice,
     required this.warrantyMonths,
     required this.status,
+    this.purchasePrice = 0.0,
   });
   final int serialId;
   final String serialNumber;
@@ -20,6 +21,7 @@ class SaleScan extends Equatable {
   final double cashPrice;
   final int warrantyMonths;
   final String status;
+  final double purchasePrice;
 
   bool get isAvailable => status == 'available';
 

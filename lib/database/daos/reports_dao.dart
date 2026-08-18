@@ -108,6 +108,67 @@ class BestSellingProductRow {
   final double totalRevenue;
 }
 
+class TopProfitableProductRow {
+  TopProfitableProductRow({
+    required this.productName,
+    required this.code,
+    required this.quantitySold,
+    required this.totalRevenue,
+    required this.totalCost,
+    required this.totalProfit,
+    required this.profitMargin,
+  });
+  final String productName;
+  final String code;
+  final int quantitySold;
+  final double totalRevenue;
+  final double totalCost;
+  final double totalProfit;
+  final double profitMargin;
+}
+
+class DeadStockProductRow {
+  DeadStockProductRow({
+    required this.productId,
+    required this.productName,
+    required this.code,
+    required this.currentStock,
+    required this.costPrice,
+    required this.sellingPrice,
+    required this.totalValue,
+    this.lastSaleDate,
+    required this.daysInactive,
+  });
+  final int productId;
+  final String productName;
+  final String code;
+  final int currentStock;
+  final double costPrice;
+  final double sellingPrice;
+  final double totalValue;
+  final DateTime? lastSaleDate;
+  final int daysInactive;
+}
+
+class LowStockProductRow {
+  LowStockProductRow({
+    required this.productId,
+    required this.productName,
+    required this.code,
+    required this.currentStock,
+    required this.minStock,
+    required this.costPrice,
+    required this.sellingPrice,
+  });
+  final int productId;
+  final String productName;
+  final String code;
+  final int currentStock;
+  final int minStock;
+  final double costPrice;
+  final double sellingPrice;
+}
+
 class BestEmployeeRow {
   BestEmployeeRow({
     required this.employeeName,
@@ -726,6 +787,155 @@ class ReportsDao extends DatabaseAccessor<AppDatabase> with _$ReportsDaoMixin {
         ),
       );
     }
+    return result;
+  }
+
+  // ---- Top Profitable Products ----
+
+  Future<List<TopProfitableProductRow>> topProfitableProducts({
+    DateTime? dateFrom,
+    DateTime? dateTo,
+    int? branchId,
+    int limit = 10,
+  }) async {
+    final where = <String>["i.status = 'active' AND i.deleted_at IS NULL"];
+    final vars = <Variable>[];
+    if (dateFrom != null) {
+      where.add('i.invoice_date >= ?');
+      vars.add(Variable.withInt(_sec(dateFrom)));
+    }
+    if (dateTo != null) {
+      where.add('i.invoice_date < ?');
+      vars.add(Variable.withInt(_sec(dateTo)));
+    }
+    final branch = _branch('i', branchId);
+
+    final rows = await customSelect(
+      "SELECT p.name AS name, p.code AS code, "
+      "SUM(it.quantity) AS qty, "
+      "SUM(it.total) AS revenue, "
+      "SUM(COALESCE(p.purchase_price, 0) * it.quantity) AS cost, "
+      "(SUM(it.total) - SUM(COALESCE(p.purchase_price, 0) * it.quantity)) AS profit "
+      "FROM invoice_items it "
+      "JOIN invoices i ON i.id = it.invoice_id "
+      "JOIN products p ON p.id = it.product_id "
+      "WHERE ${where.join(' AND ')}$branch "
+      "GROUP BY p.id "
+      "HAVING profit > 0 "
+      "ORDER BY profit DESC LIMIT $limit",
+      variables: vars,
+    ).get();
+
+    return rows.map((r) {
+      final revenue = (r.read<num>('revenue')).toDouble();
+      final cost = (r.read<num>('cost')).toDouble();
+      final profit = (r.read<num>('profit')).toDouble();
+      final margin = revenue > 0 ? (profit / revenue) * 100 : 0.0;
+
+      return TopProfitableProductRow(
+        productName: r.read<String>('name'),
+        code: r.read<String>('code'),
+        quantitySold: (r.read<num>('qty')).toInt(),
+        totalRevenue: revenue,
+        totalCost: cost,
+        totalProfit: profit,
+        profitMargin: margin,
+      );
+    }).toList();
+  }
+
+  // ---- Low Stock Products Alert ----
+
+  Future<List<LowStockProductRow>> lowStockProducts({int? branchId}) async {
+    final branch = _branch('ps', branchId);
+    final rows = await customSelect(
+      "SELECT p.id, p.name, p.code, p.min_stock, p.purchase_price, p.cash_price, "
+      "COUNT(ps.id) AS current_stock "
+      "FROM products p "
+      "LEFT JOIN product_serials ps ON ps.product_id = p.id AND ps.status = 'available' AND ps.deleted_at IS NULL$branch "
+      "WHERE p.deleted_at IS NULL AND p.status = 'active' "
+      "GROUP BY p.id "
+      "HAVING current_stock <= p.min_stock "
+      "ORDER BY current_stock ASC",
+    ).get();
+
+    return rows.map((r) {
+      return LowStockProductRow(
+        productId: r.read<int>('id'),
+        productName: r.read<String>('name'),
+        code: r.read<String>('code'),
+        currentStock: (r.read<num>('current_stock')).toInt(),
+        minStock: (r.read<num>('min_stock')).toInt(),
+        costPrice: (r.read<num>('purchase_price')).toDouble(),
+        sellingPrice: (r.read<num>('cash_price')).toDouble(),
+      );
+    }).toList();
+  }
+
+  // ---- Dead Stock (Stagnant Inventory) ----
+
+  Future<List<DeadStockProductRow>> deadStockProducts({
+    int daysThreshold = 60,
+    int? branchId,
+    int limit = 50,
+  }) async {
+    final branch = _branch('ps', branchId);
+    final now = DateTime.now();
+
+    final rows = await customSelect(
+      "SELECT p.id, p.name, p.code, p.purchase_price, p.cash_price, p.created_at, "
+      "COUNT(ps.id) AS current_stock, "
+      "(SELECT MAX(i.invoice_date) FROM invoice_items ii JOIN invoices i ON i.id = ii.invoice_id WHERE ii.product_id = p.id AND i.status = 'active' AND i.deleted_at IS NULL) AS last_sale_date "
+      "FROM products p "
+      "JOIN product_serials ps ON ps.product_id = p.id AND ps.status = 'available' AND ps.deleted_at IS NULL$branch "
+      "WHERE p.deleted_at IS NULL AND p.status = 'active' "
+      "GROUP BY p.id "
+      "HAVING current_stock > 0 "
+      "LIMIT $limit",
+    ).get();
+
+    final result = <DeadStockProductRow>[];
+    for (final r in rows) {
+      final lastSaleSec = r.readNullable<int>('last_sale_date');
+      final lastSaleDate = lastSaleSec != null
+          ? DateTime.fromMillisecondsSinceEpoch(lastSaleSec * 1000)
+          : null;
+
+      final int daysInactive;
+      if (lastSaleDate != null) {
+        daysInactive = now.difference(lastSaleDate).inDays;
+      } else {
+        final createdSec = r.readNullable<int>('created_at');
+        final createdDate = createdSec != null
+            ? DateTime.fromMillisecondsSinceEpoch(createdSec * 1000)
+            : null;
+        daysInactive = createdDate != null
+            ? now.difference(createdDate).inDays
+            : 999;
+      }
+
+      if (daysInactive >= daysThreshold) {
+        final stock = (r.read<num>('current_stock')).toInt();
+        final cost = (r.read<num>('purchase_price')).toDouble();
+        final selling = (r.read<num>('cash_price')).toDouble();
+
+        result.add(
+          DeadStockProductRow(
+            productId: r.read<int>('id'),
+            productName: r.read<String>('name'),
+            code: r.read<String>('code'),
+            currentStock: stock,
+            costPrice: cost,
+            sellingPrice: selling,
+            totalValue: stock * cost,
+            lastSaleDate: lastSaleDate,
+            daysInactive: daysInactive,
+          ),
+        );
+      }
+    }
+
+    result.sort((a, b) => b.daysInactive.compareTo(a.daysInactive));
     return result;
   }
 }

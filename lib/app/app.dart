@@ -2,14 +2,17 @@
 ///
 /// Configures MaterialApp with GoRouter navigation ([appRouterProvider]), light and dark themes via [AppTheme],
 /// Arabic RTL localization delegates, desktop window frame listener locks, and gating via software licensing status ([LicenseService]).
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:provider/provider.dart' as p;
 import 'package:window_manager/window_manager.dart';
 
+import '../core/services/backup_service.dart';
 import '../core/services/license_service.dart';
 import '../features/activation/presentation/pages/activation_page.dart';
+import 'app_initializer.dart';
 import 'router.dart';
 import 'theme/app_theme.dart';
 import 'theme/theme_provider.dart';
@@ -29,29 +32,45 @@ class _DevixaErpAppState extends ConsumerState<DevixaErpApp> with WindowListener
   @override
   void initState() {
     super.initState();
-    windowManager.addListener(this);
+    if (!kIsWeb) {
+      windowManager.addListener(this);
+    }
     _checkLicense();
   }
 
   @override
   void dispose() {
-    windowManager.removeListener(this);
+    if (!kIsWeb) {
+      windowManager.removeListener(this);
+    }
     super.dispose();
   }
 
   /// Prevents unmaximizing window frame to enforce fixed fullscreen desktop layout.
   @override
   void onWindowUnmaximize() async {
-    await windowManager.maximize();
+    if (!kIsWeb) {
+      await windowManager.maximize();
+    }
   }
 
   /// Restores window frame to maximized state upon un-minimizing.
   @override
   void onWindowRestore() async {
-    final isMinimized = await windowManager.isMinimized();
-    if (!isMinimized) {
-      await windowManager.maximize();
+    if (!kIsWeb) {
+      final isMinimized = await windowManager.isMinimized();
+      if (!isMinimized) {
+        await windowManager.maximize();
+      }
     }
+  }
+
+  /// Triggers automatic database backup on desktop window close event if enabled.
+  @override
+  void onWindowClose() async {
+    try {
+      await sl<BackupService>().performAutoBackup();
+    } catch (_) {}
   }
 
   /// Asynchronously validates application license status via [LicenseService].

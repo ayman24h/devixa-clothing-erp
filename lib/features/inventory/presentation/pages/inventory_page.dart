@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../app/router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/enums/enums.dart';
 import '../../../../core/utils/formatters.dart';
@@ -9,6 +11,7 @@ import '../../../../shared/widgets/empty_state.dart';
 import '../../../authentication/presentation/providers/auth_providers.dart';
 import '../../domain/entities/inventory.dart';
 import '../providers/inventory_providers.dart';
+import '../../../../shared/widgets/responsive_table_container.dart';
 
 String movementTypeLabel(String t) {
   switch (t) {
@@ -41,6 +44,16 @@ class InventoryPage extends ConsumerWidget {
       selectedIndex: 7,
       title: 'المخزون',
       actions: [
+        OutlinedButton.icon(
+          onPressed: () => context.push(AppRoutes.stocktaking),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: AppColors.textSecondary,
+            side: const BorderSide(color: AppColors.border),
+          ),
+          icon: const Icon(Icons.qr_code_scanner, size: 18),
+          label: const Text('جرد المخزون التفاعلي'),
+        ),
+        const SizedBox(width: 8),
         FilledButton.icon(
           onPressed: () =>
               showDialog(context: context, builder: (_) => const _AdjustDialog()),
@@ -141,36 +154,34 @@ class _OverviewTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: SizedBox(
-        width: double.infinity,
-        child: DataTable(
-          columns: const [
-            DataColumn(label: Text('الكود')),
-            DataColumn(label: Text('المنتج')),
-            DataColumn(label: Text('متاح')),
-            DataColumn(label: Text('محجوز')),
-            DataColumn(label: Text('مباع')),
-            DataColumn(label: Text('تالف/مفقود')),
-            DataColumn(label: Text('الإجمالي')),
-            DataColumn(label: Text('قيمة المخزون')),
-          ],
-          rows: list.map((s) {
-            return DataRow(cells: [
-              DataCell(Text(s.code)),
-              DataCell(Text(s.name)),
-              DataCell(Text('${s.available}',
-                  style: TextStyle(
-                      color: s.isLow ? AppColors.danger : AppColors.success,
-                      fontWeight: FontWeight.bold))),
-              DataCell(Text('${s.reserved}')),
-              DataCell(Text('${s.sold}')),
-              DataCell(Text('${s.damaged}')),
-              DataCell(Text('${s.total}')),
-              DataCell(Text(Formatters.currency(s.inventoryValue))),
-            ]);
-          }).toList(),
-        ),
+    return ResponsiveTableContainer(
+      minWidth: 700,
+      child: DataTable(
+        columns: const [
+          DataColumn(label: Text('الكود')),
+          DataColumn(label: Text('المنتج')),
+          DataColumn(label: Text('متاح')),
+          DataColumn(label: Text('محجوز')),
+          DataColumn(label: Text('مباع')),
+          DataColumn(label: Text('تالف/مفقود')),
+          DataColumn(label: Text('الإجمالي')),
+          DataColumn(label: Text('قيمة المخزون')),
+        ],
+        rows: list.map((s) {
+          return DataRow(cells: [
+            DataCell(Text(s.code)),
+            DataCell(Text(s.name)),
+            DataCell(Text('${s.available}',
+                style: TextStyle(
+                    color: s.isLow ? AppColors.danger : AppColors.success,
+                    fontWeight: FontWeight.bold))),
+            DataCell(Text('${s.reserved}')),
+            DataCell(Text('${s.sold}')),
+            DataCell(Text('${s.damaged}')),
+            DataCell(Text('${s.total}')),
+            DataCell(Text(Formatters.currency(s.inventoryValue))),
+          ]);
+        }).toList(),
       ),
     );
   }
@@ -205,31 +216,29 @@ class _MovementsTab extends ConsumerWidget {
                     ? const EmptyState(
                         message: 'لا توجد حركات مخزون',
                         icon: Icons.swap_vert)
-                    : SingleChildScrollView(
-                        child: SizedBox(
-                          width: double.infinity,
-                          child: DataTable(
-                            columns: const [
-                              DataColumn(label: Text('التاريخ')),
-                              DataColumn(label: Text('النوع')),
-                              DataColumn(label: Text('المنتج')),
-                              DataColumn(label: Text('السيريال')),
-                              DataColumn(label: Text('الكمية')),
-                              DataColumn(label: Text('الموظف')),
-                              DataColumn(label: Text('السبب')),
-                            ],
-                            rows: list
-                                .map((m) => DataRow(cells: [
-                                      DataCell(Text(Formatters.dateTime(m.date))),
-                                      DataCell(Text(movementTypeLabel(m.type))),
-                                      DataCell(Text(m.productName)),
-                                      DataCell(Text(m.serialNumber ?? '-')),
-                                      DataCell(Text('${m.quantity}')),
-                                      DataCell(Text(m.employee)),
-                                      DataCell(Text(m.reason ?? '-')),
-                                    ]))
-                                .toList(),
-                          ),
+                    : ResponsiveTableContainer(
+                        minWidth: 680,
+                        child: DataTable(
+                          columns: const [
+                            DataColumn(label: Text('التاريخ')),
+                            DataColumn(label: Text('النوع')),
+                            DataColumn(label: Text('المنتج')),
+                            DataColumn(label: Text('السيريال')),
+                            DataColumn(label: Text('الكمية')),
+                            DataColumn(label: Text('الموظف')),
+                            DataColumn(label: Text('السبب')),
+                          ],
+                          rows: list
+                              .map((m) => DataRow(cells: [
+                                    DataCell(Text(Formatters.dateTime(m.date))),
+                                    DataCell(Text(movementTypeLabel(m.type))),
+                                    DataCell(Text(m.productName)),
+                                    DataCell(Text(m.serialNumber ?? '-')),
+                                    DataCell(Text('${m.quantity}')),
+                                    DataCell(Text(m.employee)),
+                                    DataCell(Text(m.reason ?? '-')),
+                                  ]))
+                              .toList(),
                         ),
                       ),
               ),

@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +6,7 @@ import '../../../../app/router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/validators/validators.dart';
+import '../../../../shared/widgets/safe_image.dart';
 import '../../../settings/presentation/providers/settings_providers.dart';
 import '../providers/auth_providers.dart';
 
@@ -156,28 +155,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                   color: Colors.white,
                                 ),
                                 child: ClipOval(
-                                  child: Builder(
-                                    builder: (context) {
-                                      final logoPath = settingsAsync.value?.logo;
-                                      if (logoPath != null &&
-                                          logoPath.trim().isNotEmpty) {
-                                        final logoFile = File(logoPath);
-                                        if (logoFile.existsSync()) {
-                                          return Image.file(
-                                            logoFile,
-                                            fit: BoxFit.cover,
-                                            errorBuilder: (_, __, ___) => Image.asset(
-                                              'assets/images/app_icon.png',
-                                              fit: BoxFit.cover,
-                                            ),
-                                          );
-                                        }
-                                      }
-                                      return Image.asset(
-                                        'assets/images/app_icon.png',
-                                        fit: BoxFit.cover,
-                                      );
-                                    },
+                                  child: SafeImage(
+                                    path: settingsAsync.value?.logo ?? '',
+                                    fit: BoxFit.cover,
+                                    fallbackWidget: Image.asset(
+                                      'assets/images/app_icon.png',
+                                      fit: BoxFit.cover,
+                                    ),
                                   ),
                                 ),
                               ),

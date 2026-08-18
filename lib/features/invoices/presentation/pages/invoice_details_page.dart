@@ -171,10 +171,124 @@ class _BodyState extends ConsumerState<_Body> {
     );
   }
 
+  Future<void> _recordPayment() async {
+    final inv = widget.invoice;
+    final amountCtrl = TextEditingController(
+      text: inv.remaining.toStringAsFixed(0),
+    );
+    final notesCtrl = TextEditingController();
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('تسديد دفعة للفاتورة ${inv.number}'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('العميل: ${inv.customer}'),
+            const SizedBox(height: 4),
+            Text(
+              'المبلغ المتبقي: ${Formatters.currency(inv.remaining)}',
+              style: const TextStyle(
+                color: AppColors.danger,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: amountCtrl,
+              keyboardType: TextInputType.number,
+              autofocus: true,
+              decoration: const InputDecoration(
+                labelText: 'مبلغ الدفعة',
+                isDense: true,
+                prefixIcon: Icon(Icons.attach_money),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: notesCtrl,
+              decoration: const InputDecoration(
+                labelText: 'ملاحظات (اختياري)',
+                isDense: true,
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.success),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('تأكيد السداد'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) {
+      amountCtrl.dispose();
+      notesCtrl.dispose();
+      return;
+    }
+
+    final amount = double.tryParse(amountCtrl.text) ?? 0;
+    if (amount <= 0) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('المبلغ يجب أن يكون أكبر من الصفر'),
+            backgroundColor: AppColors.danger,
+          ),
+        );
+      }
+      amountCtrl.dispose();
+      notesCtrl.dispose();
+      return;
+    }
+
+    final user = ref.read(authControllerProvider).user;
+    final repo = ref.read(invoicesRepositoryProvider);
+    final res = await repo.addPayment(
+      invoiceId: inv.id,
+      amount: amount,
+      employeeId: user?.id,
+      branchId: user?.branchId,
+      notes: notesCtrl.text.trim().isEmpty ? null : notesCtrl.text.trim(),
+    );
+
+    amountCtrl.dispose();
+    notesCtrl.dispose();
+
+    if (!mounted) return;
+    res.when(
+      success: (receipt) {
+        ref.invalidate(invoiceDetailsProvider(inv.id));
+        ref.invalidate(invoicePaymentsProvider(inv.id));
+        ref.invalidate(invoicesListProvider);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('تم تسجيل الدفعة بنجاح (سند: $receipt)'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      },
+      failure: (f) => ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(f.message), backgroundColor: AppColors.danger),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final inv = widget.invoice;
     final badge = invoiceStatusBadge(inv.status);
+    final paymentsAsync = ref.watch(invoicePaymentsProvider(inv.id));
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Center(
@@ -243,6 +357,16 @@ class _BodyState extends ConsumerState<_Body> {
                       Wrap(
                         spacing: 8,
                         children: [
+                          if (inv.isActive && inv.remaining > 0)
+                            FilledButton.icon(
+                              onPressed: _recordPayment,
+                              style: FilledButton.styleFrom(
+                                backgroundColor: AppColors.success,
+                                foregroundColor: Colors.white,
+                              ),
+                              icon: const Icon(Icons.payments, size: 18),
+                              label: const Text('تسديد دفعة'),
+                            ),
                           if (inv.isActive)
                             OutlinedButton.icon(
                               onPressed: () =>
@@ -369,6 +493,7 @@ class _BodyState extends ConsumerState<_Body> {
                       ),
                       const Divider(),
                       SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
                         child: DataTable(
                           columns: const [
                             DataColumn(label: Text('الصنف')),
@@ -397,6 +522,77 @@ class _BodyState extends ConsumerState<_Body> {
                     ],
                   ),
                 ),
+              ),
+              // سجل الدفعات المسددة
+              paymentsAsync.when(
+                loading: () => const SizedBox.shrink(),
+                error: (_, __) => const SizedBox.shrink(),
+                data: (payments) {
+                  if (payments.isEmpty) return const SizedBox.shrink();
+                  return Column(
+                    children: [
+                      const SizedBox(height: 16),
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  const Icon(Icons.history,
+                                      size: 20, color: AppColors.primary),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    'سجل دفعات السداد (${payments.length})',
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.bold),
+                                  ),
+                                ],
+                              ),
+                              const Divider(),
+                              SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: DataTable(
+                                  columns: const [
+                                    DataColumn(label: Text('رقم السند')),
+                                    DataColumn(label: Text('التاريخ')),
+                                    DataColumn(label: Text('المبلغ')),
+                                    DataColumn(label: Text('المحصل')),
+                                    DataColumn(label: Text('ملاحظات')),
+                                  ],
+                                  rows: payments
+                                      .map(
+                                        (p) => DataRow(
+                                          cells: [
+                                            DataCell(Text(
+                                                p.receiptNumber ?? '-')),
+                                            DataCell(Text(
+                                                Formatters.dateTime(p.date))),
+                                            DataCell(
+                                              Text(
+                                                Formatters.currency(p.amount),
+                                                style: const TextStyle(
+                                                  fontWeight: FontWeight.bold,
+                                                  color: AppColors.success,
+                                                ),
+                                              ),
+                                            ),
+                                            DataCell(Text(p.employee)),
+                                            DataCell(Text(p.notes ?? '-')),
+                                          ],
+                                        ),
+                                      )
+                                      .toList(),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
             ],
           ),

@@ -8,8 +8,6 @@
 // ===========================================================================
 
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../model/edge_insets_mm.dart';
 import '../model/erp_print_theme.dart';
 import '../model/paper_format.dart';
 import '../model/paper_formats_catalog.dart';
@@ -19,8 +17,8 @@ import '../model/print_template_preset.dart';
 
 enum PrintWorkflowMode {
   preview, // Always open WYSIWYG Preview Dialog
-  direct,  // Always print directly to default printer
-  ask,     // Ask user (Direct vs Preview) on each print action
+  direct, // Always print directly to default printer
+  ask, // Ask user (Direct vs Preview) on each print action
 }
 
 class PrintPreferencesService {
@@ -97,7 +95,8 @@ class PrintPreferencesService {
   /// Load preferred template configuration.
   static Future<PrintTemplateConfig> loadTemplateConfig(String docType) async {
     final prefs = await SharedPreferences.getInstance();
-    final presetId = prefs.getString(_keyPresetId) ?? PrintTemplatePreset.thermalPOS.id;
+    final presetId =
+        prefs.getString(_keyPresetId) ?? PrintTemplatePreset.thermalPOS.id;
     final themeId = prefs.getString(_keyThemeId) ?? ERPPrintTheme.thermalPOS.id;
     final paper = await loadPaperFormat();
 

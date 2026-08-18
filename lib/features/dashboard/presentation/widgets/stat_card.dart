@@ -36,24 +36,24 @@ class StatCard extends StatelessWidget {
               final isNarrow = constraints.maxWidth < 160;
 
               return Padding(
-                padding: EdgeInsets.all(isNarrow ? 10 : 14),
+                padding: EdgeInsets.all(isNarrow ? 8 : 10),
                 child: Row(
                   children: [
                     if (!isNarrow) ...[
                       Container(
-                        width: 40,
-                        height: 40,
+                        width: 36,
+                        height: 36,
                         decoration: BoxDecoration(
                           color: color.withValues(alpha: isDark ? 0.2 : 0.12),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(10),
                           border: Border.all(
                             color: color.withValues(alpha: 0.3),
                             width: 1,
                           ),
                         ),
-                        child: Icon(icon, color: color, size: 20),
+                        child: Icon(icon, color: color, size: 18),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 8),
                     ],
                     Expanded(
                       child: Column(
@@ -69,7 +69,7 @@ class StatCard extends StatelessWidget {
                               style: TextStyle(
                                 color: isDark ? Colors.white : AppColors.textPrimary,
                                 fontWeight: FontWeight.w800,
-                                fontSize: 18,
+                                fontSize: 16,
                               ),
                             ),
                           ),
@@ -88,11 +88,12 @@ class StatCard extends StatelessWidget {
                             const SizedBox(height: 2),
                             FittedBox(
                               fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerRight,
                               child: Text(
                                 subtitle!,
                                 style: TextStyle(
                                   color: color,
-                                  fontSize: 11,
+                                  fontSize: 10,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),

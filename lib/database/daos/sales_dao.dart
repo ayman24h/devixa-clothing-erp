@@ -15,6 +15,7 @@ class ScanResult {
     required this.cashPrice,
     required this.warrantyMonths,
     required this.status,
+    this.purchasePrice = 0.0,
   });
   final int serialId;
   final String serialNumber;
@@ -23,6 +24,7 @@ class ScanResult {
   final double cashPrice;
   final int warrantyMonths;
   final String status;
+  final double purchasePrice;
 }
 
 /// DTO representing individual item line in sales invoice creation.
@@ -55,6 +57,7 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
       productId: product.id,
       productName: product.name,
       cashPrice: product.cashPrice,
+      purchasePrice: product.purchasePrice,
       warrantyMonths: product.warrantyMonths,
       status: serial.status,
     );
@@ -163,15 +166,15 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
             );
       }
 
-      // Installment contract creation & installment schedule generation
+      // Credit / Deferred sale contract and open-balance ledger entry
       if (isInstallment) {
         final contractNumber = await _nextContractNumber();
-        final monthly = installmentCount > 0
-            ? (remaining / installmentCount)
-            : remaining;
+        final effectiveCount = installmentCount > 0 ? installmentCount : 1;
+        final monthly = remaining > 0 ? (remaining / effectiveCount) : 0.0;
         final firstDue = DateTime(now.year, now.month + 1, now.day);
         final lastDue =
-            DateTime(now.year, now.month + installmentCount, now.day);
+            DateTime(now.year, now.month + effectiveCount, now.day);
+        final isFullySettled = remaining <= 0.001;
         final contractId = await db.into(db.installmentContracts).insert(
               InstallmentContractsCompanion.insert(
                 contractNumber: contractNumber,
@@ -179,22 +182,24 @@ class SalesDao extends DatabaseAccessor<AppDatabase> with _$SalesDaoMixin {
                 customerId: customerId!,
                 downPayment: Value(downPayment),
                 remainingAmount: Value(remaining),
-                installmentCount: installmentCount,
+                installmentCount: effectiveCount,
                 monthlyAmount: monthly,
                 firstDueDate: firstDue,
                 lastDueDate: lastDue,
                 branchId: Value(branchId),
-                status: const Value('active'),
+                status: Value(isFullySettled ? 'completed' : 'active'),
               ),
             );
-        for (var i = 1; i <= installmentCount; i++) {
+        for (var i = 1; i <= effectiveCount; i++) {
+          final instAmount = (effectiveCount == 1) ? remaining : monthly;
           await db.into(db.installments).insert(
                 InstallmentsCompanion.insert(
                   contractId: contractId,
                   installmentNumber: i,
                   dueDate: DateTime(now.year, now.month + i, now.day),
-                  amount: monthly,
-                  status: const Value('pending'),
+                  amount: instAmount,
+                  paidAmount: Value(isFullySettled ? instAmount : 0),
+                  status: Value(isFullySettled ? 'paid' : 'pending'),
                 ),
               );
         }

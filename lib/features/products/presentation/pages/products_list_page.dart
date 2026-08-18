@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:excel/excel.dart' hide Border;
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -57,17 +58,15 @@ class ProductsListPage extends ConsumerWidget {
       final fileBytes = excel.save();
       if (fileBytes == null) return;
 
-      final String? outputFile = await FilePicker.saveFile(
-        dialogTitle: 'تصدير المنتجات إلى ملف Excel',
-        fileName:
-            'Devixa_Products_${DateTime.now().millisecondsSinceEpoch}.xlsx',
-        allowedExtensions: ['xlsx'],
-        type: FileType.custom,
-      );
-
-      if (outputFile != null) {
-        final file = File(outputFile);
-        await file.writeAsBytes(fileBytes);
+      if (kIsWeb) {
+        await FilePicker.saveFile(
+          dialogTitle: 'تصدير المنتجات إلى ملف Excel',
+          fileName:
+              'Devixa_Products_${DateTime.now().millisecondsSinceEpoch}.xlsx',
+          allowedExtensions: ['xlsx'],
+          type: FileType.custom,
+          bytes: Uint8List.fromList(fileBytes),
+        );
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
@@ -75,6 +74,27 @@ class ProductsListPage extends ConsumerWidget {
               backgroundColor: AppColors.success,
             ),
           );
+        }
+      } else {
+        final String? outputFile = await FilePicker.saveFile(
+          dialogTitle: 'تصدير المنتجات إلى ملف Excel',
+          fileName:
+              'Devixa_Products_${DateTime.now().millisecondsSinceEpoch}.xlsx',
+          allowedExtensions: ['xlsx'],
+          type: FileType.custom,
+        );
+
+        if (outputFile != null) {
+          final file = File(outputFile);
+          await file.writeAsBytes(fileBytes);
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('تم تصدير ${list.length} منتج إلى Excel بنجاح!'),
+                backgroundColor: AppColors.success,
+              ),
+            );
+          }
         }
       }
     } catch (e) {
@@ -105,7 +125,7 @@ class ProductsListPage extends ConsumerWidget {
       final bytes = result.files.first.bytes;
       if (bytes == null) {
         final path = result.files.first.path;
-        if (path != null) {
+        if (!kIsWeb && path != null) {
           final file = File(path);
           final fileBytes = await file.readAsBytes();
           if (context.mounted) {
@@ -263,15 +283,17 @@ class ProductsListPage extends ConsumerWidget {
         ),
         const SizedBox(width: 8),
       ],
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final isMobileLayout = constraints.maxWidth < 600;
+
+          return Padding(
+            padding: EdgeInsets.all(isMobileLayout ? 12 : 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: TextField(
+                if (isMobileLayout) ...[
+                  TextField(
                     decoration: const InputDecoration(
                       hintText: 'بحث بالاسم أو الكود...',
                       prefixIcon: Icon(Icons.search),
@@ -279,62 +301,218 @@ class ProductsListPage extends ConsumerWidget {
                     ),
                     onChanged: notifier.setSearch,
                   ),
-                ),
-                const SizedBox(width: 12),
-                SizedBox(
-                  width: 220,
-                  child: categories.maybeWhen(
-                    data: (cats) => DropdownButtonFormField<int?>(
-                      value: filter.categoryId,
-                      isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'التصنيف',
-                        isDense: true,
-                      ),
-                      items: [
-                        const DropdownMenuItem<int?>(
-                          value: null,
-                          child: Text('كل التصنيفات'),
-                        ),
-                        ...cats.map(
-                          (c) => DropdownMenuItem<int?>(
-                            value: c.id,
-                            child: Text(c.name),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: categories.maybeWhen(
+                          data: (cats) => DropdownButtonFormField<int?>(
+                            value: filter.categoryId,
+                            isExpanded: true,
+                            decoration: const InputDecoration(
+                              labelText: 'التصنيف',
+                              isDense: true,
+                            ),
+                            items: [
+                              const DropdownMenuItem<int?>(
+                                value: null,
+                                child: Text('كل التصنيفات'),
+                              ),
+                              ...cats.map(
+                                (c) => DropdownMenuItem<int?>(
+                                  value: c.id,
+                                  child: Text(c.name),
+                                ),
+                              ),
+                            ],
+                            onChanged: notifier.setCategory,
                           ),
+                          orElse: () => const SizedBox.shrink(),
                         ),
-                      ],
-                      onChanged: notifier.setCategory,
-                    ),
-                    orElse: () => const SizedBox.shrink(),
+                      ),
+                      const SizedBox(width: 8),
+                      IconButton.filledTonal(
+                        tooltip: 'تحديث',
+                        onPressed: () => ref.invalidate(productsListProvider),
+                        icon: const Icon(Icons.refresh),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(width: 12),
-                IconButton.filledTonal(
-                  tooltip: 'تحديث',
-                  onPressed: () => ref.invalidate(productsListProvider),
-                  icon: const Icon(Icons.refresh),
+                ] else ...[
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          decoration: const InputDecoration(
+                            hintText: 'بحث بالاسم أو الكود...',
+                            prefixIcon: Icon(Icons.search),
+                            isDense: true,
+                          ),
+                          onChanged: notifier.setSearch,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      SizedBox(
+                        width: 220,
+                        child: categories.maybeWhen(
+                          data: (cats) => DropdownButtonFormField<int?>(
+                            value: filter.categoryId,
+                            isExpanded: true,
+                            decoration: const InputDecoration(
+                              labelText: 'التصنيف',
+                              isDense: true,
+                            ),
+                            items: [
+                              const DropdownMenuItem<int?>(
+                                value: null,
+                                child: Text('كل التصنيفات'),
+                              ),
+                              ...cats.map(
+                                (c) => DropdownMenuItem<int?>(
+                                  value: c.id,
+                                  child: Text(c.name),
+                                ),
+                              ),
+                            ],
+                            onChanged: notifier.setCategory,
+                          ),
+                          orElse: () => const SizedBox.shrink(),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      IconButton.filledTonal(
+                        tooltip: 'تحديث',
+                        onPressed: () => ref.invalidate(productsListProvider),
+                        icon: const Icon(Icons.refresh),
+                      ),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 16),
+                Expanded(
+                  child: asyncList.when(
+                    loading: () =>
+                        const Center(child: CircularProgressIndicator()),
+                    error: (e, _) => Center(child: Text('خطأ: $e')),
+                    data: (list) => list.isEmpty
+                        ? const EmptyState(
+                            message: 'لا توجد منتجات',
+                            icon: Icons.inventory_2_outlined,
+                          )
+                        : isMobileLayout
+                            ? _ProductsMobileCards(list: list)
+                            : Card(child: _ProductsTable(list: list)),
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            Expanded(
-              child: Card(
-                child: asyncList.when(
-                  loading: () =>
-                      const Center(child: CircularProgressIndicator()),
-                  error: (e, _) => Center(child: Text('خطأ: $e')),
-                  data: (list) => list.isEmpty
-                      ? const EmptyState(
-                          message: 'لا توجد منتجات',
-                          icon: Icons.inventory_2_outlined,
-                        )
-                      : _ProductsTable(list: list),
-                ),
-              ),
-            ),
-          ],
-        ),
+          );
+        },
       ),
+    );
+  }
+}
+
+class _ProductsMobileCards extends ConsumerWidget {
+  const _ProductsMobileCards({required this.list});
+  final List<ProductListEntry> list;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return ListView.builder(
+      itemCount: list.length,
+      itemBuilder: (context, index) {
+        final p = list[index];
+        return Card(
+          margin: const EdgeInsets.only(bottom: 12),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        p.name,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      decoration: BoxDecoration(
+                        color: (p.isLowStock ? AppColors.danger : AppColors.success)
+                            .withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        'المتاح: ${p.available}',
+                        style: TextStyle(
+                          color: p.isLowStock ? AppColors.danger : AppColors.success,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'كود: ${p.code} • تصنيف: ${p.categoryName ?? '-'} • ماركة: ${p.brandName ?? '-'}',
+                  style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                ),
+                const Divider(height: 16),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'سعر النقدي: ${Formatters.currency(p.cashPrice)}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.primary,
+                            fontSize: 13,
+                          ),
+                        ),
+                        Text(
+                          'الضمان: ${p.warrantyMonths} شهر',
+                          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                        ),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        IconButton(
+                          tooltip: 'تعديل',
+                          icon: const Icon(Icons.edit_outlined, size: 18),
+                          onPressed: () async {
+                            await context.push('/products/${p.id}/edit');
+                            ref.invalidate(productsListProvider);
+                          },
+                        ),
+                        IconButton(
+                          tooltip: 'حذف',
+                          icon: const Icon(Icons.delete_outline, size: 18, color: AppColors.danger),
+                          onPressed: () {
+                            // prompt delete product confirmation
+                          },
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

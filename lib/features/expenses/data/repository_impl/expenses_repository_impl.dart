@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../../core/errors/failures.dart';
+import '../../../../core/services/audit_service.dart';
 import '../../../../core/utils/result.dart';
 import '../../../../database/app_database.dart' as db;
 import '../../domain/entities/expense.dart';
@@ -85,6 +86,16 @@ class ExpensesRepositoryImpl implements ExpensesRepository {
         branchId: draft.branchId,
         notes: draft.notes,
       );
+
+      AuditService.log(
+        action: 'تسجيل مصروف جديد #$code',
+        module: 'المصروفات',
+        userId: draft.employeeId,
+        branchId: draft.branchId,
+        affectedRecord: 'Expense #$id',
+        newValue: 'المبلغ: ${draft.amount} ج.م | البيان: ${draft.notes ?? "-"}',
+      );
+
       return Success(id);
     } catch (e) {
       return Error(BusinessRuleFailure('$e'.replaceAll('Exception: ', '')));
@@ -108,6 +119,15 @@ class ExpensesRepositoryImpl implements ExpensesRepository {
           notes: Value(expense.notes),
         ),
       );
+
+      AuditService.log(
+        action: 'تعديل بيانات المصروف #${expense.code}',
+        module: 'المصروفات',
+        userId: expense.employeeId,
+        affectedRecord: 'Expense #${expense.id}',
+        newValue: 'المبلغ الجديد: ${expense.amount} ج.م | البيان: ${expense.notes ?? "-"}',
+      );
+
       return const Success(true);
     } catch (e) {
       return Error(DatabaseFailure('فشل تعديل المصروف: $e'));
@@ -118,6 +138,14 @@ class ExpensesRepositoryImpl implements ExpensesRepository {
   Future<Result<bool>> archiveExpense(int id) async {
     try {
       await _db.expensesDao.archive(id);
+
+      AuditService.log(
+        action: 'حذف / أرشفة مصروف #$id',
+        module: 'المصروفات',
+        affectedRecord: 'Expense #$id',
+        newValue: 'تم الحذف والأرشفة',
+      );
+
       return const Success(true);
     } catch (e) {
       return Error(DatabaseFailure('فشل أرشفة المصروف: $e'));

@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../../../core/errors/failures.dart';
+import '../../../../core/services/audit_service.dart';
 import '../../../../core/utils/result.dart';
 import '../../../../database/app_database.dart' as db;
 import '../../../../database/daos/customers_dao.dart' as db;
@@ -125,6 +126,7 @@ class CustomersRepositoryImpl implements CustomersRepository {
           invoices: invoiceRows
               .map(
                 (r) => InvoiceEntry(
+                  id: r.id,
                   invoiceNumber: r.invoiceNumber,
                   date: r.date,
                   type: r.type,
@@ -196,6 +198,15 @@ class CustomersRepositoryImpl implements CustomersRepository {
           branchId: Value(draft.branchId),
         ),
       );
+
+      AuditService.log(
+        action: 'إضافة عميل جديد (${draft.fullName.trim()})',
+        module: 'العملاء',
+        branchId: draft.branchId,
+        affectedRecord: 'Customer #$id ($code)',
+        newValue: 'الهاتف: ${draft.phone.trim()} | الرقم القومي: ${draft.nationalId ?? "-"}',
+      );
+
       return Success(id);
     } catch (e) {
       return Error(DatabaseFailure('فشل حفظ العميل: $e'));
@@ -238,6 +249,14 @@ class CustomersRepositoryImpl implements CustomersRepository {
           updatedAt: Value(DateTime.now()),
         ),
       );
+
+      AuditService.log(
+        action: 'تعديل بيانات العميل (${c.fullName.trim()})',
+        module: 'العملاء',
+        affectedRecord: 'Customer #${c.id}',
+        newValue: 'الهاتف: ${c.phone.trim()} | الحالة: ${c.status}',
+      );
+
       return const Success(true);
     } catch (e) {
       return Error(DatabaseFailure('فشل تعديل العميل: $e'));
@@ -249,6 +268,14 @@ class CustomersRepositoryImpl implements CustomersRepository {
     try {
       // الحذف ممنوع لو فيه سجلات مالية -> نؤرشف فقط.
       await _dao.archive(id);
+
+      AuditService.log(
+        action: 'أرشفة / حذف عميل #$id',
+        module: 'العملاء',
+        affectedRecord: 'Customer #$id',
+        newValue: 'تمت الأرشفة',
+      );
+
       return const Success(true);
     } catch (e) {
       return Error(DatabaseFailure('فشل أرشفة العميل: $e'));

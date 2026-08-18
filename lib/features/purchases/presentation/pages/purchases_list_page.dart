@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/utils/formatters.dart';
 import '../../../../shared/widgets/app_scaffold.dart';
+import '../../../../shared/widgets/responsive_table_container.dart';
 import '../../domain/entities/purchase.dart';
 import '../providers/purchases_providers.dart';
 
@@ -20,7 +21,7 @@ class PurchasesListPage extends ConsumerWidget {
 
     return AppScaffold(
       selectedIndex: 9,
-      title: 'فواتير الشراء',
+      title: 'المشتريات',
       actions: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -157,79 +158,76 @@ class PurchasesListPage extends ConsumerWidget {
                         ),
                       );
                     }
-                    return SingleChildScrollView(
-                      scrollDirection: Axis.vertical,
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: DataTable(
-                          columnSpacing: 24,
-                          headingRowHeight: 44,
-                          dataRowMaxHeight: 52,
-                          columns: const [
-                            DataColumn(label: SizedBox(width: 24, child: Icon(Icons.check_box_outline_blank, size: 18))),
-                            DataColumn(label: Text('رقم الفاتورة', style: TextStyle(fontWeight: FontWeight.bold))),
-                            DataColumn(label: Text('التاريخ', style: TextStyle(fontWeight: FontWeight.bold))),
-                            DataColumn(label: Text('المورد', style: TextStyle(fontWeight: FontWeight.bold))),
-                            DataColumn(label: Text('طريقة الدفع', style: TextStyle(fontWeight: FontWeight.bold))),
-                            DataColumn(label: Text('الإجمالي', style: TextStyle(fontWeight: FontWeight.bold))),
-                            DataColumn(label: Text('المدفوع', style: TextStyle(fontWeight: FontWeight.bold))),
-                            DataColumn(label: Text('المتبقي', style: TextStyle(fontWeight: FontWeight.bold))),
-                            DataColumn(label: Text('الحالة', style: TextStyle(fontWeight: FontWeight.bold))),
-                            DataColumn(label: Text('إجراءات', style: TextStyle(fontWeight: FontWeight.bold))),
-                          ],
-                          rows: invoices.map<DataRow>((PurchaseInvoice inv) {
-                            final isCash = inv.paymentMethod == 'cash' || inv.paymentMethod == 'كاش';
-                            final statusActive = inv.status == 'active';
+                    return ResponsiveTableContainer(
+                      minWidth: 850,
+                      child: DataTable(
+                        columnSpacing: 24,
+                        headingRowHeight: 44,
+                        dataRowMaxHeight: 52,
+                        columns: const [
+                          DataColumn(label: SizedBox(width: 24, child: Icon(Icons.check_box_outline_blank, size: 18))),
+                          DataColumn(label: Text('رقم الفاتورة', style: TextStyle(fontWeight: FontWeight.bold))),
+                          DataColumn(label: Text('التاريخ', style: TextStyle(fontWeight: FontWeight.bold))),
+                          DataColumn(label: Text('المورد', style: TextStyle(fontWeight: FontWeight.bold))),
+                          DataColumn(label: Text('طريقة الدفع', style: TextStyle(fontWeight: FontWeight.bold))),
+                          DataColumn(label: Text('الإجمالي', style: TextStyle(fontWeight: FontWeight.bold))),
+                          DataColumn(label: Text('المدفوع', style: TextStyle(fontWeight: FontWeight.bold))),
+                          DataColumn(label: Text('المتبقي', style: TextStyle(fontWeight: FontWeight.bold))),
+                          DataColumn(label: Text('الحالة', style: TextStyle(fontWeight: FontWeight.bold))),
+                          DataColumn(label: Text('إجراءات', style: TextStyle(fontWeight: FontWeight.bold))),
+                        ],
+                        rows: invoices.map<DataRow>((PurchaseInvoice inv) {
+                          final isCash = inv.paymentMethod == 'cash' || inv.paymentMethod == 'كاش';
+                          final statusActive = inv.status == 'active';
 
-                            return DataRow(
-                              cells: [
-                                DataCell(Icon(
-                                  Icons.check_box_outline_blank,
-                                  size: 18,
-                                  color: isDark ? Colors.white38 : AppColors.textSecondary,
-                                )),
-                                DataCell(
-                                  Text(
-                                    inv.invoiceNumber,
-                                    style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.primary),
+                          return DataRow(
+                            cells: [
+                              DataCell(Icon(
+                                Icons.check_box_outline_blank,
+                                size: 18,
+                                color: isDark ? Colors.white38 : AppColors.textSecondary,
+                              )),
+                              DataCell(
+                                Text(
+                                  inv.invoiceNumber,
+                                  style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.primary),
+                                ),
+                              ),
+                              DataCell(Text(Formatters.date(inv.invoiceDate))),
+                              DataCell(Text(inv.supplierName.isNotEmpty ? inv.supplierName : 'غير محدد')),
+                              DataCell(Text(isCash ? 'كاش' : 'أجل')),
+                              DataCell(Text(Formatters.currency(inv.total))),
+                              DataCell(Text(Formatters.currency(inv.paid))),
+                              DataCell(Text(Formatters.currency(inv.remaining))),
+                              DataCell(
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: statusActive ? AppColors.success.withValues(alpha: 0.15) : AppColors.danger.withValues(alpha: 0.15),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Text(
+                                    statusActive ? 'نشطة' : 'ملغاة',
+                                    style: TextStyle(
+                                      color: statusActive ? AppColors.success : AppColors.danger,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
                                 ),
-                                DataCell(Text(Formatters.date(inv.invoiceDate))),
-                                DataCell(Text(inv.supplierName.isNotEmpty ? inv.supplierName : 'غير محدد')),
-                                DataCell(Text(isCash ? 'كاش' : 'أجل')),
-                                DataCell(Text(Formatters.currency(inv.total))),
-                                DataCell(Text(Formatters.currency(inv.paid))),
-                                DataCell(Text(Formatters.currency(inv.remaining))),
-                                DataCell(
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                    decoration: BoxDecoration(
-                                      color: statusActive ? AppColors.success.withValues(alpha: 0.15) : AppColors.danger.withValues(alpha: 0.15),
-                                      borderRadius: BorderRadius.circular(12),
-                                    ),
-                                    child: Text(
-                                      statusActive ? 'نشطة' : 'ملغاة',
-                                      style: TextStyle(
-                                        color: statusActive ? AppColors.success : AppColors.danger,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
+                              ),
+                              DataCell(
+                                IconButton(
+                                  icon: Icon(
+                                    Icons.chevron_left,
+                                    color: isDark ? Colors.white60 : AppColors.textSecondary,
                                   ),
+                                  onPressed: () => context.push('/purchases/${inv.id}'),
                                 ),
-                                DataCell(
-                                  IconButton(
-                                    icon: Icon(
-                                      Icons.chevron_left,
-                                      color: isDark ? Colors.white60 : AppColors.textSecondary,
-                                    ),
-                                    onPressed: () => context.push('/purchases/${inv.id}'),
-                                  ),
-                                ),
-                              ],
-                            );
-                          }).toList(),
-                        ),
+                              ),
+                            ],
+                          );
+                        }).toList(),
                       ),
                     );
                   },

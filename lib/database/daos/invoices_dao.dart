@@ -291,4 +291,140 @@ class InvoicesDao extends DatabaseAccessor<AppDatabase>
       );
     });
   }
+
+  /// Records a flexible installment/deferred payment against an active invoice.
+  Future<String> addPayment({
+    required int invoiceId,
+    required double amount,
+    int? employeeId,
+    int? branchId,
+    String? notes,
+  }) async {
+    if (amount <= 0) throw Exception('المبلغ يجب أن يكون أكبر من الصفر');
+    return transaction(() async {
+      final inv = await (select(db.invoices)..where((i) => i.id.equals(invoiceId)))
+          .getSingleOrNull();
+      if (inv == null) throw Exception('الفاتورة غير موجودة');
+      if (inv.status != 'active') throw Exception('لا يمكن السداد لفاتورة غير نشطة');
+      if (inv.remaining <= 0.001) throw Exception('هذه الفاتورة مسددة بالكامل بالفعل');
+
+      final payAmount = amount > inv.remaining ? inv.remaining : amount;
+      final newPaid = inv.paid + payAmount;
+      final newRemaining =
+          (inv.total - newPaid).clamp(0, double.infinity).toDouble();
+
+      await (db.update(db.invoices)..where((i) => i.id.equals(invoiceId))).write(
+        InvoicesCompanion(
+          paid: Value(newPaid),
+          remaining: Value(newRemaining),
+          updatedAt: Value(DateTime.now()),
+        ),
+      );
+
+      // Generate payment receipt number
+      final row = await customSelect(
+              "SELECT COALESCE(MAX(id),0)+1 AS n FROM installment_payments")
+          .getSingle();
+      final receiptNumber =
+          'RCP-${row.read<int>('n').toString().padLeft(6, '0')}';
+
+      // Update associated contract / installments ledger if exists
+      final contract = await (select(db.installmentContracts)
+            ..where((c) => c.invoiceId.equals(invoiceId)))
+          .getSingleOrNull();
+      if (contract != null) {
+        final instList = await (select(db.installments)
+              ..where((i) =>
+                  i.contractId.equals(contract.id) &
+                  i.status.equals('paid').not())
+              ..orderBy([(i) => OrderingTerm.asc(i.installmentNumber)]))
+            .get();
+        if (instList.isNotEmpty) {
+          final targetInst = instList.first;
+          await db.into(db.installmentPayments).insert(
+                InstallmentPaymentsCompanion.insert(
+                  installmentId: targetInst.id,
+                  amount: payAmount,
+                  employeeId: Value(employeeId),
+                  receiptNumber: Value(receiptNumber),
+                  notes: Value(notes ?? 'دفعة سداد فاتورة ${inv.invoiceNumber}'),
+                ),
+              );
+          final updatedInstPaid = targetInst.paidAmount + payAmount;
+          final isInstSettled = updatedInstPaid >= targetInst.amount - 0.001;
+          await (db.update(db.installments)
+                ..where((i) => i.id.equals(targetInst.id)))
+              .write(
+            InstallmentsCompanion(
+              paidAmount: Value(updatedInstPaid),
+              status: Value(isInstSettled ? 'paid' : 'pending'),
+              paymentDate: Value(DateTime.now()),
+            ),
+          );
+        }
+        await (db.update(db.installmentContracts)
+              ..where((c) => c.id.equals(contract.id)))
+            .write(
+          InstallmentContractsCompanion(
+            remainingAmount: Value(newRemaining),
+            status: Value(newRemaining <= 0.001 ? 'completed' : 'active'),
+          ),
+        );
+      }
+
+      // Record in cash transactions ledger
+      await db.into(db.cashTransactions).insert(
+            CashTransactionsCompanion.insert(
+              type: CashTransactionType.income.value,
+              amount: payAmount,
+              reference: Value('${inv.invoiceNumber} ($receiptNumber)'),
+              employeeId: Value(employeeId),
+              branchId: Value(branchId),
+            ),
+          );
+
+      return receiptNumber;
+    });
+  }
+
+  /// Retrieves payment history receipts for an invoice.
+  Future<List<InvoicePaymentRow>> invoicePayments(int invoiceId) async {
+    final rows = await customSelect(
+      "SELECT p.id, p.receipt_number AS rcpt, p.payment_date AS date, p.amount, "
+      "COALESCE(u.full_name,'') AS emp, p.notes "
+      "FROM installment_payments p "
+      "JOIN installments i ON i.id=p.installment_id "
+      "JOIN installment_contracts ct ON ct.id=i.contract_id "
+      "LEFT JOIN users u ON u.id=p.employee_id "
+      "WHERE ct.invoice_id=? ORDER BY p.payment_date DESC",
+      variables: [Variable.withInt(invoiceId)],
+    ).get();
+    return rows
+        .map((r) => InvoicePaymentRow(
+              id: r.read<int>('id'),
+              receiptNumber: r.read<String?>('rcpt'),
+              date: r.read<DateTime>('date'),
+              amount: r.read<double>('amount'),
+              employee: r.read<String>('emp'),
+              notes: r.read<String?>('notes'),
+            ))
+        .toList();
+  }
+}
+
+class InvoicePaymentRow {
+  InvoicePaymentRow({
+    required this.id,
+    required this.receiptNumber,
+    required this.date,
+    required this.amount,
+    required this.employee,
+    required this.notes,
+  });
+  final int id;
+  final String? receiptNumber;
+  final DateTime date;
+  final double amount;
+  final String employee;
+  final String? notes;
 }

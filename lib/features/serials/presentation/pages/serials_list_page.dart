@@ -14,6 +14,8 @@ import '../../domain/entities/serial.dart';
 import '../providers/serials_providers.dart';
 import '../widgets/serial_dialogs.dart';
 
+import '../../../../shared/widgets/responsive_table_container.dart';
+
 ({String label, Color color}) serialStatusBadge(String status) {
   switch (status) {
     case 'available':
@@ -321,10 +323,9 @@ class _SerialsTable extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return SingleChildScrollView(
-      child: SizedBox(
-        width: double.infinity,
-        child: DataTable(
+    return ResponsiveTableContainer(
+      minWidth: 650,
+      child: DataTable(
           columns: const [
             DataColumn(label: Text('السيريال')),
             DataColumn(label: Text('الباركود')),
@@ -383,7 +384,6 @@ class _SerialsTable extends ConsumerWidget {
             );
           }).toList(),
         ),
-      ),
     );
   }
 }

@@ -304,6 +304,7 @@ void main() {
         expect(scan.productId, product.productId);
         expect(scan.productName, 'Phone');
         expect(scan.cashPrice, 200);
+        expect(scan.purchasePrice, 100);
         expect(scan.status, 'available');
       });
 

@@ -17,6 +17,16 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   // plugins.
   ::CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
 
+  // Ensure the current working directory is always the folder containing the executable
+  wchar_t exe_path[MAX_PATH];
+  if (::GetModuleFileNameW(nullptr, exe_path, MAX_PATH) > 0) {
+    wchar_t* last_slash = wcsrchr(exe_path, L'\\');
+    if (last_slash != nullptr) {
+      *last_slash = L'\0';
+      ::SetCurrentDirectoryW(exe_path);
+    }
+  }
+
   flutter::DartProject project(L"data");
 
   std::vector<std::string> command_line_arguments =

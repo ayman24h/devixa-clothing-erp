@@ -1,4 +1,5 @@
 import '../../../../core/errors/failures.dart';
+import '../../../../core/services/audit_service.dart';
 import '../../../../core/utils/result.dart';
 import '../../../../database/app_database.dart' as db;
 import '../../domain/entities/return_entity.dart';
@@ -146,6 +147,15 @@ class ReturnsRepositoryImpl implements ReturnsRepository {
                 ))
             .toList(),
       );
+
+      AuditService.log(
+        action: 'إنشاء طلب مرتجع #$id',
+        module: 'المرتجعات',
+        userId: input.employeeId,
+        affectedRecord: 'Return #$id',
+        newValue: 'الفاتورة: #${input.invoiceId} | عدد الأصناف: ${input.selectedItems.length} | السبب: ${input.reason ?? "-"}',
+      );
+
       return Success(id);
     } catch (e) {
       return Error(BusinessRuleFailure('$e'.replaceAll('Exception: ', '')));
@@ -156,6 +166,15 @@ class ReturnsRepositoryImpl implements ReturnsRepository {
   Future<Result<bool>> approveReturn(int id, {int? approvedBy}) async {
     try {
       await _db.returnsDao.approveReturn(id, approvedBy: approvedBy);
+
+      AuditService.log(
+        action: 'اعتماد وقبول المرتجع #$id',
+        module: 'المرتجعات',
+        userId: approvedBy,
+        affectedRecord: 'Return #$id',
+        newValue: 'الحالة: معتمد ومسترجع إلى المخزون',
+      );
+
       return const Success(true);
     } catch (e) {
       return Error(BusinessRuleFailure('$e'.replaceAll('Exception: ', '')));
@@ -166,6 +185,14 @@ class ReturnsRepositoryImpl implements ReturnsRepository {
   Future<Result<bool>> rejectReturn(int id) async {
     try {
       await _db.returnsDao.rejectReturn(id);
+
+      AuditService.log(
+        action: 'رفض المرتجع #$id',
+        module: 'المرتجعات',
+        affectedRecord: 'Return #$id',
+        newValue: 'الحالة: مرفوض',
+      );
+
       return const Success(true);
     } catch (e) {
       return Error(BusinessRuleFailure('$e'.replaceAll('Exception: ', '')));

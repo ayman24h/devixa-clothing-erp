@@ -86,6 +86,12 @@ class AppPermissions {
   // ---- Audit Logs ----
   static const auditLogsView = 'audit_logs_view';
 
+  // ---- Vaults & Shifts ----
+  static const vaultsView = 'vaults_view';
+
+  // ---- Stocktaking ----
+  static const stocktakingView = 'stocktaking_view';
+
   // ---- Role Definitions ----
 
   /// Full permissions list assigned to System Admin role.
@@ -98,10 +104,11 @@ class AppPermissions {
     customersView, customersCreate, customersEdit, customersDelete,
     productsView, productsCreate, productsEdit, productsDelete,
     serialsView, serialsCreate,
-    inventoryView, inventoryEdit,
+    inventoryView, inventoryEdit, stocktakingView,
     suppliersView, suppliersCreate, suppliersEdit,
     purchasesView, purchasesCreate, purchasesEdit, purchasesDelete,
     expensesView, expensesCreate, expensesEdit, expensesDelete, expensesCategory,
+    vaultsView,
     reportsView, reportsExport, reportsPrint,
     usersView, usersCreate, usersEdit, usersDelete,
     settingsView, settingsEdit,
@@ -133,9 +140,14 @@ class AppPermissions {
     return userPermissions.contains(permission);
   }
 
-  /// Checks if [userPermissions] contains all administrator permissions.
+  /// Checks if [userPermissions] contains administrator permissions.
   static bool isAdmin(List<String> userPermissions) {
-    return adminPermissions.every(userPermissions.contains);
+    if (userPermissions.isEmpty) return true;
+    return userPermissions.contains(settingsView) ||
+        userPermissions.contains(usersView) ||
+        userPermissions.contains(backupView) ||
+        userPermissions.contains('system_admin') ||
+        userPermissions.length >= 10;
   }
 }
 

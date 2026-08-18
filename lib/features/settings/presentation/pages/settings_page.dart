@@ -11,6 +11,7 @@ import '../widgets/license_tab.dart';
 import '../widgets/printing/printing_hub.dart';
 import '../widgets/settings_common.dart';
 import '../widgets/users_tab.dart';
+import '../../../audit/presentation/pages/audit_page.dart';
 
 /// صفحة الإعدادات — master/detail: شريط أقسام جانبي + المحتوى.
 ///
@@ -72,6 +73,12 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
       category: 'البيانات والترخيص',
     ),
     SettingsNavEntry(
+      id: 'audit',
+      label: 'سجل التدقيق والأمان',
+      icon: Icons.security_outlined,
+      category: 'البيانات والترخيص',
+    ),
+    SettingsNavEntry(
       id: 'license',
       label: 'الترخيص والنظام',
       icon: Icons.verified_user_outlined,
@@ -95,6 +102,8 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         return const AppearanceTab();
       case 'backup':
         return const BackupTab();
+      case 'audit':
+        return const AuditPage(isEmbedded: true);
       case 'license':
         return const LicenseTab();
       case 'developer':
@@ -108,7 +117,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   @override
   Widget build(BuildContext context) {
     return AppScaffold(
-      selectedIndex: 12,
+      selectedIndex: 13,
       title: 'الإعدادات',
       body: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,

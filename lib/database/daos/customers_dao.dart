@@ -80,6 +80,7 @@ class ContractRow {
 /// DTO representing a sales invoice row for a customer profile.
 class InvoiceRow {
   InvoiceRow({
+    required this.id,
     required this.invoiceNumber,
     required this.date,
     required this.type,
@@ -88,6 +89,7 @@ class InvoiceRow {
     required this.status,
     required this.employee,
   });
+  final int id;
   final String invoiceNumber;
   final DateTime date;
   final String type;
@@ -217,9 +219,7 @@ class CustomersDao extends DatabaseAccessor<AppDatabase>
       "SELECT c.id, c.code, c.full_name AS name, c.phone, c.national_id AS nid, "
       "c.status, c.registration_date AS reg, c.branch_id AS bid, "
       "(SELECT COUNT(*) FROM installment_contracts ct WHERE ct.customer_id=c.id AND ct.status='active') AS active_contracts, "
-      "(SELECT COALESCE(SUM(i.amount - i.paid_amount),0) FROM installments i "
-      "JOIN installment_contracts ct ON ct.id=i.contract_id "
-      "WHERE ct.customer_id=c.id AND i.status IN ('pending','late')) AS remaining "
+      "(SELECT COALESCE(SUM(remaining),0) FROM invoices WHERE customer_id=c.id AND status='active' AND deleted_at IS NULL) AS remaining "
       "FROM customers c WHERE ${where.join(' AND ')} $overdueHaving "
       "ORDER BY c.created_at DESC LIMIT 300",
       variables: vars,
@@ -242,6 +242,15 @@ class CustomersDao extends DatabaseAccessor<AppDatabase>
 
   // ---- الملخص المالي ----
   Future<CustomerSummaryRow> summary(int customerId) async {
+    // Sync any invoices with existing contracts to fix legacy or unsynced records
+    await customStatement(
+      "UPDATE invoices SET "
+      "remaining = (SELECT remaining_amount FROM installment_contracts WHERE invoice_id = invoices.id), "
+      "paid = total - (SELECT remaining_amount FROM installment_contracts WHERE invoice_id = invoices.id) "
+      "WHERE customer_id = ? AND id IN (SELECT invoice_id FROM installment_contracts WHERE invoice_id IS NOT NULL)",
+      [customerId],
+    );
+
     final today = DateTime.now();
     final todayStart = DateTime(today.year, today.month, today.day);
     final c = customerId;
@@ -251,7 +260,7 @@ class CustomersDao extends DatabaseAccessor<AppDatabase>
       "(SELECT COUNT(*) FROM installment_contracts WHERE customer_id=?) AS total_contracts, "
       "(SELECT COUNT(*) FROM installment_contracts WHERE customer_id=? AND status='active') AS active_contracts, "
       "(SELECT COUNT(*) FROM installment_contracts WHERE customer_id=? AND status='completed') AS completed_contracts, "
-      "(SELECT COALESCE(SUM(i.amount - i.paid_amount),0) FROM installments i JOIN installment_contracts ct ON ct.id=i.contract_id WHERE ct.customer_id=? AND i.status IN ('pending','late')) AS remaining, "
+      "(SELECT COALESCE(SUM(remaining),0) FROM invoices WHERE customer_id=? AND status='active' AND deleted_at IS NULL) AS remaining, "
       "(SELECT COUNT(*) FROM installments i JOIN installment_contracts ct ON ct.id=i.contract_id WHERE ct.customer_id=? AND i.status IN ('pending','late') AND i.due_date < ?) AS overdue, "
       "(SELECT MAX(p.payment_date) FROM installment_payments p JOIN installments i ON i.id=p.installment_id JOIN installment_contracts ct ON ct.id=i.contract_id WHERE ct.customer_id=?) AS last_payment",
       variables: [
@@ -305,7 +314,7 @@ class CustomersDao extends DatabaseAccessor<AppDatabase>
 
   Future<List<InvoiceRow>> invoices(int customerId) async {
     final rows = await customSelect(
-      "SELECT inv.invoice_number AS num, inv.invoice_date AS date, inv.type, "
+      "SELECT inv.id, inv.invoice_number AS num, inv.invoice_date AS date, inv.type, "
       "inv.total, inv.remaining, inv.status, COALESCE(u.full_name,'') AS emp "
       "FROM invoices inv LEFT JOIN users u ON u.id=inv.employee_id "
       "WHERE inv.customer_id=? AND inv.deleted_at IS NULL ORDER BY inv.invoice_date DESC",
@@ -313,6 +322,7 @@ class CustomersDao extends DatabaseAccessor<AppDatabase>
     ).get();
     return rows
         .map((r) => InvoiceRow(
+              id: r.read<int>('id'),
               invoiceNumber: r.read<String>('num'),
               date: r.read<DateTime>('date'),
               type: r.read<String>('type'),
